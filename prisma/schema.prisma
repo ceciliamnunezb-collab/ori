@@ -319,6 +319,7 @@ model Usuario {
   profesional Profesional?     @relation(fields: [profesionalId], references: [id])
   grupos      UsuarioGrupo[]
   permisos    UsuarioPermiso[] // permisos asignados en forma directa
+  tokensRecuperacion TokenRecuperacion[] // RN-36
 
   @@map("usuario")
 }
@@ -391,4 +392,20 @@ model UsuarioPermiso {
 
   @@id([usuarioId, permisoId])
   @@map("usuario_permiso")
+}
+
+// RN-36: enlace de recuperación de clave por mail. Se guarda solo el hash
+// del token (como con las claves), vence a los 30 minutos y se usa una sola vez.
+model TokenRecuperacion {
+  id        String    @id @default(uuid()) @db.Uuid
+  usuarioId String    @map("usuario_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  venceEn   DateTime  @map("vence_en")
+  usadoEn   DateTime? @map("usado_en")
+  creadoEn  DateTime  @default(now()) @map("creado_en")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("token_recuperacion")
 }
