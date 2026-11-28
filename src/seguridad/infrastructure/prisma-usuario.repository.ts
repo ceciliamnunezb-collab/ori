@@ -4,8 +4,9 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { IUsuarioRepository } from '../domain/puertos/usuario-repository.port';
 import { Usuario } from '../domain/usuario';
-import { Grupo } from '../domain/grupo';
+import type { Grupo } from '../domain/grupo';
 import { Permiso } from '../domain/permiso';
+import { armarArbolDeGrupos } from './arbol-de-grupos';
 
 const INCLUIR_ASIGNACIONES = {
   grupos: { select: { grupoId: true } },
@@ -56,7 +57,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
     grupos: { grupoId: string }[];
     permisos: { permiso: { id: string; codigo: string; nombre: string } }[];
   }): Promise<Usuario> {
-    const arbol = await this.armarArbolDeGrupos();
+    const arbol = await armarArbolDeGrupos(this.prisma);
     const grupos = fila.grupos
       .map((g) => arbol.get(g.grupoId))
       .filter((g): g is Grupo => g !== undefined);
@@ -75,29 +76,5 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       grupos,
       directos,
     );
-  }
-
-  // Las tablas de seguridad son chicas: se leen completas y se arma el árbol en memoria.
-  private async armarArbolDeGrupos(): Promise<Map<string, Grupo>> {
-    const filas = await this.prisma.grupo.findMany({
-      include: {
-        permisos: { include: { permiso: true } },
-        hijos: { select: { hijoId: true } },
-      },
-    });
-    const grupos = new Map(filas.map((f) => [f.id, new Grupo(f.id, f.nombre)]));
-    for (const f of filas) {
-      const grupo = grupos.get(f.id)!;
-      for (const gp of f.permisos) {
-        grupo.agregar(
-          new Permiso(gp.permiso.id, gp.permiso.codigo, gp.permiso.nombre),
-        );
-      }
-      for (const h of f.hijos) {
-        const hijo = grupos.get(h.hijoId);
-        if (hijo) grupo.agregar(hijo); // valida RN-33 también al leer
-      }
-    }
-    return grupos;
   }
 }
