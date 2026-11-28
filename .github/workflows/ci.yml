@@ -39,3 +39,28 @@ jobs:
 
       - name: Compilar
         run: npm run build
+
+  # Frontend (web/): chequeo de tipos, lint y compilación de producción
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Compilar (incluye el chequeo de tipos)
+        run: npm run build
