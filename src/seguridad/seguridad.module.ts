@@ -5,6 +5,10 @@ import { APP_GUARD } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './presentation/auth.controller';
+import { SeguridadController } from './presentation/seguridad.controller';
+import { AdministrarSeguridadService } from './application/administrar-seguridad.service';
+import { ADMINISTRACION_SEGURIDAD } from './domain/puertos/administracion-seguridad.port';
+import { PrismaAdministracionSeguridadRepository } from './infrastructure/prisma-administracion-seguridad.repository';
 import { GuardPermisos } from './presentation/guard-permisos';
 import { LoginUseCase } from './application/login.use-case';
 import { USUARIO_REPOSITORY } from './domain/puertos/usuario-repository.port';
@@ -34,9 +38,14 @@ import { JwtEmisorToken } from './infrastructure/jwt-emisor-token';
       },
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, SeguridadController],
   providers: [
     LoginUseCase,
+    AdministrarSeguridadService,
+    {
+      provide: ADMINISTRACION_SEGURIDAD,
+      useClass: PrismaAdministracionSeguridadRepository,
+    },
     { provide: USUARIO_REPOSITORY, useClass: PrismaUsuarioRepository },
     { provide: HASHER, useClass: BcryptHasher },
     { provide: EMISOR_TOKEN, useClass: JwtEmisorToken },
