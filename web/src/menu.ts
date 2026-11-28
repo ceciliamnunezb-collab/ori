@@ -1,0 +1,51 @@
+// Opciones del menú y el permiso que exige cada una.
+// El menú muestra solo lo que el usuario puede hacer; la API vuelve a
+// controlar el permiso en cada pedido (ocultar el botón no alcanza).
+import { Bell, CalendarDays, House, ShieldCheck, Users, Wallet, type LucideIcon } from 'lucide-react'
+
+export interface OpcionMenu {
+  ruta: string
+  titulo: string
+  icono: LucideIcon
+  permiso?: string // sin permiso: la ve cualquier usuario con sesión
+  descripcion: string
+}
+
+export const MENU: OpcionMenu[] = [
+  { ruta: '/', titulo: 'Inicio', icono: House, descripcion: 'Resumen de tu día.' },
+  {
+    ruta: '/agenda',
+    titulo: 'Agenda',
+    icono: CalendarDays,
+    permiso: 'TUR_CREAR',
+    descripcion: 'Turnos del día y de la semana, con superposiciones.',
+  },
+  {
+    ruta: '/cobros',
+    titulo: 'Cobros',
+    icono: Wallet,
+    permiso: 'COB_CONSULTAR',
+    descripcion: 'Cobros por período y por medio de pago.',
+  },
+  {
+    ruta: '/notificaciones',
+    titulo: 'Notificaciones',
+    icono: Bell,
+    permiso: 'NOT_VER',
+    descripcion: 'Recordatorios y seguimientos para mandar por WhatsApp.',
+  },
+  {
+    ruta: '/seguridad/usuarios',
+    titulo: 'Usuarios',
+    icono: Users,
+    permiso: 'SEG_USUARIOS',
+    descripcion: 'Quién ingresa a Ori, sus grupos y permisos.',
+  },
+  {
+    ruta: '/seguridad/grupos',
+    titulo: 'Grupos y permisos',
+    icono: ShieldCheck,
+    permiso: 'SEG_GRUPOS',
+    descripcion: 'Qué puede hacer cada grupo.',
+  },
+]

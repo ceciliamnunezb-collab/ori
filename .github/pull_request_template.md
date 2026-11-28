@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] El check de CI está en verde (tipos, pruebas y compilación)
+- [ ] Los checks de CI están en verde: `verificar` (API) y `web` (frontend)
 - [ ] Lo probé en mi máquina contra la base local (Postman o PowerShell + pgAdmin)
 - [ ] Las validaciones de negocio están en el dominio, no en el controller
 - [ ] Si se tocó el modelo de datos, hay migración de Prisma y se actualizó el DER

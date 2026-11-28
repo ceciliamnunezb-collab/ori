@@ -1,0 +1,842 @@
+/* Sistema de diseño de Ori: tokens (colores, tipografía, espacios y radios) */
+:root {
+  --crema: #f7f3ec;
+  --papel: #ffffff;
+  --tinta: #1f2a2e;
+  --tinta-suave: #5b6466;
+  --linea: #e2dacb;
+  --pino: #1e5b57;
+  --sobre-pino: #ffffff;
+  --ambar: #e8a33d;
+  --ambar-suave: #fbebd0;
+  --ambar-texto: #8a5a12;
+  --salvia: #d3e3da;
+  --alerta: #a8432f;
+  --alerta-suave: #f8e3dd;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-10: 40px;
+
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-full: 999px;
+
+  --serif: 'Cormorant Garamond', 'Times New Roman', serif;
+  --fuente: 'Jost', 'Segoe UI', system-ui, sans-serif;
+  /* Franja intermedia entre crema y línea, para alternar fondos sin usar cajas */
+  --arena: #ede6d8;
+
+  font-family: var(--fuente);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  color: var(--tinta);
+  background: var(--crema);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+.titulo {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.subtitulo {
+  font-family: var(--serif);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 500;
+}
+
+.detalle {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--tinta-suave);
+}
+
+a {
+  color: var(--pino);
+  font-weight: 500;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+/* Anillo de foco: 2 px pino, separado 2 px del control */
+:focus-visible {
+  outline: 2px solid var(--pino);
+  outline-offset: 2px;
+}
+
+/* ---------- Formularios ---------- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.campo label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--tinta-suave);
+}
+
+/* Campo con una sola línea inferior; al enfocarlo, la línea se vuelve pino */
+.campo input {
+  font: inherit;
+  font-size: 18px;
+  padding: 8px 0 10px;
+  background: transparent;
+  color: var(--tinta);
+  border: 0;
+  border-bottom: 1px solid var(--tinta-suave);
+  border-radius: 0;
+  transition: border-color 150ms;
+}
+
+.campo input:focus-visible {
+  outline: none;
+  border-bottom: 2px solid var(--pino);
+  padding-bottom: 9px;
+}
+
+.campo .ayuda {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--tinta-suave);
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 14px var(--space-6);
+  border-radius: 0;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background 200ms ease,
+    color 200ms ease,
+    letter-spacing 200ms ease,
+    opacity 150ms;
+}
+
+/* Flecha —○ : al pasar el mouse la línea se estira, el anillo se rellena de ámbar
+   y las letras se abren apenas */
+.flecha {
+  flex: none;
+  overflow: visible;
+}
+
+.flecha-linea {
+  transform-origin: left center;
+  transition: transform 200ms ease;
+}
+
+.flecha-anillo {
+  fill: transparent;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 200ms ease, transform 200ms ease;
+}
+
+.boton:hover .flecha-linea,
+.boton:focus-visible .flecha-linea {
+  transform: scaleX(1.15);
+}
+
+.boton:hover .flecha-anillo,
+.boton:focus-visible .flecha-anillo {
+  fill: var(--ambar);
+  stroke: var(--ambar);
+  transform: translateX(3px);
+}
+
+.boton:hover:not(:disabled),
+.boton:focus-visible {
+  letter-spacing: 0.12em;
+}
+
+.boton-primario {
+  background: var(--pino);
+  color: var(--sobre-pino);
+}
+
+/* Botón principal de la pantalla: ámbar con texto tinta (uno solo por pantalla) */
+.boton-principal {
+  background: var(--pino);
+  color: var(--sobre-pino);
+}
+
+
+
+.boton-secundario {
+  background: transparent;
+  color: var(--tinta);
+  border-color: var(--tinta);
+}
+
+.boton-secundario:hover {
+  background: var(--tinta);
+  color: var(--crema);
+}
+
+/* Rótulo chico en mayúsculas, en tono dorado, arriba de un titular */
+.rotulo {
+  margin: 0 0 var(--space-4);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ambar-texto);
+}
+
+/* Títulos de sección: sans liviana, mayúsculas y espaciada */
+.titulo-seccion {
+  font-family: var(--fuente);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--tinta);
+  margin: 0;
+}
+
+/* Separador: línea fina con un rombo */
+.ornamento {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ambar);
+  margin: var(--space-6) 0;
+  max-width: 240px;
+}
+
+.ornamento span {
+  flex: 1;
+  height: 1px;
+  background: var(--linea);
+}
+
+.ornamento-izquierda span:first-child {
+  flex: 0 0 28px;
+}
+
+.ornamento-centro {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.aviso {
+  padding: 2px 0 2px var(--space-4);
+  border-left: 2px solid;
+  margin: 0;
+}
+
+.aviso-error {
+  border-color: var(--alerta);
+  color: var(--alerta);
+}
+
+.aviso-ok {
+  border-color: var(--pino);
+  color: var(--tinta);
+}
+
+.aviso p {
+  margin: 0;
+}
+
+/* ---------- Logotipo ---------- */
+.logotipo {
+  font-family: var(--fuente);
+  font-weight: 500;
+  color: var(--pino);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.logotipo-negativo {
+  color: var(--crema);
+}
+
+.logotipo-i {
+  position: relative;
+}
+
+.logotipo-i::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0.02em;
+  width: 0.2em;
+  height: 0.2em;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--ambar);
+}
+
+/* ---------- Pantallas de acceso ----------
+   Composición editorial: a la izquierda un titular grande en serif,
+   a la derecha el formulario, separados por una línea fina. Sin cajas. */
+.acceso {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-6) 0;
+}
+
+.acceso-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.acceso-cuerpo {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-10);
+  align-items: center;
+  padding: var(--space-10) 0;
+}
+
+.acceso-titular {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 56px;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--pino);
+  margin: 0;
+}
+
+.acceso-titular em {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.acceso-bajada {
+  margin: 0;
+  max-width: 30ch;
+  font-family: var(--serif);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 400;
+  color: var(--tinta);
+}
+
+.acceso-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 400px;
+}
+
+
+.acceso-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.acceso-panel form .boton {
+  margin-top: var(--space-2);
+}
+
+/* Franja oscura al pie, de borde a borde */
+.acceso-pie span:last-child {
+  white-space: nowrap;
+}
+
+.acceso-pie {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: 0 calc(-1 * var(--space-6));
+  padding: var(--space-6);
+  background: var(--tinta);
+  color: var(--crema);
+  font-size: 12px;
+  line-height: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+@media (min-width: 960px) {
+  .acceso {
+    padding: var(--space-10) 64px 0;
+  }
+
+  .acceso-pie {
+    margin: 0 -64px;
+    padding: var(--space-6) 64px;
+  }
+
+  .acceso-cuerpo {
+    grid-template-columns: 7fr 5fr;
+    gap: 0;
+  }
+
+  .acceso-titular {
+    font-size: 112px;
+  }
+
+  .acceso-panel {
+    justify-self: end;
+    padding-left: 64px;
+    border-left: 1px solid var(--linea);
+    max-width: 460px;
+  }
+}
+
+/* ---------- Marco de la app ---------- */
+.marco {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Encabezado oscuro, fijo arriba */
+.encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 12px var(--space-4);
+  background: var(--tinta);
+  color: var(--crema);
+}
+
+.encabezado-logo {
+  justify-self: center;
+  text-decoration: none;
+}
+
+.encabezado-acciones {
+  justify-self: end;
+  display: flex;
+  gap: 12px;
+}
+
+.encabezado .boton {
+  padding: 8px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+/* En el celular el botón del encabezado va sin flecha, para que entre */
+.encabezado .boton .flecha {
+  display: none;
+}
+
+/* Botón con borde claro, sobre el encabezado oscuro */
+.boton-contorno {
+  background: transparent;
+  color: var(--crema);
+  border-color: rgba(247, 243, 236, 0.6);
+}
+
+.boton-contorno:hover {
+  border-color: var(--crema);
+}
+
+.menu-boton {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  color: var(--crema);
+  font: inherit;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+}
+
+.menu-icono {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 22px;
+}
+
+.menu-icono span {
+  height: 1.5px;
+  background: currentColor;
+}
+
+/* Panel del menú: oscuro, de alto completo, entra desde la izquierda */
+.menu-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(31, 42, 46, 0.45);
+}
+
+.menu-panel {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  width: min(100%, 440px);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6);
+  background: var(--tinta);
+  color: var(--crema);
+  transform: translateX(-100%);
+  transition: transform 250ms ease;
+}
+
+.menu-panel.abierto {
+  transform: none;
+}
+
+.menu-cerrar {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  color: var(--crema);
+  font: inherit;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+}
+
+.menu-centro {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.menu-rotulo {
+  margin: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--ambar);
+}
+
+.menu-centro .ornamento {
+  margin: var(--space-4) auto var(--space-6);
+}
+
+.menu-centro .ornamento span {
+  background: rgba(247, 243, 236, 0.25);
+}
+
+.menu-centro ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu-centro a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--crema);
+  text-decoration: none;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  transition: color 200ms ease, letter-spacing 200ms ease;
+}
+
+.menu-centro a:hover {
+  letter-spacing: 0.18em;
+}
+
+/* Sección actual: en ámbar, con el punto de la hora marcada debajo */
+.menu-centro a.active {
+  color: var(--ambar);
+  position: relative;
+}
+
+.menu-centro a.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--ambar);
+}
+
+.menu-pie {
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(247, 243, 236, 0.2);
+  text-align: center;
+}
+
+.menu-pie p {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.menu-pie .menu-email {
+  font-family: var(--fuente);
+  font-size: 13px;
+  color: rgba(247, 243, 236, 0.65);
+}
+
+.menu-pie-acciones {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+}
+
+.menu-pie-acciones a,
+.menu-pie-acciones button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--crema);
+  font: inherit;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-pie-acciones a:hover,
+.menu-pie-acciones button:hover {
+  color: var(--ambar);
+}
+
+.menu-panel :focus-visible {
+  outline-color: var(--ambar);
+}
+
+/* ---------- Contenido ---------- */
+.contenido {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--space-10) var(--space-4);
+}
+
+.pagina-angosta {
+  max-width: 520px;
+}
+
+.titular {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--pino);
+  margin: 0;
+}
+
+.titular em {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.texto-serif {
+  margin: 0;
+  max-width: 40ch;
+  font-family: var(--serif);
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Índice de secciones: filas separadas por líneas finas, sin tarjetas */
+.indice {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--linea);
+}
+
+.indice li {
+  border-bottom: 1px solid var(--linea);
+}
+
+.indice a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'titulo flecha'
+    'descripcion flecha';
+  align-items: center;
+  column-gap: var(--space-6);
+  padding: 20px 0;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.indice-titulo {
+  grid-area: titulo;
+  font-family: var(--serif);
+  font-size: 30px;
+  line-height: 36px;
+  color: var(--pino);
+  transition: transform 200ms ease;
+}
+
+.indice-descripcion {
+  grid-area: descripcion;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--tinta-suave);
+}
+
+.indice .flecha {
+  grid-area: flecha;
+  color: var(--pino);
+}
+
+.indice a:hover .indice-titulo {
+  transform: translateX(6px);
+}
+
+.indice a:hover .flecha-anillo {
+  fill: var(--ambar);
+  stroke: var(--ambar);
+}
+
+/* Franjas de borde a borde que alternan el fondo, en lugar de cajas */
+.franja {
+  padding: var(--space-10) var(--space-4) 56px;
+  text-align: center;
+}
+
+.franja-arena {
+  background: var(--arena);
+}
+
+.franja-texto {
+  margin: var(--space-4) auto 0;
+  max-width: 46ch;
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 30px;
+}
+
+.permisos {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  margin: var(--space-6) auto 0;
+  padding: 0;
+  max-width: 760px;
+  font-size: 12px;
+  line-height: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ambar-texto);
+}
+
+.solo-escritorio {
+  display: none;
+}
+
+@media (min-width: 860px) {
+  .encabezado {
+    padding: 14px var(--space-6);
+  }
+
+  .encabezado .boton {
+    padding: 10px var(--space-4);
+    font-size: 14px;
+  }
+
+  .encabezado .boton .flecha {
+    display: inline;
+  }
+
+  .solo-escritorio {
+    display: inline-flex;
+  }
+
+  .pagina {
+    padding: 72px var(--space-6);
+  }
+
+  .titular {
+    font-size: 72px;
+  }
+
+  .indice-titulo {
+    font-size: 36px;
+    line-height: 42px;
+  }
+}

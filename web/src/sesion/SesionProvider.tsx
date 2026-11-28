@@ -1,0 +1,58 @@
+// Guarda quién inició sesión y qué permisos tiene.
+// El token vive en sessionStorage: se borra al cerrar la pestaña del navegador.
+// Al recargar la página se le pregunta a la API quién soy (/auth/yo), así los
+// permisos siempre son los actuales y un token vencido se descarta.
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { almacenToken, api, configurarAlPerderSesion } from '../api/cliente'
+import { SesionContexto } from './contexto'
+import type { Sesion, UsuarioSesion } from './tipos'
+
+export function SesionProvider({ children }: { children: ReactNode }) {
+  const [usuario, setUsuario] = useState<UsuarioSesion | null>(null)
+  const [cargando, setCargando] = useState(() => almacenToken.leer() !== null)
+  const [salioAdrede, setSalioAdrede] = useState(false)
+
+  // Sesión vencida o usuario bloqueado: se recuerda la página para retomarla
+  const perderSesion = useCallback(() => {
+    almacenToken.borrar()
+    setUsuario(null)
+  }, [])
+
+  const cerrarSesion = useCallback(() => {
+    setSalioAdrede(true)
+    perderSesion()
+  }, [perderSesion])
+
+  useEffect(() => {
+    configurarAlPerderSesion(perderSesion)
+    if (!almacenToken.leer()) return
+    api<{ usuario: UsuarioSesion }>('/auth/yo')
+      .then((r) => setUsuario(r.usuario))
+      .catch(() => perderSesion())
+      .finally(() => setCargando(false))
+  }, [perderSesion])
+
+  const iniciarSesion = useCallback(async (email: string, clave: string) => {
+    const r = await api<{ token: string; usuario: UsuarioSesion }>('/auth/login', {
+      metodo: 'POST',
+      cuerpo: { email, clave },
+    })
+    almacenToken.guardar(r.token)
+    setSalioAdrede(false)
+    setUsuario(r.usuario)
+  }, [])
+
+  const sesion = useMemo<Sesion>(
+    () => ({
+      usuario,
+      cargando,
+      salioAdrede,
+      iniciarSesion,
+      cerrarSesion,
+      tienePermiso: (codigo) => usuario?.permisos.includes(codigo) ?? false,
+    }),
+    [usuario, cargando, salioAdrede, iniciarSesion, cerrarSesion],
+  )
+
+  return <SesionContexto.Provider value={sesion}>{children}</SesionContexto.Provider>
+}
