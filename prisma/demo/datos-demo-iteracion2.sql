@@ -14,8 +14,8 @@
 -- ============================================================
 
 -- Profesional y cliente de prueba (si ya existen, no se tocan)
-INSERT INTO "profesional" ("id", "nombre", "email", "password_hash", "max_turnos_simultaneos")
-VALUES ('11111111-1111-4111-8111-111111111111', 'Débora Rinaldo', 'debi@ori.local', 'demo', 2)
+INSERT INTO "profesional" ("id", "nombre", "max_turnos_simultaneos")
+VALUES ('11111111-1111-4111-8111-111111111111', 'Débora Rinaldo', 2)
 ON CONFLICT ("id") DO NOTHING;
 
 INSERT INTO "cliente" ("id", "nombre", "telefono")
