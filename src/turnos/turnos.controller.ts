@@ -20,6 +20,7 @@ import {
   RegistrarInasistenciaUseCase,
 } from './application/transiciones-turno.use-case';
 import { exigirExito } from '../comun/respuestas-http';
+import { RequierePermiso } from '../seguridad/presentation/decoradores';
 
 // Forma del JSON que llega por HTTP. Todo lo que viaja por la red es texto:
 // por eso fechaHora entra como string y se convierte a Date más abajo.
@@ -43,6 +44,7 @@ export class TurnosController {
     private readonly registrarInasistencia: RegistrarInasistenciaUseCase,
   ) {}
 
+  @RequierePermiso('TUR_CREAR')
   @Post() // responde a POST /turnos
   @HttpCode(HttpStatus.CREATED) // 201 cuando sale bien
   async crear(@Body() body: CrearTurnoBody) {
@@ -80,6 +82,7 @@ export class TurnosController {
 
   // --- Iteración 2: ciclo de vida del turno ---
 
+  @RequierePermiso('TUR_CONFIRMAR')
   @Post(':id/confirmar') // RN-03, RN-13: revalida antes de confirmar
   @HttpCode(HttpStatus.OK)
   async confirmar(@Param('id', ParseUUIDPipe) id: string) {
@@ -90,6 +93,7 @@ export class TurnosController {
     return { ok: true, turno: turno.aVista() };
   }
 
+  @RequierePermiso('TUR_CANCELAR')
   @Post(':id/cancelar') // RN-21
   @HttpCode(HttpStatus.OK)
   async cancelar(@Param('id', ParseUUIDPipe) id: string) {
@@ -100,6 +104,7 @@ export class TurnosController {
     return { ok: true, turno: turno.aVista() };
   }
 
+  @RequierePermiso('TUR_RECHAZAR')
   @Post(':id/rechazar') // RN-21
   @HttpCode(HttpStatus.OK)
   async rechazar(@Param('id', ParseUUIDPipe) id: string) {
@@ -110,6 +115,7 @@ export class TurnosController {
     return { ok: true, turno: turno.aVista() };
   }
 
+  @RequierePermiso('TUR_INASISTENCIA')
   @Post(':id/inasistencia') // RN-26, RN-31
   @HttpCode(HttpStatus.OK)
   async inasistencia(@Param('id', ParseUUIDPipe) id: string) {

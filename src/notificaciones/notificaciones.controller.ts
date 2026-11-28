@@ -17,6 +17,7 @@ import { EnviarNotificacionUseCase } from './application/enviar-notificacion.use
 import { EstadoNotificacion } from './domain/estado-notificacion';
 import { TipoNotificacion } from './domain/tipo-notificacion';
 import { exigirExito } from '../comun/respuestas-http';
+import { RequierePermiso } from '../seguridad/presentation/decoradores';
 
 @Controller('notificaciones')
 export class NotificacionesController {
@@ -28,6 +29,7 @@ export class NotificacionesController {
 
   // GET /notificaciones?estado=PENDIENTE&tipo=RECORDATORIO&incluirFuturas=true
   // Por defecto: pendientes que ya corresponde enviar, agrupadas por tipo.
+  @RequierePermiso('NOT_VER')
   @Get()
   async listar(
     @Query('estado') estado?: string,
@@ -65,6 +67,7 @@ export class NotificacionesController {
   }
 
   // POST /notificaciones/recordatorios/generar — lo mismo que hace el reloj, a demanda
+  @RequierePermiso('NOT_GENERAR')
   @Post('recordatorios/generar')
   @HttpCode(HttpStatus.OK)
   async generar() {
@@ -77,6 +80,7 @@ export class NotificacionesController {
   }
 
   // POST /notificaciones/:id/enviar  { "mensaje": "texto editado (opcional)" }
+  @RequierePermiso('NOT_ENVIAR')
   @Post(':id/enviar')
   @HttpCode(HttpStatus.OK)
   async enviar(

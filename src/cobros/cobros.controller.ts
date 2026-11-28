@@ -14,6 +14,7 @@ import { RegistrarCobroUseCase } from './application/registrar-cobro.use-case';
 import { ConsultarCobrosUseCase } from './application/consultar-cobros.use-case';
 import { PrecioInformado } from './domain/calculador-importe';
 import { exigirExito, leerFecha } from '../comun/respuestas-http';
+import { RequierePermiso } from '../seguridad/presentation/decoradores';
 
 interface RegistrarCobroBody {
   importe: number;
@@ -31,6 +32,7 @@ export class CobrosController {
   ) {}
 
   // POST /turnos/:id/cobro — ECU-02 Registrar Cobro del Turno
+  @RequierePermiso('COB_REGISTRAR')
   @Post('turnos/:id/cobro')
   @HttpCode(HttpStatus.CREATED)
   async registrar(
@@ -57,6 +59,7 @@ export class CobrosController {
   }
 
   // GET /cobros?desde=2026-11-01&hasta=2026-11-30 — por defecto, el mes actual
+  @RequierePermiso('COB_CONSULTAR')
   @Get('cobros')
   async consultar(
     @Query('desde') desde?: string,

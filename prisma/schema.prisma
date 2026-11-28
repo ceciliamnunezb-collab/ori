@@ -1,6 +1,6 @@
 // ============================================================
 //  Ori — Sistema de Gestión Inteligente de Turnos
-//  schema.prisma — Modelo de datos (Iteraciones 1 y 2)
+//  schema.prisma — Modelo de datos (Iteraciones 1 y 2 + Seguridad)
 //
 //  Traducción del DER a Prisma. Genera, vía `prisma migrate`,
 //  el esquema PostgreSQL con su integridad referencial (CA-12).
@@ -57,8 +57,6 @@ enum EstadoNotificacion {
 model Profesional {
   id                    String   @id @default(uuid()) @db.Uuid
   nombre                String
-  email                 String   @unique
-  passwordHash          String   @map("password_hash") // cifrado con bcrypt (CA-11)
   maxTurnosSimultaneos  Int      @default(1) @map("max_turnos_simultaneos") // RN-03
 
   // Relaciones (un profesional tiene muchos de cada uno)
@@ -67,6 +65,7 @@ model Profesional {
   bloqueos        BloqueoFecha[]
   turnos          Turno[]
   configuracion   ConfiguracionSistema?
+  usuarios        Usuario[] // quienes operan su agenda (RF-10)
 
   @@map("profesional")
 }
@@ -297,4 +296,99 @@ model Notificacion {
   // El panel lista las pendientes ordenadas por fecha programada.
   @@index([estado, fechaProgramada])
   @@map("notificacion")
+}
+
+// ------------------------------------------------------------
+//  Módulo de seguridad (RF-10)
+//  Patrón Composite: Permiso es la hoja y Grupo el compuesto.
+//  Un grupo contiene permisos y también otros grupos (grupo_hijo).
+//  Un usuario recibe permisos por sus grupos y también en forma directa.
+// ------------------------------------------------------------
+
+model Usuario {
+  id               String   @id @default(uuid()) @db.Uuid
+  nombre           String
+  email            String   @unique
+  passwordHash     String   @map("password_hash") // bcrypt, nunca texto plano (CA-11)
+  activo           Boolean  @default(true)
+  intentosFallidos Int      @default(0) @map("intentos_fallidos") // RN-32
+  bloqueado        Boolean  @default(false) // RN-32: a los 3 intentos fallidos
+  profesionalId    String?  @map("profesional_id") @db.Uuid // agenda que opera
+  creadoEn         DateTime @default(now()) @map("creado_en")
+
+  profesional Profesional?     @relation(fields: [profesionalId], references: [id])
+  grupos      UsuarioGrupo[]
+  permisos    UsuarioPermiso[] // permisos asignados en forma directa
+
+  @@map("usuario")
+}
+
+model Grupo {
+  id          String  @id @default(uuid()) @db.Uuid
+  nombre      String  @unique
+  descripcion String?
+
+  permisos GrupoPermiso[]
+  hijos    GrupoHijo[]    @relation("GrupoPadre") // grupos que contiene
+  padres   GrupoHijo[]    @relation("GrupoHijo") // grupos que lo contienen
+  usuarios UsuarioGrupo[]
+
+  @@map("grupo")
+}
+
+model Permiso {
+  id          String  @id @default(uuid()) @db.Uuid
+  codigo      String  @unique // ej: TUR_CREAR
+  nombre      String
+  descripcion String?
+
+  grupos   GrupoPermiso[]
+  usuarios UsuarioPermiso[]
+
+  @@map("permiso")
+}
+
+model GrupoPermiso {
+  grupoId   String @map("grupo_id") @db.Uuid
+  permisoId String @map("permiso_id") @db.Uuid
+
+  grupo   Grupo   @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+  permiso Permiso @relation(fields: [permisoId], references: [id], onDelete: Cascade)
+
+  @@id([grupoId, permisoId])
+  @@map("grupo_permiso")
+}
+
+// Un grupo dentro de otro (rama del Composite). RN-33: sin ciclos.
+model GrupoHijo {
+  padreId String @map("padre_id") @db.Uuid
+  hijoId  String @map("hijo_id") @db.Uuid
+
+  padre Grupo @relation("GrupoPadre", fields: [padreId], references: [id], onDelete: Cascade)
+  hijo  Grupo @relation("GrupoHijo", fields: [hijoId], references: [id], onDelete: Cascade)
+
+  @@id([padreId, hijoId])
+  @@map("grupo_hijo")
+}
+
+model UsuarioGrupo {
+  usuarioId String @map("usuario_id") @db.Uuid
+  grupoId   String @map("grupo_id") @db.Uuid
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  grupo   Grupo   @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+
+  @@id([usuarioId, grupoId])
+  @@map("usuario_grupo")
+}
+
+model UsuarioPermiso {
+  usuarioId String @map("usuario_id") @db.Uuid
+  permisoId String @map("permiso_id") @db.Uuid
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  permiso Permiso @relation(fields: [permisoId], references: [id], onDelete: Cascade)
+
+  @@id([usuarioId, permisoId])
+  @@map("usuario_permiso")
 }
