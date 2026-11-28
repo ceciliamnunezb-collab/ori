@@ -5,6 +5,19 @@ import { APP_GUARD } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './presentation/auth.controller';
+import {
+  CONFIG_RECUPERACION,
+  RecuperarClaveService,
+} from './application/recuperar-clave.service';
+import { ENVIO_MAIL } from './domain/puertos/envio-mail.port';
+import {
+  GENERADOR_TOKEN,
+  TOKEN_RECUPERACION_REPOSITORY,
+} from './domain/puertos/token-recuperacion.port';
+import { CryptoGeneradorToken } from './infrastructure/crypto-generador-token';
+import { PrismaTokenRecuperacionRepository } from './infrastructure/prisma-token-recuperacion.repository';
+import { SmtpEnvioMail } from './infrastructure/smtp-envio-mail';
+import { ConsolaEnvioMail } from './infrastructure/consola-envio-mail';
 import { SeguridadController } from './presentation/seguridad.controller';
 import { AdministrarSeguridadService } from './application/administrar-seguridad.service';
 import { ADMINISTRACION_SEGURIDAD } from './domain/puertos/administracion-seguridad.port';
@@ -42,6 +55,41 @@ import { JwtEmisorToken } from './infrastructure/jwt-emisor-token';
   providers: [
     LoginUseCase,
     AdministrarSeguridadService,
+    RecuperarClaveService,
+    { provide: GENERADOR_TOKEN, useClass: CryptoGeneradorToken },
+    {
+      provide: TOKEN_RECUPERACION_REPOSITORY,
+      useClass: PrismaTokenRecuperacionRepository,
+    },
+    {
+      provide: CONFIG_RECUPERACION,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        urlFrontend: config.get<string>(
+          'FRONTEND_URL',
+          'http://localhost:5173',
+        ),
+      }),
+    },
+    // Con SMTP_HOST en el .env se envían mails reales; si no, se muestran en consola
+    {
+      provide: ENVIO_MAIL,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const host = config.get<string>('SMTP_HOST');
+        if (!host) return new ConsolaEnvioMail();
+        return new SmtpEnvioMail({
+          host,
+          puerto: Number(config.get<string>('SMTP_PORT', '587')),
+          usuario: config.get<string>('SMTP_USER', ''),
+          clave: config.get<string>('SMTP_PASS', ''),
+          remitente: config.get<string>(
+            'MAIL_REMITENTE',
+            config.get<string>('SMTP_USER', ''),
+          ),
+        });
+      },
+    },
     {
       provide: ADMINISTRACION_SEGURIDAD,
       useClass: PrismaAdministracionSeguridadRepository,
