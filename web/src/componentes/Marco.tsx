@@ -8,6 +8,7 @@ import { useSesion } from '../sesion/contexto'
 import { MENU } from '../menu'
 import { Logotipo } from './Logotipo'
 import { Flecha, Ornamento } from './Ornamentos'
+import { PieRevelado } from './PieRevelado'
 
 export function Marco() {
   const { usuario, tienePermiso, cerrarSesion } = useSesion()
@@ -107,9 +108,13 @@ export function Marco() {
         </div>
       </nav>
 
-      <main className="contenido">
-        <Outlet />
-      </main>
+      {/* La hoja: todo el contenido, apoyado sobre el pie */}
+      <div className="hoja">
+        <main className="contenido">
+          <Outlet />
+        </main>
+      </div>
+      <PieRevelado />
     </div>
   )
 }

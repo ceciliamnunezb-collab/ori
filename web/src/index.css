@@ -301,7 +301,7 @@ a {
   content: '';
   position: absolute;
   left: 50%;
-  top: 0.02em;
+  top: 0.3em;
   width: 0.2em;
   height: 0.2em;
   transform: translateX(-50%);
@@ -427,8 +427,6 @@ a {
 /* ---------- Marco de la app ---------- */
 .marco {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
 }
 
 /* Encabezado oscuro, fijo arriba */
@@ -838,5 +836,144 @@ a {
   .indice-titulo {
     font-size: 36px;
     line-height: 42px;
+  }
+}
+
+/* ---------- Pie revelado ----------
+   El pie queda fijo al fondo (z-index 0) y la hoja con el contenido va encima
+   (z-index 1), con un margen inferior del alto del pie: al terminar el scroll,
+   la hoja sube y lo descubre. */
+.hoja {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--crema);
+}
+
+.pie-revelado {
+  position: relative;
+  overflow: hidden;
+  background: var(--tinta);
+  color: var(--crema);
+}
+
+/* Imagen o video de fondo, cubriendo todo el pie */
+.pie-fondo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Velo oscuro sobre la imagen, para que el texto se lea */
+.pie-velo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(31, 42, 46, 0.55) 0%, rgba(31, 42, 46, 0.85) 100%);
+}
+
+.pie-contenido {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 72px var(--space-6) var(--space-6);
+}
+
+.pie-marca {
+  text-align: center;
+}
+
+.pie-marca .ornamento {
+  margin: var(--space-6) auto;
+}
+
+.pie-marca .ornamento span {
+  background: rgba(247, 243, 236, 0.3);
+}
+
+.pie-marca p {
+  margin: 0 auto;
+  max-width: 36ch;
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 30px;
+}
+
+.pie-columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-6);
+}
+
+.pie-columnas h2 {
+  margin: 0 0 var(--space-4);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--ambar);
+}
+
+.pie-columnas ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pie-columnas a {
+  color: var(--crema);
+  font-weight: 300;
+  text-decoration: none;
+}
+
+.pie-columnas a:hover {
+  color: var(--ambar);
+}
+
+.pie-legal {
+  display: flex;
+  justify-content: space-between;
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(247, 243, 236, 0.2);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgba(247, 243, 236, 0.7);
+}
+
+.pie-revelado :focus-visible {
+  outline-color: var(--ambar);
+}
+
+/* El efecto se activa solo en pantallas donde el pie entra completo;
+   en el celular el pie va a continuación del contenido, como siempre. */
+@media (min-width: 860px) and (min-height: 640px) {
+  .hoja {
+    margin-bottom: var(--alto-pie, 0px);
+    box-shadow: 0 24px 48px rgba(31, 42, 46, 0.35);
+  }
+
+  .pie-revelado {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pie-fondo {
+    display: none;
   }
 }
