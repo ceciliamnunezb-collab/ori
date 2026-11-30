@@ -1,6 +1,6 @@
 // Pruebas del patrón Composite y de las reglas RN-32 y RN-33.
 // Los valores esperados salen de la definición de grupos de la especificación:
-// Asistente ⊂ Profesional ⊂ Administrador.
+// Recepción ⊂ Profesional ⊂ Administrador.
 import { Permiso } from './permiso';
 import { Grupo } from './grupo';
 import { Usuario } from './usuario';
@@ -12,15 +12,15 @@ const usuarios = new Permiso('p3', 'SEG_USUARIOS', 'Gestionar usuarios');
 const cobros = new Permiso('p4', 'COB_CONSULTAR', 'Consultar cobros');
 
 function arbol() {
-  const asistente = new Grupo('g1', 'Asistente');
-  asistente.agregar(crear);
+  const recepcion = new Grupo('g1', 'Recepción');
+  recepcion.agregar(crear);
   const profesional = new Grupo('g2', 'Profesional');
-  profesional.agregar(asistente);
+  profesional.agregar(recepcion);
   profesional.agregar(cancelar);
   const admin = new Grupo('g3', 'Administrador');
   admin.agregar(profesional);
   admin.agregar(usuarios);
-  return { asistente, profesional, admin };
+  return { recepcion, profesional, admin };
 }
 
 function usuario(grupos: Grupo[], directos: Permiso[] = []) {
@@ -45,9 +45,9 @@ describe('Composite de permisos', () => {
   });
 
   it('un grupo otorga los permisos de sus subgrupos en cualquier nivel', () => {
-    const { asistente, admin } = arbol();
-    expect(admin.tienePermiso('TUR_CREAR')).toBe(true); // Admin > Profesional > Asistente
-    expect(asistente.tienePermiso('TUR_CANCELAR')).toBe(false); // no hereda hacia arriba
+    const { recepcion, admin } = arbol();
+    expect(admin.tienePermiso('TUR_CREAR')).toBe(true); // Admin > Profesional > Recepción
+    expect(recepcion.tienePermiso('TUR_CANCELAR')).toBe(false); // no hereda hacia arriba
     expect([...admin.obtenerCodigos()].sort()).toEqual([
       'SEG_USUARIOS',
       'TUR_CANCELAR',
@@ -56,8 +56,8 @@ describe('Composite de permisos', () => {
   });
 
   it('el usuario suma permisos de sus grupos y permisos directos', () => {
-    const { asistente } = arbol();
-    const u = usuario([asistente], [cobros]);
+    const { recepcion } = arbol();
+    const u = usuario([recepcion], [cobros]);
     expect(u.tienePermiso('TUR_CREAR')).toBe(true); // por grupo
     expect(u.tienePermiso('COB_CONSULTAR')).toBe(true); // directo
     expect(u.tienePermiso('TUR_CANCELAR')).toBe(false);
@@ -71,13 +71,13 @@ describe('Composite de permisos', () => {
 
 describe('RN-33: grupos sin ciclos', () => {
   it('un grupo no puede contenerse a sí mismo', () => {
-    const { asistente } = arbol();
-    expect(() => asistente.agregar(asistente)).toThrow(CicloDeGruposError);
+    const { recepcion } = arbol();
+    expect(() => recepcion.agregar(recepcion)).toThrow(CicloDeGruposError);
   });
 
-  it('tampoco en forma indirecta (Asistente dentro de Administrador ya contiene a Asistente)', () => {
-    const { asistente, admin } = arbol();
-    expect(() => asistente.agregar(admin)).toThrow(CicloDeGruposError);
+  it('tampoco en forma indirecta (Recepción dentro de Administrador ya contiene a Recepción)', () => {
+    const { recepcion, admin } = arbol();
+    expect(() => recepcion.agregar(admin)).toThrow(CicloDeGruposError);
   });
 
   it('agregar dos veces el mismo componente no lo duplica', () => {
