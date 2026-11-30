@@ -17,7 +17,7 @@ export const MENU: OpcionMenu[] = [
     ruta: '/agenda',
     titulo: 'Agenda',
     icono: CalendarDays,
-    permiso: 'TUR_CREAR',
+    permiso: 'TUR_VER',
     descripcion: 'Turnos del día y de la semana, con superposiciones.',
   },
   {

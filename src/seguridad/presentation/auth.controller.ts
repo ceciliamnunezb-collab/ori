@@ -52,6 +52,7 @@ export class AuthController {
         id: usuario.id,
         nombre: usuario.nombre,
         email: usuario.email,
+        profesionalId: usuario.profesionalId, // para dar turnos en su agenda
         permisos: usuario.obtenerCodigos(),
       },
     };

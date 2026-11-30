@@ -64,7 +64,7 @@ export function Marco() {
             <Flecha />
           </button>
           {tienePermiso('TUR_CREAR') && (
-            <Link to="/agenda" className="boton boton-principal">
+            <Link to="/agenda?nuevo=1" className="boton boton-principal">
               Nuevo turno
               <Flecha />
             </Link>

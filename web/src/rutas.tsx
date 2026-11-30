@@ -7,6 +7,7 @@ import { RestablecerClave } from './paginas/RestablecerClave'
 import { Inicio } from './paginas/Inicio'
 import { CambiarClave } from './paginas/CambiarClave'
 import { Proximamente } from './paginas/Proximamente'
+import { Agenda } from './paginas/agenda/Agenda'
 import { MENU } from './menu'
 
 export const router = createBrowserRouter([
@@ -26,8 +27,16 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Inicio /> },
       { path: 'mi-clave', element: <CambiarClave /> },
+      {
+        path: 'agenda',
+        element: (
+          <RutaProtegida permiso="TUR_VER">
+            <Agenda />
+          </RutaProtegida>
+        ),
+      },
       // Secciones del menú que todavía no tienen pantalla propia
-      ...MENU.filter((o) => o.ruta !== '/').map((o) => ({
+      ...MENU.filter((o) => !['/', '/agenda'].includes(o.ruta)).map((o) => ({
         path: o.ruta.slice(1),
         element: (
           <RutaProtegida permiso={o.permiso}>
