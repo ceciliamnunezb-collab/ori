@@ -1422,3 +1422,186 @@ a {
   -webkit-appearance: none;
   margin: 0;
 }
+
+/* ---------- Configuración de la agenda ---------- */
+.bloque-config {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-10) 0;
+  border-top: 1px solid var(--linea);
+}
+
+.bloque-config:last-child {
+  border-bottom: 1px solid var(--linea);
+}
+
+.bloque-config-texto p {
+  margin: var(--space-2) 0 0;
+  max-width: 36ch;
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--tinta-suave);
+}
+
+.bloque-config .formulario {
+  align-items: flex-start;
+}
+
+.bloque-config .formulario > .campo,
+.bloque-config .campos-en-linea,
+.bloque-config .aviso {
+  align-self: stretch;
+}
+
+/* Contador − 2 + */
+.contador {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.contador button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--tinta-suave);
+  border-radius: 50%;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 150ms, color 150ms;
+}
+
+.contador button:hover {
+  border-color: var(--pino);
+  color: var(--pino);
+}
+
+.contador span {
+  min-width: 2ch;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 56px;
+  line-height: 1;
+  color: var(--pino);
+}
+
+/* Horario: un día por fila */
+.horario {
+  list-style: none;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--linea);
+}
+
+.horario li {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: var(--space-2) var(--space-4);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.horario-dia {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.horario-dia input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--pino);
+}
+
+.horario-cerrado {
+  padding-top: 8px;
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+.horario-franjas {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.franja-horario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--tinta-suave);
+}
+
+.franja-horario input {
+  width: 8em;
+  min-width: 0;
+  font: inherit;
+  font-size: 17px;
+  padding: 4px 0 6px;
+  background: transparent;
+  color: var(--tinta);
+  border: 0;
+  border-bottom: 1px solid var(--tinta-suave);
+  border-radius: 0;
+}
+
+.franja-horario input:focus-visible {
+  outline: none;
+  border-bottom: 2px solid var(--pino);
+}
+
+/* Días bloqueados */
+.bloqueos {
+  list-style: none;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  border-top: 1px solid var(--linea);
+}
+
+.bloqueos li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--space-4);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.bloqueo-fechas {
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--pino);
+}
+
+.bloqueo-motivo {
+  grid-row: 2;
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+.bloqueos .enlace {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+}
+
+@media (min-width: 860px) {
+  .bloque-config {
+    grid-template-columns: 320px 1fr;
+    gap: var(--space-10);
+  }
+
+  .horario li {
+    grid-template-columns: 140px 1fr;
+  }
+}
