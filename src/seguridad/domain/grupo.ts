@@ -1,6 +1,6 @@
 // src/seguridad/domain/grupo.ts
 // Compuesto del Composite: contiene permisos y también otros grupos.
-// Ej: Administrador contiene a Profesional, que contiene a Asistente.
+// Ej: Administrador contiene a Profesional, que contiene a Recepción.
 import { ComponentePermiso } from './componente-permiso';
 import { CicloDeGruposError } from './ciclo-de-grupos.error';
 

@@ -1,5 +1,5 @@
 // Reglas del ABM de seguridad con un repositorio en memoria (sin base).
-// Grupos de partida, como en la migración: Asistente ⊂ Profesional ⊂ Administrador.
+// Grupos de partida, como en la migración: Recepción ⊂ Profesional ⊂ Administrador.
 import { AdministrarSeguridadService } from './administrar-seguridad.service';
 import type {
   GrupoVista,
@@ -25,15 +25,15 @@ class RepoEnMemoria implements IAdministracionSeguridadRepository {
     { nombre: string; permisos: string[]; hijos: string[]; usuarios: number }
   >([
     [
-      'g-asi',
-      { nombre: 'Asistente', permisos: ['p-tur'], hijos: [], usuarios: 0 },
+      'g-rec',
+      { nombre: 'Recepción', permisos: ['p-tur'], hijos: [], usuarios: 0 },
     ],
     [
       'g-pro',
       {
         nombre: 'Profesional',
         permisos: ['p-cob'],
-        hijos: ['g-asi'],
+        hijos: ['g-rec'],
         usuarios: 0,
       },
     ],
@@ -174,9 +174,9 @@ async function preparar() {
 describe('ABM de grupos', () => {
   it('crea un grupo y rechaza un nombre repetido (sin importar mayúsculas)', async () => {
     const { servicio } = await preparar();
-    expect((await servicio.crearGrupo('Recepción')).exito).toBe(true);
-    const r = await servicio.crearGrupo('asistente');
-    expect(r.errores).toEqual(['Ya existe un grupo "asistente".']);
+    expect((await servicio.crearGrupo('Masajista')).exito).toBe(true);
+    const r = await servicio.crearGrupo('masajista');
+    expect(r.errores).toEqual(['Ya existe un grupo "masajista".']);
   });
 
   it('asigna permisos por código y avisa los que no existen', async () => {
@@ -184,15 +184,15 @@ describe('ABM de grupos', () => {
     expect(
       (
         await servicio.asignarPermisosAGrupo(
-          'g-asi',
+          'g-rec',
           ['tur_crear', 'COB_CONSULTAR'],
           debi,
         )
       )?.exito,
     ).toBe(true);
-    expect(repo.grupos.get('g-asi')!.permisos).toEqual(['p-tur', 'p-cob']);
+    expect(repo.grupos.get('g-rec')!.permisos).toEqual(['p-tur', 'p-cob']);
     const r = await servicio.asignarPermisosAGrupo(
-      'g-asi',
+      'g-rec',
       ['NO_EXISTE'],
       debi,
     );
@@ -201,18 +201,18 @@ describe('ABM de grupos', () => {
 
   it('RN-33: rechaza un subgrupo que formaría un ciclo y no guarda nada', async () => {
     const { servicio, repo, debi } = await preparar();
-    const r = await servicio.asignarSubgrupos('g-asi', ['g-adm'], debi);
+    const r = await servicio.asignarSubgrupos('g-rec', ['g-adm'], debi);
     expect(r?.exito).toBe(false);
     expect(r?.errores[0]).toContain('se formaría un ciclo');
-    expect(repo.grupos.get('g-asi')!.hijos).toEqual([]);
+    expect(repo.grupos.get('g-rec')!.hijos).toEqual([]);
   });
 
   it('RN-33: permite reorganizar subgrupos válidos', async () => {
     const { servicio, repo, debi } = await preparar();
     expect(
-      (await servicio.asignarSubgrupos('g-adm', ['g-asi'], debi))?.exito,
+      (await servicio.asignarSubgrupos('g-adm', ['g-rec'], debi))?.exito,
     ).toBe(true);
-    expect(repo.grupos.get('g-adm')!.hijos).toEqual(['g-asi']);
+    expect(repo.grupos.get('g-adm')!.hijos).toEqual(['g-rec']);
   });
 
   it('RN-35: no puede quitarle SEG_USUARIOS al grupo del que depende su acceso', async () => {
@@ -228,18 +228,18 @@ describe('ABM de grupos', () => {
 
   it('RN-35: tampoco esquivándolo por los subgrupos', async () => {
     const { servicio, repo, debi } = await preparar();
-    // Debi está en Administrador; si Administrador pasa a contener solo a Asistente y
-    // le sacamos SEG_USUARIOS por permisos, se rechaza. Con subgrupos: Asistente
+    // Debi está en Administrador; si Administrador pasa a contener solo a Recepción y
+    // le sacamos SEG_USUARIOS por permisos, se rechaza. Con subgrupos: Recepción
     // gana un subgrupo, pero Administrador conserva su permiso propio -> se permite.
-    expect((await servicio.asignarSubgrupos('g-asi', [], debi))?.exito).toBe(
+    expect((await servicio.asignarSubgrupos('g-rec', [], debi))?.exito).toBe(
       true,
     );
-    await servicio.asignarPermisosAGrupo('g-asi', ['SEG_USUARIOS'], debi);
+    await servicio.asignarPermisosAGrupo('g-rec', ['SEG_USUARIOS'], debi);
     repo.grupos.get('g-adm')!.permisos = [];
-    // Ahora Debi depende de Asistente (Administrador > Profesional > Asistente)
+    // Ahora Debi depende de Recepción (Administrador > Profesional > Recepción)
     const r = await servicio.asignarSubgrupos('g-pro', [], debi);
     expect(r?.errores[0]).toContain('SEG_USUARIOS');
-    expect(repo.grupos.get('g-pro')!.hijos).toEqual(['g-asi']);
+    expect(repo.grupos.get('g-pro')!.hijos).toEqual(['g-rec']);
   });
 
   it('no elimina un grupo con usuarios ni uno que está dentro de otro', async () => {
@@ -247,7 +247,7 @@ describe('ABM de grupos', () => {
     expect((await servicio.eliminarGrupo('g-adm'))?.errores[0]).toContain(
       'tiene usuarios asignados',
     );
-    expect((await servicio.eliminarGrupo('g-asi'))?.errores[0]).toContain(
+    expect((await servicio.eliminarGrupo('g-rec'))?.errores[0]).toContain(
       'forma parte del grupo "Profesional"',
     );
   });
@@ -266,7 +266,7 @@ describe('ABM de usuarios', () => {
         nombre: 'Sofi',
         email: ' Sofi@Ori.Local ',
         clave: 'Sofi2026',
-        grupoIds: ['g-asi'],
+        grupoIds: ['g-rec'],
       },
       debi,
     );
@@ -276,7 +276,7 @@ describe('ABM de usuarios', () => {
       email: 'sofi@ori.local',
       passwordHash: 'hash:Sofi2026',
       profesionalId: 'prof-1',
-      grupoIds: ['g-asi'],
+      grupoIds: ['g-rec'],
     });
   });
 
@@ -309,7 +309,7 @@ describe('ABM de usuarios', () => {
   it('RN-35: a otro usuario sí le puede cambiar los grupos', async () => {
     const { servicio, debi } = await preparar();
     expect(
-      (await servicio.asignarGruposAUsuario('u-otro', ['g-asi'], debi))?.exito,
+      (await servicio.asignarGruposAUsuario('u-otro', ['g-rec'], debi))?.exito,
     ).toBe(true);
   });
 
