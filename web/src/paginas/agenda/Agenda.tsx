@@ -1,0 +1,232 @@
+// Agenda: la semana en una tira de días y, debajo, los turnos del día elegido
+// como filas separadas por líneas finas. Cada turno muestra si se superpone
+// con otros (RN-03) y las acciones que permiten su estado y los permisos.
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { ErrorApi } from '../../api/cliente'
+import {
+  cambiarEstado,
+  DIAS,
+  duracion,
+  ESTADOS,
+  hora,
+  lunesDe,
+  MESES,
+  mismoDia,
+  pesos,
+  sumarDias,
+  traerSemana,
+  type Accion,
+  type TurnoAgenda,
+} from '../../api/agenda'
+import { useSesion } from '../../sesion/contexto'
+import { AvisoError } from '../../componentes/Avisos'
+import { Flecha, Ornamento } from '../../componentes/Ornamentos'
+import { NuevoTurno } from './NuevoTurno'
+import { RegistrarCobro } from './RegistrarCobro'
+
+const ACCIONES: { accion: Accion; texto: string; permiso: string; desde: TurnoAgenda['estado'] }[] = [
+  { accion: 'confirmar', texto: 'Confirmar', permiso: 'TUR_CONFIRMAR', desde: 'PENDIENTE' },
+  { accion: 'rechazar', texto: 'Rechazar', permiso: 'TUR_RECHAZAR', desde: 'PENDIENTE' },
+  { accion: 'cancelar', texto: 'Cancelar', permiso: 'TUR_CANCELAR', desde: 'CONFIRMADO' },
+  { accion: 'inasistencia', texto: 'No vino', permiso: 'TUR_INASISTENCIA', desde: 'CONFIRMADO' },
+]
+
+export function Agenda() {
+  const { usuario, tienePermiso } = useSesion()
+  const [parametros, setParametros] = useSearchParams()
+  const [dia, setDia] = useState(() => new Date())
+  const [hoy] = useState(() => new Date())
+  // Lo último que trajo la API, con la clave de la consulta que lo pidió:
+  // mientras la clave no coincide con la semana actual, se está cargando.
+  const [datos, setDatos] = useState<{ clave: string; turnos: TurnoAgenda[] }>({ clave: '', turnos: [] })
+  const [version, setVersion] = useState(0)
+  const [errores, setErrores] = useState<string[]>([])
+  const [cobrando, setCobrando] = useState<TurnoAgenda | null>(null)
+  const [ocupado, setOcupado] = useState<string | null>(null)
+
+  const lunes = lunesDe(dia)
+  const claveSemana = lunes.getTime()
+  const clave = `${claveSemana}-${version}`
+  const cargando = datos.clave !== clave
+  const turnos = datos.turnos
+  const creando = parametros.get('nuevo') === '1' && tienePermiso('TUR_CREAR')
+  const recargar = () => setVersion((v) => v + 1)
+
+  useEffect(() => {
+    let vigente = true
+    traerSemana(new Date(claveSemana))
+      .then((t) => {
+        if (!vigente) return
+        setDatos({ clave: `${claveSemana}-${version}`, turnos: t })
+        setErrores([])
+      })
+      .catch((error) => {
+        if (!vigente) return
+        setDatos({ clave: `${claveSemana}-${version}`, turnos: [] })
+        setErrores(error instanceof ErrorApi ? error.errores : ['No se pudo traer la agenda.'])
+      })
+    return () => {
+      vigente = false
+    }
+  }, [claveSemana, version])
+
+  async function ejecutar(turno: TurnoAgenda, accion: Accion) {
+    setOcupado(turno.id)
+    setErrores([])
+    try {
+      await cambiarEstado(turno.id, accion)
+      recargar()
+    } catch (error) {
+      setErrores(error instanceof ErrorApi ? error.errores : ['No se pudo actualizar el turno.'])
+    } finally {
+      setOcupado(null)
+    }
+  }
+
+  function cerrarNuevo() {
+    parametros.delete('nuevo')
+    setParametros(parametros, { replace: true })
+  }
+
+  const semana = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i))
+  const delDia = turnos.filter((t) => mismoDia(new Date(t.fechaHora), dia))
+  return (
+    <section className="pagina">
+      <p className="rotulo">Agenda</p>
+      <h1 className="titular">
+        Semana del <em>{lunes.getDate()} de {MESES[lunes.getMonth()]}</em>
+      </h1>
+      <Ornamento />
+
+      <nav className="semana" aria-label="Días de la semana">
+        <button className="enlace" onClick={() => setDia(sumarDias(dia, -7))} aria-label="Semana anterior">
+          ‹ Anterior
+        </button>
+        <ol>
+          {semana.map((d) => {
+            const cantidad = turnos.filter(
+              (t) => mismoDia(new Date(t.fechaHora), d) && t.estado !== 'CANCELADO' && t.estado !== 'RECHAZADO',
+            ).length
+            return (
+              <li key={d.getTime()}>
+                <button
+                  className={mismoDia(d, dia) ? 'dia elegido' : 'dia'}
+                  aria-pressed={mismoDia(d, dia)}
+                  onClick={() => setDia(d)}
+                >
+                  <span className="dia-nombre">{DIAS[d.getDay()].slice(0, 3)}</span>
+                  <span className={mismoDia(d, hoy) ? 'dia-numero hoy' : 'dia-numero'}>{d.getDate()}</span>
+                  <span className="dia-cantidad">{cantidad ? `${cantidad} turno${cantidad > 1 ? 's' : ''}` : '—'}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+        <button className="enlace" onClick={() => setDia(sumarDias(dia, 7))} aria-label="Semana siguiente">
+          Siguiente ›
+        </button>
+      </nav>
+
+      <div className="agenda-dia">
+        <h2 className="titulo-seccion">
+          {DIAS[dia.getDay()]} {dia.getDate()} de {MESES[dia.getMonth()]}
+        </h2>
+        {!mismoDia(dia, hoy) && (
+          <button className="enlace" onClick={() => setDia(hoy)}>
+            Ir a hoy
+          </button>
+        )}
+      </div>
+
+      <AvisoError errores={errores} />
+
+      {cargando ? (
+        <p className="agenda-vacia">Cargando la agenda…</p>
+      ) : delDia.length === 0 ? (
+        <p className="agenda-vacia">No hay turnos para este día.</p>
+      ) : (
+        <ul className="turnos">
+          {delDia.map((t) => {
+            const inactivo = ['CANCELADO', 'RECHAZADO', 'AUSENTE'].includes(t.estado)
+            // Cobrar y "No vino" recién cuando llegó la hora del turno (RN-26)
+            const empezo = new Date(t.fechaHora) <= hoy
+            const acciones = ACCIONES.filter(
+              (a) => a.desde === t.estado && tienePermiso(a.permiso) && (a.accion !== 'inasistencia' || empezo),
+            )
+            const puedeCobrar = t.estado === 'CONFIRMADO' && empezo && tienePermiso('COB_REGISTRAR')
+            return (
+              <li key={t.id} className={inactivo ? 'turno inactivo' : 'turno'}>
+                <div className="turno-hora">
+                  <span>{hora(t.fechaHora)}</span>
+                  <small>{hora(t.fin)}</small>
+                </div>
+                <div className="turno-cuerpo">
+                  <p className="turno-clienta">{t.cliente.nombre}</p>
+                  <p className="turno-servicios">
+                    {t.servicios.map((s) => s.nombre).join(' + ') || 'Sin servicios'} · {duracion(t.duracionMin)}
+                  </p>
+                  <p className="turno-marcas">
+                    <span className={`estado estado-${t.estado.toLowerCase()}`}>{ESTADOS[t.estado]}</span>
+                    {t.simultaneos > 0 && (
+                      <span className="simultaneo" title={`Hasta ${t.maxSimultaneos} turnos a la vez`}>
+                        Superpuesto con {t.simultaneos} turno{t.simultaneos > 1 ? 's' : ''}
+                      </span>
+                    )}
+                    {t.cobro && <span className="cobrado">Cobrado {pesos(t.cobro.importe)}</span>}
+                  </p>
+                  {t.observaciones && <p className="turno-nota">{t.observaciones}</p>}
+                </div>
+                {(acciones.length > 0 || puedeCobrar) && (
+                  <div className="turno-acciones">
+                    {acciones.map((a) => (
+                      <button
+                        key={a.accion}
+                        className="enlace"
+                        disabled={ocupado === t.id}
+                        onClick={() => void ejecutar(t, a.accion)}
+                      >
+                        {a.texto}
+                      </button>
+                    ))}
+                    {puedeCobrar && (
+                      <button className="boton boton-secundario boton-chico" onClick={() => setCobrando(t)}>
+                        Cobrar
+                        <Flecha />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      {/* "Nuevo turno" del encabezado abre este panel con ?nuevo=1 */}
+      {creando && usuario?.profesionalId && (
+        <NuevoTurno
+          profesionalId={usuario.profesionalId}
+          diaInicial={dia}
+          onCerrar={cerrarNuevo}
+          onCreado={(fecha) => {
+            cerrarNuevo()
+            recargar()
+            setDia(fecha)
+          }}
+        />
+      )}
+
+      {cobrando && (
+        <RegistrarCobro
+          turno={cobrando}
+          onCerrar={() => setCobrando(null)}
+          onCobrado={() => {
+            setCobrando(null)
+            recargar()
+          }}
+        />
+      )}
+    </section>
+  )
+}

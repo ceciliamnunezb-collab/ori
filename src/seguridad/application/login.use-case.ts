@@ -16,7 +16,13 @@ export interface LoginCommand {
 
 export interface SesionIniciada {
   token: string;
-  usuario: { id: string; nombre: string; email: string; permisos: string[] };
+  usuario: {
+    id: string;
+    nombre: string;
+    email: string;
+    profesionalId: string | null;
+    permisos: string[];
+  };
 }
 
 // Mismo mensaje si el email no existe o si la clave es incorrecta:
@@ -75,6 +81,7 @@ export class LoginUseCase {
         id: usuario.id,
         nombre: usuario.nombre,
         email: usuario.email,
+        profesionalId: usuario.profesionalId,
         permisos: usuario.obtenerCodigos(),
       },
     });

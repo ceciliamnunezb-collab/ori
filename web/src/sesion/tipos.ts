@@ -2,6 +2,7 @@ export interface UsuarioSesion {
   id: string
   nombre: string
   email: string
+  profesionalId: string | null // agenda en la que da turnos
   permisos: string[]
 }
 

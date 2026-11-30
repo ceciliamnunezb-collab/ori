@@ -16,6 +16,9 @@ import { PrismaDisponibilidadRepository } from './infrastructure/prisma-disponib
 import { PrismaServicioRepository } from './infrastructure/prisma-servicio.repository';
 
 import { TurnosController } from './turnos.controller';
+import { AgendaController } from './agenda.controller';
+import { ConsultarAgendaUseCase } from './application/consultar-agenda.use-case';
+import { PrismaConsultaAgenda } from './infrastructure/prisma-consulta-agenda';
 import { ReglaFechaNoPasada } from './domain/validaciones/regla-fecha-no-pasada';
 import { ReglaVentanaReserva } from './domain/validaciones/regla-ventana-reserva';
 import { ReglaSuperposicion } from './domain/validaciones/regla-superposicion';
@@ -27,7 +30,7 @@ import { ReglaTurnoConfirmado } from './domain/cierre/regla-turno-confirmado';
 import { ReglaHorarioAlcanzado } from './domain/cierre/regla-horario-alcanzado';
 
 @Module({
-  controllers: [TurnosController],
+  controllers: [TurnosController, AgendaController],
   providers: [
     {
       provide: ValidadorTurno,
@@ -58,6 +61,7 @@ import { ReglaHorarioAlcanzado } from './domain/cierre/regla-horario-alcanzado';
     CancelarTurnoUseCase,
     RechazarTurnoUseCase,
     RegistrarInasistenciaUseCase,
+    ConsultarAgendaUseCase,
 
     // Traducción interfaz -> clase concreta.
     // "cuando alguien pida 'ITurnoRepository', dale un PrismaTurnoRepository"
@@ -72,6 +76,11 @@ import { ReglaHorarioAlcanzado } from './domain/cierre/regla-horario-alcanzado';
     {
       provide: 'IServicioRepository',
       useClass: PrismaServicioRepository,
+    },
+    // Lado de lectura de la agenda
+    {
+      provide: 'IConsultaAgenda',
+      useClass: PrismaConsultaAgenda,
     },
   ],
   // Los módulos de la Iteración 2 trabajan sobre los mismos turnos
