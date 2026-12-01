@@ -1,7 +1,7 @@
 // Opciones del menú y el permiso que exige cada una.
 // El menú muestra solo lo que el usuario puede hacer; la API vuelve a
 // controlar el permiso en cada pedido (ocultar el botón no alcanza).
-import { Bell, CalendarDays, House, ShieldCheck, Users, Wallet, type LucideIcon } from 'lucide-react'
+import { Bell, CalendarDays, House, ShieldCheck, SlidersHorizontal, Users, Wallet, type LucideIcon } from 'lucide-react'
 
 export interface OpcionMenu {
   ruta: string
@@ -19,6 +19,13 @@ export const MENU: OpcionMenu[] = [
     icono: CalendarDays,
     permiso: 'TUR_VER',
     descripcion: 'Turnos del día y de la semana, con superposiciones.',
+  },
+  {
+    ruta: '/agenda/configuracion',
+    titulo: 'Configuración de la agenda',
+    icono: SlidersHorizontal,
+    permiso: 'AGE_CONFIGURAR',
+    descripcion: 'Turnos a la vez, horario de atención y días bloqueados.',
   },
   {
     ruta: '/cobros',

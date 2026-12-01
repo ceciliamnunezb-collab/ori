@@ -14,8 +14,11 @@ export class ReglaDisponibilidad implements ReglaValidacion {
     // 1. ¿Hay un bloqueo en esa fecha? (vacaciones, feriado)
     const bloqueos = await this.repo.buscarBloqueos(profesionalId, fecha);
     if (bloqueos.length > 0) {
+      const motivo = bloqueos[0].motivo;
       return Resultado.error(
-        `El profesional no atiende esa fecha: ${bloqueos[0].motivo}.`,
+        motivo
+          ? `El profesional no atiende esa fecha: ${motivo}.`
+          : 'El profesional no atiende esa fecha.',
       );
     }
 

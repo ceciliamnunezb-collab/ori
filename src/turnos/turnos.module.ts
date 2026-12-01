@@ -17,6 +17,9 @@ import { PrismaServicioRepository } from './infrastructure/prisma-servicio.repos
 
 import { TurnosController } from './turnos.controller';
 import { AgendaController } from './agenda.controller';
+import { ConfiguracionAgendaController } from './configuracion-agenda.controller';
+import { ConfigurarAgendaService } from './application/configurar-agenda.service';
+import { PrismaConfiguracionAgendaRepository } from './infrastructure/prisma-configuracion-agenda.repository';
 import { ConsultarAgendaUseCase } from './application/consultar-agenda.use-case';
 import { PrismaConsultaAgenda } from './infrastructure/prisma-consulta-agenda';
 import { ReglaFechaNoPasada } from './domain/validaciones/regla-fecha-no-pasada';
@@ -30,7 +33,11 @@ import { ReglaTurnoConfirmado } from './domain/cierre/regla-turno-confirmado';
 import { ReglaHorarioAlcanzado } from './domain/cierre/regla-horario-alcanzado';
 
 @Module({
-  controllers: [TurnosController, AgendaController],
+  controllers: [
+    TurnosController,
+    AgendaController,
+    ConfiguracionAgendaController,
+  ],
   providers: [
     {
       provide: ValidadorTurno,
@@ -62,6 +69,7 @@ import { ReglaHorarioAlcanzado } from './domain/cierre/regla-horario-alcanzado';
     RechazarTurnoUseCase,
     RegistrarInasistenciaUseCase,
     ConsultarAgendaUseCase,
+    ConfigurarAgendaService,
 
     // Traducción interfaz -> clase concreta.
     // "cuando alguien pida 'ITurnoRepository', dale un PrismaTurnoRepository"
@@ -81,6 +89,11 @@ import { ReglaHorarioAlcanzado } from './domain/cierre/regla-horario-alcanzado';
     {
       provide: 'IConsultaAgenda',
       useClass: PrismaConsultaAgenda,
+    },
+    // Configuración de la agenda (horario, bloqueos, simultáneos)
+    {
+      provide: 'IConfiguracionAgendaRepository',
+      useClass: PrismaConfiguracionAgendaRepository,
     },
   ],
   // Los módulos de la Iteración 2 trabajan sobre los mismos turnos

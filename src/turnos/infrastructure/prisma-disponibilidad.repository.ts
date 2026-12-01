@@ -28,16 +28,22 @@ export class PrismaDisponibilidadRepository implements IDisponibilidadRepository
     return filas.map((fila) => this.franjaToDomain(fila));
   }
 
-  // Bloqueos cuyo rango [inicio, fin] contiene la fecha consultada.
+  // Bloqueos cuyo rango [inicio, fin] contiene el DÍA de la fecha consultada.
+  // Las columnas son DATE (Prisma las lee como medianoche UTC): se compara con
+  // el día calendario local del turno, para que el último día bloqueado también
+  // cuente aunque el turno sea a media mañana.
   async buscarBloqueos(
     profesionalId: string,
     fecha: Date,
   ): Promise<RangoBloqueo[]> {
+    const dia = new Date(
+      Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()),
+    );
     const filas = await this.prisma.bloqueoFecha.findMany({
       where: {
         profesionalId,
-        fechaInicio: { lte: fecha }, // inicio <= fecha
-        fechaFin: { gte: fecha }, //    fin >= fecha
+        fechaInicio: { lte: dia }, // inicio <= día
+        fechaFin: { gte: dia }, //    fin >= día
       },
     });
 
