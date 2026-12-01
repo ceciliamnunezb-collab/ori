@@ -60,7 +60,6 @@ model Profesional {
   maxTurnosSimultaneos  Int      @default(1) @map("max_turnos_simultaneos") // RN-03
   // Datos del negocio (se muestran al pie de la app)
   nombreNegocio String? @map("nombre_negocio")
-  direccion     String?
   telefono      String? // normalizado (RN-17)
   email         String?
   instagram     String? // usuario, sin @
@@ -69,6 +68,7 @@ model Profesional {
   // Relaciones (un profesional tiene muchos de cada uno)
   servicios       Servicio[]
   disponibilidad  Disponibilidad[]
+  direcciones     DireccionNegocio[] // donde atiende (puede ser más de un lugar)
   bloqueos        BloqueoFecha[]
   turnos          Turno[]
   configuracion   ConfiguracionSistema?
@@ -135,6 +135,21 @@ model Servicio {
 //  Una fila por franja horaria. diaSemana 0-6 (0 = domingo).
 //  Permite días partidos (ej: miércoles 9-12 y 14-18 = 2 filas).
 // ------------------------------------------------------------
+// Lugares donde atiende el negocio (ej.: el local de Rosario y, algunos
+// días, Funes). La aclaración dice cuándo: "Martes y jueves".
+model DireccionNegocio {
+  id            String  @id @default(uuid()) @db.Uuid
+  profesionalId String  @map("profesional_id") @db.Uuid
+  direccion     String
+  aclaracion    String?
+  orden         Int     @default(0)
+
+  profesional Profesional @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
+
+  @@index([profesionalId, orden])
+  @@map("direccion_negocio")
+}
+
 model Disponibilidad {
   id            String   @id @default(uuid()) @db.Uuid
   profesionalId String   @map("profesional_id") @db.Uuid

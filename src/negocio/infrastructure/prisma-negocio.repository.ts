@@ -10,18 +10,22 @@ const deHora = (d: Date) => d.toISOString().substring(11, 16);
 export class PrismaNegocioRepository implements INegocioRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  datos(profesionalId: string): Promise<DatosNegocio | null> {
-    return this.prisma.profesional.findUnique({
+  async datos(profesionalId: string): Promise<DatosNegocio | null> {
+    const fila = await this.prisma.profesional.findUnique({
       where: { id: profesionalId },
       select: {
         nombreNegocio: true,
-        direccion: true,
         telefono: true,
         email: true,
         instagram: true,
         threads: true,
+        direcciones: {
+          orderBy: { orden: 'asc' },
+          select: { direccion: true, aclaracion: true },
+        },
       },
     });
+    return fila;
   }
 
   async horario(profesionalId: string) {
@@ -35,10 +39,18 @@ export class PrismaNegocioRepository implements INegocioRepository {
     }));
   }
 
+  // Las direcciones se reemplazan todas juntas, en el orden en que llegan
   async guardar(profesionalId: string, datos: DatosNegocio) {
-    await this.prisma.profesional.update({
-      where: { id: profesionalId },
-      data: datos,
-    });
+    const { direcciones, ...resto } = datos;
+    await this.prisma.$transaction([
+      this.prisma.profesional.update({
+        where: { id: profesionalId },
+        data: resto,
+      }),
+      this.prisma.direccionNegocio.deleteMany({ where: { profesionalId } }),
+      this.prisma.direccionNegocio.createMany({
+        data: direcciones.map((d, orden) => ({ ...d, orden, profesionalId })),
+      }),
+    ]);
   }
 }

@@ -60,10 +60,28 @@ describe('Resumen del horario', () => {
 });
 
 describe('Datos del negocio', () => {
+  it('una aclaración sin dirección es un error', () => {
+    const r = validarNegocio({
+      direcciones: [{ direccion: '', aclaracion: 'Sábados' }],
+    });
+    expect(r.errores).toHaveLength(1);
+  });
+
+  it('admite hasta 5 direcciones', () => {
+    const muchas = Array.from({ length: 6 }, (_, i) => ({
+      direccion: `Calle ${i}`,
+    }));
+    expect(validarNegocio({ direcciones: muchas }).errores).toHaveLength(1);
+  });
+
   it('normaliza el teléfono, el email y los usuarios de las redes', () => {
     const r = validarNegocio({
       nombreNegocio: ' Débora Rinaldo Hair & Makeup ',
-      direccion: 'Middleton 2078, Rosario',
+      direcciones: [
+        { direccion: ' Middleton 2078, Rosario ', aclaracion: '' },
+        { direccion: 'Funes', aclaracion: 'Martes y jueves' },
+        { direccion: '', aclaracion: '' },
+      ],
       telefono: '0341 15 555-1234',
       email: 'Hola@Debi.com',
       instagram: 'https://www.instagram.com/debi.hair/',
@@ -72,7 +90,10 @@ describe('Datos del negocio', () => {
     expect(r.errores).toEqual([]);
     expect(r.datos).toEqual({
       nombreNegocio: 'Débora Rinaldo Hair & Makeup',
-      direccion: 'Middleton 2078, Rosario',
+      direcciones: [
+        { direccion: 'Middleton 2078, Rosario', aclaracion: null },
+        { direccion: 'Funes', aclaracion: 'Martes y jueves' },
+      ],
       telefono: '+5493415551234',
       email: 'hola@debi.com',
       instagram: 'debi.hair',
@@ -83,7 +104,7 @@ describe('Datos del negocio', () => {
   it('todo es opcional: vacío queda en null', () => {
     expect(validarNegocio({}).datos).toEqual({
       nombreNegocio: null,
-      direccion: null,
+      direcciones: [],
       telefono: null,
       email: null,
       instagram: null,

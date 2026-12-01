@@ -2198,13 +2198,15 @@ a {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-10) 96px;
-  max-width: 1040px;
+  gap: var(--space-10) 64px;
+  max-width: 1240px;
   margin: 0 auto;
 }
 
+/* Hasta tres columnas en una fila; en pantallas chicas, una abajo de otra */
 .banda-columnas > div {
-  min-width: 220px;
+  flex: 0 1 340px;
+  min-width: 240px;
 }
 
 .banda-columnas h2 {
@@ -2231,11 +2233,78 @@ a {
 .banda-columnas a {
   color: var(--crema);
   text-decoration: none;
+}
+
+/* Cada dato: el símbolo en ámbar y el texto al lado */
+.banda-dato a,
+.banda-dato:not(:has(a)) {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.banda-dato .banda-icono {
+  position: relative;
+  top: 2px;
+}
+
+.banda-icono {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--ambar);
+}
+
+.banda-dato a > span:last-child {
   border-bottom: 1px solid transparent;
 }
 
-.banda-columnas a:hover {
+.banda-dato a:hover > span:last-child {
   border-bottom-color: var(--ambar);
+}
+
+/* "Martes y jueves", debajo de la dirección */
+.banda-aclaracion {
+  display: block;
+  font-size: 16px;
+  color: rgba(247, 243, 236, 0.65);
+}
+
+.banda-dato a > span:last-child:has(.banda-aclaracion) {
+  text-align: left;
+}
+
+/* Direcciones del negocio en Configuración */
+.direcciones-negocio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.direccion-fila {
+  width: 100%;
+  align-items: end;
+}
+
+@media (min-width: 761px) {
+  .direccion-fila {
+    grid-template-columns: 3fr 2fr auto;
+  }
+
+  .direccion-fila .enlace {
+    padding-bottom: 12px;
+  }
+}
+
+/* Texto solo para lectores de pantalla */
+.sr-solo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .banda-vacia p {
