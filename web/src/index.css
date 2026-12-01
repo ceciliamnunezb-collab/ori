@@ -2348,10 +2348,6 @@ a {
 }
 
 .reserva-cuerpo {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 64px;
-  align-items: start;
   max-width: 1120px;
   margin: 0 auto;
   padding: 16px var(--space-4) 96px;
@@ -2360,6 +2356,7 @@ a {
 .reserva-pasos {
   display: flex;
   flex-direction: column;
+  max-width: 720px;
 }
 
 .reserva-paso {
@@ -2392,110 +2389,8 @@ a {
   color: var(--ambar-texto);
 }
 
-/* Días: tira horizontal que se desliza en el celu */
-.reserva-dias {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  scrollbar-width: thin;
-}
-
-.reserva-dias button {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  width: 60px;
-  padding: 10px 0 12px;
-  font: inherit;
-  color: var(--tinta);
-  background: transparent;
-  border: 1px solid var(--linea);
-  cursor: pointer;
-  transition: background 150ms, border-color 150ms, color 150ms;
-}
-
-.reserva-dias button:hover:not(:disabled) {
-  border-color: var(--pino);
-}
-
-.reserva-dias button:disabled {
-  cursor: default;
-  color: var(--tinta-suave);
-  opacity: 0.4;
-}
-
-.reserva-dias button.elegido {
-  background: var(--pino);
-  border-color: var(--pino);
-  color: var(--sobre-pino);
-}
-
-.reserva-dia-nombre {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-}
-
-.reserva-dia-numero {
-  font-family: var(--serif);
-  font-size: 26px;
-  line-height: 1;
-}
-
-.reserva-horarios {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  margin-top: 28px;
-}
-
-.reserva-franja {
-  margin: 0 0 10px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--tinta-suave);
-}
-
-.reserva-horas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.reserva-horas button {
-  min-width: 76px;
-  padding: 9px 12px;
-  font: inherit;
-  font-size: 15px;
-  color: var(--tinta);
-  background: var(--papel);
-  border: 1px solid var(--linea);
-  cursor: pointer;
-  transition: background 150ms, border-color 150ms, color 150ms;
-}
-
-.reserva-horas button:hover {
-  border-color: var(--pino);
-}
-
-.reserva-horas button.elegido {
-  background: var(--pino);
-  border-color: var(--pino);
-  color: var(--sobre-pino);
-}
-
-.reserva-paso .campo {
-  margin-bottom: 20px;
-}
-
-/* Resumen: tarjeta tinta que acompaña el scroll en la compu */
+/* Resumen del turno (pantalla "Revisá tu turno"): tarjeta tinta */
 .reserva-resumen {
-  position: sticky;
-  top: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -2542,15 +2437,6 @@ a {
   font-style: italic;
 }
 
-.reserva-resumen .boton {
-  margin-top: 8px;
-  width: 100%;
-}
-
-.reserva-resumen .boton:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
 
 .reserva-nota {
   margin: 0;
@@ -2577,16 +2463,6 @@ a {
 }
 
 @media (max-width: 860px) {
-  .reserva-cuerpo {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .reserva-resumen {
-    position: static;
-    margin-top: 0;
-  }
-
   .reserva-intro {
     padding-top: 40px;
   }
@@ -2600,10 +2476,6 @@ a {
   }
 }
 
-/* Que la tira de días se deslice sin ensanchar la página en el celu */
-.reserva-cuerpo > * {
-  min-width: 0;
-}
 
 
 
@@ -2618,24 +2490,72 @@ a {
   min-width: 0;
 }
 
-/* Portal: desplegables de día y hora en el celu; tira y botones en la compu */
+/* Portal: día y hora en desplegables; en el celu, uno abajo del otro */
 .reserva-desplegables {
   display: grid;
   grid-template-columns: 3fr 2fr;
   gap: 16px;
 }
 
-.solo-celu {
-  display: none;
+@media (max-width: 699px) {
+  .reserva-desplegables {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* Botón Continuar al final del formulario */
+.reserva-continuar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 720px;
+  padding-top: 32px;
+  border-top: 1px solid var(--linea);
+}
+
+.reserva-continuar .boton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.reserva-continuar .reserva-nota {
+  color: var(--tinta-suave);
+  opacity: 1;
+}
+
+/* Pantalla "Revisá tu turno" */
+.reserva-revision {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 56px var(--space-4) 96px;
+}
+
+.reserva-revision .reserva-nota {
+  margin-top: 20px;
+  color: var(--tinta-suave);
+  opacity: 1;
+}
+
+.reserva-resumen-comentario {
+  font-style: italic;
+}
+
+.reserva-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
 }
 
 @media (max-width: 699px) {
-  .solo-celu {
-    display: grid;
+  .reserva-acciones {
+    flex-direction: column;
   }
 
-  .reserva .solo-compu {
-    display: none;
+  .reserva-acciones .boton {
+    width: 100%;
   }
 }
 
@@ -2826,4 +2746,13 @@ a {
 
 .reserva-errores:empty {
   display: none;
+}
+
+/* Separación entre campos del paso "Tus datos" */
+.reserva-paso .campos-en-linea {
+  margin-bottom: 24px;
+}
+
+.reserva-paso > .campo {
+  margin-bottom: 8px;
 }

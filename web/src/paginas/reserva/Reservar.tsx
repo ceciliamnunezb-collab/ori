@@ -1,5 +1,6 @@
 // Portal de reservas: la clienta pide un turno sin cuenta.
-// Elige el servicio, el día y el horario libre, y deja su nombre y WhatsApp.
+// Tres pantallas: 1) elige el servicio, el día y la hora, y deja su nombre y
+// WhatsApp; 2) revisa el resumen y confirma (o vuelve); 3) turno pedido.
 // El turno nace Pendiente (Factory Method, origen "cliente") y el negocio lo
 // confirma desde la agenda.
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
@@ -57,6 +58,7 @@ export function Reservar() {
   const [enviando, setEnviando] = useState(false)
   const [errores, setErrores] = useState<string[]>([])
   const [pedido, setPedido] = useState<TurnoPedido | null>(null)
+  const [revisando, setRevisando] = useState(false)
 
   useEffect(() => {
     traerPortal()
@@ -77,17 +79,24 @@ export function Reservar() {
       .finally(() => setBuscando(false))
   }
 
-  const tira = useMemo(
+  const opcionesDia = useMemo(
     () => (servicio && dias ? dias : diasVacios(Math.min(portal?.ventanaReservaDias ?? 14, 60))),
     [servicio, dias, portal],
   )
-  const libres = tira.find((d) => d.fecha === dia)?.horarios ?? []
+  const libres = opcionesDia.find((d) => d.fecha === dia)?.horarios ?? []
   const manana = libres.filter((h) => h < '13:00')
   const tarde = libres.filter((h) => h >= '13:00')
   const completo = Boolean(servicio && dia && hora && nombre.trim() && telefono.trim())
 
-  async function pedir(e: FormEvent) {
+  function continuar(e: FormEvent) {
     e.preventDefault()
+    if (!completo) return
+    setErrores([])
+    setRevisando(true)
+    window.scrollTo(0, 0)
+  }
+
+  async function confirmar() {
     if (!servicio || !dia || !hora) return
     setEnviando(true)
     setErrores([])
@@ -101,6 +110,7 @@ export function Reservar() {
         sitio,
       })
       setPedido(turno)
+      setRevisando(false)
       window.scrollTo(0, 0)
     } catch (error) {
       setErrores(mensajes(error, 'No se pudo pedir el turno. Probá de nuevo.'))
@@ -113,6 +123,7 @@ export function Reservar() {
 
   function otroTurno() {
     setPedido(null)
+    setRevisando(false)
     setServicio(null)
     setDias(null)
     setDia(null)
@@ -157,6 +168,62 @@ export function Reservar() {
     )
   }
 
+  if (revisando && servicio && dia && hora) {
+    return (
+      <Hoja negocio={portal.negocio}>
+        <section className="reserva-revision">
+          <p className="rotulo">Paso final</p>
+          <h1 className="titular">
+            Revisá <em>tu turno.</em>
+          </h1>
+          <Ornamento />
+          <div className="reserva-resumen">
+            <dl>
+              <dt>Servicio</dt>
+              <dd>
+                {servicio.nombre}
+                <span className="reserva-resumen-detalle">
+                  {duracion(servicio.duracionMin)} · {precioPublico(servicio)}
+                </span>
+              </dd>
+              <dt>Día y hora</dt>
+              <dd>
+                {fechaLarga(fechaDelDia(dia))}, {hora} h
+              </dd>
+              <dt>A nombre de</dt>
+              <dd>
+                {nombre.trim()}
+                <span className="reserva-resumen-detalle">WhatsApp {telefono.trim()}</span>
+              </dd>
+              {comentario.trim() && (
+                <>
+                  <dt>Comentario</dt>
+                  <dd className="reserva-resumen-comentario">{comentario.trim()}</dd>
+                </>
+              )}
+            </dl>
+            <div className="reserva-errores">
+              <AvisoError errores={errores} />
+            </div>
+          </div>
+          <div className="reserva-acciones">
+            <button type="button" className="boton boton-principal" disabled={enviando} onClick={() => void confirmar()}>
+              {enviando ? 'Enviando…' : 'Confirmar turno'}
+              {!enviando && <Flecha />}
+            </button>
+            <button type="button" className="boton boton-secundario" disabled={enviando} onClick={() => setRevisando(false)}>
+              Volver
+            </button>
+          </div>
+          <p className="reserva-nota">
+            Tu turno queda pendiente hasta que lo confirmemos por WhatsApp. Si no podés venir, avisanos así otra
+            persona aprovecha el turno.
+          </p>
+        </section>
+      </Hoja>
+    )
+  }
+
   return (
     <Hoja negocio={portal.negocio}>
       <section className="reserva-intro">
@@ -167,7 +234,7 @@ export function Reservar() {
         <Ornamento />
       </section>
 
-      <form className="reserva-cuerpo" onSubmit={pedir}>
+      <form className="reserva-cuerpo" onSubmit={continuar}>
         <div className="reserva-pasos">
           {/* 01 — Servicio */}
           <section className="reserva-paso">
@@ -187,8 +254,8 @@ export function Reservar() {
               <span>02</span> ¿Qué día y a qué hora?
             </h2>
 
-            {/* En el celu: dos desplegables, para no ocupar tanta pantalla */}
-            <div className="reserva-desplegables solo-celu">
+            {/* Día y hora en desplegables: en el celu, uno abajo del otro */}
+            <div className="reserva-desplegables">
               <div className="campo">
                 <label htmlFor="reserva-dia">Día</label>
                 <select
@@ -201,7 +268,7 @@ export function Reservar() {
                   }}
                 >
                   <option value="">{buscando ? 'Buscando…' : 'Elegí un día'}</option>
-                  {tira.map((d) => (
+                  {opcionesDia.map((d) => (
                     <option key={d.fecha} value={d.fecha} disabled={d.horarios.length === 0}>
                       {fechaCorta(fechaDelDia(d.fecha))}
                       {d.horarios.length === 0 ? ' · sin lugar' : ''}
@@ -231,61 +298,6 @@ export function Reservar() {
               </div>
             </div>
 
-            <div className="reserva-dias solo-compu" role="list">
-              {tira.map((d) => {
-                const f = fechaDelDia(d.fecha)
-                const sinLugar = d.horarios.length === 0
-                const elegido = dia === d.fecha
-                return (
-                  <button
-                    key={d.fecha}
-                    type="button"
-                    role="listitem"
-                    disabled={!servicio || buscando || sinLugar}
-                    className={elegido ? 'elegido' : undefined}
-                    aria-pressed={elegido}
-                    aria-label={`${fechaLarga(f)}${sinLugar && servicio ? ', sin lugar' : ''}`}
-                    onClick={() => {
-                      setDia(d.fecha)
-                      setHora(null)
-                    }}
-                  >
-                    <span className="reserva-dia-nombre">{DIAS_CORTOS[f.getDay()]}</span>
-                    <span className="reserva-dia-numero">{f.getDate()}</span>
-                  </button>
-                )
-              })}
-            </div>
-
-            {dia && (
-              <div className="reserva-horarios solo-compu">
-                {(
-                  [
-                    ['Mañana', manana],
-                    ['Tarde', tarde],
-                  ] as const
-                ).map(([titulo, lista]) =>
-                  lista.length ? (
-                    <div key={titulo}>
-                      <p className="reserva-franja">{titulo}</p>
-                      <div className="reserva-horas">
-                        {lista.map((h) => (
-                          <button
-                            key={h}
-                            type="button"
-                            className={hora === h ? 'elegido' : undefined}
-                            aria-pressed={hora === h}
-                            onClick={() => setHora(h)}
-                          >
-                            {h}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : null,
-                )}
-              </div>
-            )}
           </section>
 
           {/* 03 — Datos */}
@@ -321,38 +333,14 @@ export function Reservar() {
           </section>
         </div>
 
-        {/* Resumen: acompaña al costado en la compu, abajo en el celu */}
-        <aside className="reserva-resumen" aria-label="Tu turno">
-          <p className="reserva-resumen-titulo">Tu turno</p>
-          <Ornamento />
-          <dl>
-            <dt>Servicio</dt>
-            <dd>
-              {servicio ? (
-                <>
-                  {servicio.nombre}
-                  <span className="reserva-resumen-detalle">
-                    {duracion(servicio.duracionMin)} · {precioPublico(servicio)}
-                  </span>
-                </>
-              ) : (
-                <span className="reserva-vacio">Elegí un servicio</span>
-              )}
-            </dd>
-            <dt>Día</dt>
-            <dd>{dia ? fechaLarga(fechaDelDia(dia)) : <span className="reserva-vacio">Elegí un día</span>}</dd>
-            <dt>Hora</dt>
-            <dd>{hora ? `${hora} h` : <span className="reserva-vacio">Elegí un horario</span>}</dd>
-          </dl>
-          <div className="reserva-errores">
-            <AvisoError errores={errores} />
-          </div>
-          <button className="boton boton-principal" disabled={!completo || enviando}>
-            {enviando ? 'Enviando…' : 'Pedir turno'}
-            {!enviando && <Flecha />}
+        <div className="reserva-continuar">
+          <AvisoError errores={errores} />
+          <button className="boton boton-principal" disabled={!completo}>
+            Continuar
+            <Flecha />
           </button>
-          <p className="reserva-nota">Te confirmamos por WhatsApp. Si no podés venir, avisanos así otra persona aprovecha el turno.</p>
-        </aside>
+          {!completo && <p className="reserva-nota">Elegí el servicio, el día y la hora, y completá tu nombre y WhatsApp.</p>}
+        </div>
       </form>
     </Hoja>
   )
