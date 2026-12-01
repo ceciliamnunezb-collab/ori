@@ -99,6 +99,7 @@ import { ReglaHorarioAlcanzado } from './domain/cierre/regla-horario-alcanzado';
     },
   ],
   // Los módulos de la Iteración 2 trabajan sobre los mismos turnos
-  exports: ['ITurnoRepository'],
+  // y el portal de reservas crea turnos con el mismo caso de uso
+  exports: ['ITurnoRepository', CrearTurnoUseCase],
 })
 export class TurnosModule {}

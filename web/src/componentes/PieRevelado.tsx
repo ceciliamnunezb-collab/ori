@@ -23,7 +23,8 @@ export function PieRevelado() {
     if (!elemento) return
     const raiz = document.documentElement.style
     const medir = () => {
-      if (encabezado) raiz.setProperty('--alto-encabezado', `${encabezado.offsetHeight}px`)
+      // Sin encabezado (portal de reservas) el pie ocupa toda la pantalla
+      raiz.setProperty('--alto-encabezado', `${encabezado?.offsetHeight ?? 0}px`)
       raiz.setProperty('--alto-pie', `${elemento.offsetHeight}px`)
     }
     medir()

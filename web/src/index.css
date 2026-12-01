@@ -2316,3 +2316,514 @@ a {
 .banda-vacia a {
   color: var(--ambar);
 }
+
+/* ============================================================
+   Portal de reservas (público): la clienta pide su turno
+   ============================================================ */
+.reserva {
+  min-height: 100vh;
+  background: var(--crema);
+}
+
+.reserva-cabecera {
+  display: flex;
+  justify-content: center;
+  padding: 28px var(--space-4) 24px;
+  background: var(--arena);
+}
+
+.reserva-cabecera img {
+  width: min(300px, 70%);
+  height: auto;
+}
+
+.reserva-intro {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 56px var(--space-4) 8px;
+}
+
+.reserva-intro .titular {
+  max-width: 16ch;
+}
+
+.reserva-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 64px;
+  align-items: start;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px var(--space-4) 96px;
+}
+
+.reserva-pasos {
+  display: flex;
+  flex-direction: column;
+}
+
+.reserva-paso {
+  padding: 32px 0 40px;
+  border-top: 1px solid var(--linea);
+  transition: opacity 200ms;
+}
+
+.reserva-paso-bloqueado {
+  opacity: 0.45;
+}
+
+/* "01  ¿Qué te querés hacer?" — número en ámbar, título en serif */
+.reserva-paso-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0 0 24px;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--pino);
+}
+
+.reserva-paso-titulo span {
+  font-family: var(--fuente);
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: var(--ambar-texto);
+}
+
+/* Días: tira horizontal que se desliza en el celu */
+.reserva-dias {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+}
+
+.reserva-dias button {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 60px;
+  padding: 10px 0 12px;
+  font: inherit;
+  color: var(--tinta);
+  background: transparent;
+  border: 1px solid var(--linea);
+  cursor: pointer;
+  transition: background 150ms, border-color 150ms, color 150ms;
+}
+
+.reserva-dias button:hover:not(:disabled) {
+  border-color: var(--pino);
+}
+
+.reserva-dias button:disabled {
+  cursor: default;
+  color: var(--tinta-suave);
+  opacity: 0.4;
+}
+
+.reserva-dias button.elegido {
+  background: var(--pino);
+  border-color: var(--pino);
+  color: var(--sobre-pino);
+}
+
+.reserva-dia-nombre {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.reserva-dia-numero {
+  font-family: var(--serif);
+  font-size: 26px;
+  line-height: 1;
+}
+
+.reserva-horarios {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.reserva-franja {
+  margin: 0 0 10px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--tinta-suave);
+}
+
+.reserva-horas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reserva-horas button {
+  min-width: 76px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  cursor: pointer;
+  transition: background 150ms, border-color 150ms, color 150ms;
+}
+
+.reserva-horas button:hover {
+  border-color: var(--pino);
+}
+
+.reserva-horas button.elegido {
+  background: var(--pino);
+  border-color: var(--pino);
+  color: var(--sobre-pino);
+}
+
+.reserva-paso .campo {
+  margin-bottom: 20px;
+}
+
+/* Resumen: tarjeta tinta que acompaña el scroll en la compu */
+.reserva-resumen {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 32px;
+  padding: 32px 28px;
+  background: var(--tinta);
+  color: var(--crema);
+}
+
+.reserva-resumen-titulo {
+  margin: 0;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.reserva-resumen .ornamento {
+  color: var(--ambar);
+}
+
+.reserva-resumen dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.reserva-resumen dt {
+  margin-top: 10px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: rgba(247, 243, 236, 0.6);
+}
+
+.reserva-resumen dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.reserva-vacio {
+  color: rgba(247, 243, 236, 0.45);
+  font-style: italic;
+}
+
+.reserva-resumen .boton {
+  margin-top: 8px;
+  width: 100%;
+}
+
+.reserva-resumen .boton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.reserva-nota {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* Turno pedido */
+.reserva-listo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 80px var(--space-4) 120px;
+  text-align: center;
+}
+
+.reserva-listo .texto-serif {
+  max-width: 30ch;
+}
+
+@media (max-width: 860px) {
+  .reserva-cuerpo {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .reserva-resumen {
+    position: static;
+    margin-top: 0;
+  }
+
+  .reserva-intro {
+    padding-top: 40px;
+  }
+
+  .reserva-intro .titular {
+    font-size: 40px;
+  }
+
+  .reserva-paso-titulo {
+    font-size: 26px;
+  }
+}
+
+/* Que la tira de días se deslice sin ensanchar la página en el celu */
+.reserva-cuerpo > * {
+  min-width: 0;
+}
+
+
+
+@media (max-width: 699px) {
+  .reserva-paso .campos-en-linea {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.reserva-paso .campo input {
+  min-width: 0;
+}
+
+/* Portal: desplegables de día y hora en el celu; tira y botones en la compu */
+.reserva-desplegables {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 16px;
+}
+
+.solo-celu {
+  display: none;
+}
+
+@media (max-width: 699px) {
+  .solo-celu {
+    display: grid;
+  }
+
+  .reserva .solo-compu {
+    display: none;
+  }
+}
+
+.reserva-contenido {
+  flex: 1;
+}
+
+.reserva-desplegables .campo {
+  min-width: 0;
+}
+
+.reserva-desplegables select {
+  width: 100%;
+}
+
+/* En el celu el resumen va más compacto */
+@media (max-width: 699px) {
+  .reserva-resumen {
+    gap: 10px;
+    padding: 24px 20px;
+  }
+
+  .reserva-resumen .ornamento {
+    display: none;
+  }
+
+  .reserva-resumen dt {
+    margin-top: 4px;
+  }
+
+  .reserva-resumen dd {
+    font-size: 19px;
+  }
+}
+
+/* Buscador de servicios: se escribe para filtrar, agrupado por categoría */
+.buscador {
+  position: relative;
+}
+
+.buscador-rotulo {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--tinta-suave);
+}
+
+.buscador-campo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.buscador-campo input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 18px;
+  padding: 10px 32px 12px 30px;
+  background: transparent;
+  color: var(--tinta);
+  border: 0;
+  border-bottom: 1px solid var(--tinta-suave);
+  border-radius: 0;
+}
+
+.buscador-campo input:focus-visible {
+  outline: none;
+  border-bottom: 2px solid var(--pino);
+  padding-bottom: 11px;
+}
+
+.buscador-campo input.buscador-con-eleccion::placeholder {
+  color: var(--tinta);
+}
+
+.buscador-lupa,
+.buscador-flecha {
+  position: absolute;
+  color: var(--tinta-suave);
+  pointer-events: none;
+}
+
+.buscador-lupa {
+  left: 0;
+}
+
+.buscador-flecha {
+  right: 4px;
+  transition: transform 150ms;
+}
+
+.buscador-abierto .buscador-flecha {
+  transform: rotate(180deg);
+}
+
+.buscador-lista {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  max-height: 340px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  box-shadow: 0 16px 32px rgba(31, 42, 46, 0.12);
+}
+
+.buscador-lista ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.buscador-categoria {
+  margin: 8px 16px 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ambar-texto);
+}
+
+.buscador-lista [role='option'] {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+}
+
+.buscador-lista .buscador-activo {
+  background: var(--crema);
+  border-left-color: var(--pino);
+}
+
+.buscador-nombre {
+  font-family: var(--serif);
+  font-size: 19px;
+}
+
+.buscador-datos {
+  font-size: 13px;
+  color: var(--tinta-suave);
+  white-space: nowrap;
+}
+
+.buscador-nada {
+  padding: 12px 16px;
+  font-size: 15px;
+  color: var(--tinta-suave);
+}
+
+.reserva-resumen-detalle {
+  display: block;
+  font-family: var(--fuente);
+  font-size: 13px;
+  color: rgba(247, 243, 236, 0.6);
+}
+
+@media (max-width: 699px) {
+  .buscador-lista [role='option'] {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .buscador-lista {
+    max-height: 300px;
+  }
+}
+
+/* Campo trampa del portal: fuera de la vista, pero en el formulario */
+.campo-trampa {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.reserva-errores:empty {
+  display: none;
+}

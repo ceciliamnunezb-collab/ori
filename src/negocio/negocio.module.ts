@@ -11,5 +11,7 @@ import { NEGOCIO_REPOSITORY } from './domain/negocio-repository.port';
     NegocioService,
     { provide: NEGOCIO_REPOSITORY, useClass: PrismaNegocioRepository },
   ],
+  // El portal de reservas muestra los mismos datos del negocio
+  exports: [NegocioService],
 })
 export class NegocioModule {}

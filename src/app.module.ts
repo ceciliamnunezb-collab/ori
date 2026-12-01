@@ -12,6 +12,7 @@ import { ServiciosModule } from './servicios/servicios.module';
 import { ReportesModule } from './reportes/reportes.module';
 import { AuditoriaModule } from './auditoria/auditoria.module';
 import { NegocioModule } from './negocio/negocio.module';
+import { ReservasModule } from './reservas/reservas.module';
 
 @Module({
   imports: [
@@ -30,6 +31,8 @@ import { NegocioModule } from './negocio/negocio.module';
     ReportesModule,
     AuditoriaModule,
     NegocioModule,
+    // Portal público: la clienta pide su turno sin cuenta
+    ReservasModule,
   ],
   controllers: [AppController],
   providers: [AppService],
