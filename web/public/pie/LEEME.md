@@ -1,14 +1,17 @@
-# Imágenes y videos del pie de página
+# Fondo del pie de página
 
-Poné acá la imagen o el video de fondo del pie y anotá su ruta en `src/sitio.ts`:
-
-```ts
-imagenPie: '/pie/relax.jpg',
-// o
-videoPie: '/pie/relax.mp4',
-```
+Poné acá la imagen del pie con el nombre **`fondo.jpg`**. La app la toma sola
+(está configurada en `web/src/sitio.ts`, `imagenPie`). Si el archivo no está,
+el pie se muestra con un degradé verde pino, sin imagen.
 
 Recomendaciones:
-- Imagen horizontal de al menos 1920 px de ancho, en JPG y de menos de 500 KB.
-- Video MP4 de 10 a 20 segundos, sin sonido, de menos de 8 MB.
-- Usá solo material con licencia libre (por ejemplo, de Pexels o Unsplash) y anotá de dónde salió.
+
+- Horizontal, de unos 1920 × 1080 px y menos de 500 KB (JPG calidad 75-80).
+  Si la foto es vertical, recortala horizontal antes de copiarla.
+- Que el centro no tenga detalles importantes: ahí va el logo, y la app le
+  pone un velo oscuro encima para que se lea el texto.
+- La imagen actual (una sala de espera) es propia y no lleva crédito. Si la
+  reemplazás por una de un banco de imágenes, anotá acá el crédito.
+
+Para usar un video en lugar de una imagen, ponelo acá (por ejemplo
+`fondo.mp4`, sin sonido y liviano) y completá `videoPie` en `web/src/sitio.ts`.

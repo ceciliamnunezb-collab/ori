@@ -1,10 +1,11 @@
 // Inicio: saludo según la hora, el índice de secciones como lista editorial
-// y, en una franja aparte, los permisos con los que cuenta el usuario.
+// y, en una franja aparte, el logo del negocio.
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useSesion } from '../sesion/contexto'
 import { MENU } from '../menu'
 import { Flecha, Ornamento } from '../componentes/Ornamentos'
+import { SITIO } from '../sitio'
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
@@ -18,6 +19,7 @@ function saludo(hora: number) {
 export function Inicio() {
   const { usuario, tienePermiso } = useSesion()
   const [ahora] = useState(() => new Date())
+  const [sinLogo, setSinLogo] = useState(!SITIO.logoNegocio)
   const secciones = MENU.filter((o) => o.ruta !== '/' && (!o.permiso || tienePermiso(o.permiso)))
 
   return (
@@ -45,17 +47,12 @@ export function Inicio() {
         </ul>
       </section>
 
-      <section className="franja franja-arena">
-        <h2 className="titulo-seccion">Tu acceso</h2>
-        <p className="franja-texto">
-          Estos son los permisos que te dan tus grupos y los que tenés asignados en forma directa.
-        </p>
-        <ul className="permisos">
-          {usuario?.permisos.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
-      </section>
+      {!sinLogo && (
+        // Si el archivo no está en web/public/negocio/, la franja no aparece
+        <section className="franja franja-arena franja-logo">
+          <img src={SITIO.logoNegocio} alt="Logo del negocio" onError={() => setSinLogo(true)} />
+        </section>
+      )}
     </>
   )
 }

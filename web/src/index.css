@@ -781,28 +781,12 @@ a {
   background: var(--arena);
 }
 
-.franja-texto {
-  margin: var(--space-4) auto 0;
-  max-width: 46ch;
-  font-family: var(--serif);
-  font-size: 22px;
-  line-height: 30px;
-}
-
-.permisos {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 28px;
-  margin: var(--space-6) auto 0;
-  padding: 0;
-  max-width: 760px;
-  font-size: 12px;
-  line-height: 20px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--ambar-texto);
+/* Logo del negocio en el inicio */
+.franja-logo img {
+  display: block;
+  width: min(420px, 80%);
+  height: auto;
+  margin: 0 auto;
 }
 
 .solo-escritorio {
@@ -857,7 +841,8 @@ a {
 .pie-revelado {
   position: relative;
   overflow: hidden;
-  background: var(--tinta);
+  /* Sin imagen: un degradé de pino a tinta, para que el pie no sea plano */
+  background: radial-gradient(ellipse at 50% 35%, #2c5f5a 0%, #1f2a2e 70%);
   color: var(--crema);
 }
 
@@ -881,13 +866,17 @@ a {
   position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: var(--space-10);
-  max-width: 1040px;
+  min-height: 72vh;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 72px var(--space-6) var(--space-6);
+  padding: 96px var(--space-6) var(--space-6);
 }
 
+/* El logo al centro, como el escudo del Savoy */
 .pie-marca {
+  margin: auto 0;
   text-align: center;
 }
 
@@ -907,46 +896,11 @@ a {
   line-height: 30px;
 }
 
-.pie-columnas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--space-6);
-}
-
-.pie-columnas h2 {
-  margin: 0 0 var(--space-4);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--ambar);
-}
-
-.pie-columnas ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.pie-columnas a {
-  color: var(--crema);
-  font-weight: 300;
-  text-decoration: none;
-}
-
-.pie-columnas a:hover {
-  color: var(--ambar);
-}
-
 .pie-legal {
-  display: flex;
-  justify-content: space-between;
+  margin: 0;
   padding-top: var(--space-4);
   border-top: 1px solid rgba(247, 243, 236, 0.2);
+  text-align: center;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.14em;
@@ -971,6 +925,12 @@ a {
     right: 0;
     bottom: 0;
     z-index: 0;
+  }
+
+  /* Ocupa toda la pantalla debajo del encabezado: al final del scroll no
+     se ve nada de la hoja */
+  .pie-contenido {
+    min-height: calc(100vh - var(--alto-encabezado, 64px));
   }
 }
 
@@ -2215,4 +2175,68 @@ a {
   letter-spacing: 0.12em;
   color: var(--ambar-texto);
   vertical-align: middle;
+}
+
+/* ---------- Banda del negocio (final de la hoja, antes del pie) ---------- */
+.banda-negocio {
+  margin-top: auto;
+  padding: 72px var(--space-6) 80px;
+  /* Más oscura que el pie, para que se distingan (como la banda negra del Savoy) */
+  background: #11181b;
+  color: var(--crema);
+  text-align: center;
+}
+
+.banda-columnas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-10) 96px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.banda-columnas > div {
+  min-width: 220px;
+}
+
+.banda-columnas h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.banda-marca {
+  display: block;
+  margin: 12px auto 14px;
+  color: var(--ambar);
+}
+
+.banda-columnas p {
+  margin: 0 0 4px;
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+.banda-columnas a {
+  color: var(--crema);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.banda-columnas a:hover {
+  border-bottom-color: var(--ambar);
+}
+
+.banda-vacia p {
+  margin: 0;
+  font-size: 15px;
+  color: rgba(247, 243, 236, 0.8);
+}
+
+.banda-vacia a {
+  color: var(--ambar);
 }
