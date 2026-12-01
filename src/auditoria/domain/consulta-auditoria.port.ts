@@ -1,5 +1,6 @@
 // src/auditoria/domain/consulta-auditoria.port.ts
 import type { Operacion, RegistroAuditoria } from './historial-turno';
+import type { RegistroCliente } from './historial-cliente';
 
 export type EstadoSesion = 'ABIERTA' | 'CERRADA' | 'VENCIDA' | null; // null: fallida
 
@@ -39,6 +40,12 @@ export interface IConsultaAuditoria {
   turnos(ids: string[]): Promise<TurnoResumen[]>;
   nombresDeServicios(): Promise<Map<string, string>>;
   usuarios(): Promise<{ id: string; nombre: string }[]>;
+  registrosClientes(
+    f: FiltrosAuditoria & { operacion?: Operacion },
+  ): Promise<RegistroCliente[]>;
+  registrosDeCliente(clienteId: string): Promise<RegistroCliente[]>;
+  // nombre actual de cada clienta que todavía existe
+  nombresDeClientes(ids: string[]): Promise<Map<string, string>>;
 }
 
 export const CONSULTA_AUDITORIA = 'IConsultaAuditoria';
