@@ -5,6 +5,7 @@ import { Ingresar } from './paginas/Ingresar'
 import { RecuperarClave } from './paginas/RecuperarClave'
 import { RestablecerClave } from './paginas/RestablecerClave'
 import { Inicio } from './paginas/Inicio'
+import { Reservar } from './paginas/reserva/Reservar'
 import { MiCuenta } from './paginas/MiCuenta'
 import { Proximamente } from './paginas/Proximamente'
 import { Agenda } from './paginas/agenda/Agenda'
@@ -33,6 +34,8 @@ const CON_PANTALLA = [
 export const router = createBrowserRouter([
   // Sin sesión
   { path: '/ingresar', element: <Ingresar /> },
+  // Portal público: la clienta pide un turno sin cuenta
+  { path: '/reservar', element: <Reservar /> },
   { path: '/recuperar-clave', element: <RecuperarClave /> },
   { path: '/restablecer-clave', element: <RestablecerClave /> }, // enlace del mail
 

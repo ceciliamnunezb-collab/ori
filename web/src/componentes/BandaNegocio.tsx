@@ -59,13 +59,17 @@ function Dato({ icono, etiqueta, href, children }: { icono: ReactNode; etiqueta:
 
 const ICONO_LINEA = { size: 17, strokeWidth: 1.5, className: 'banda-icono', 'aria-hidden': true } as const
 
-export function BandaNegocio() {
+// Sin "datos" los pide a la API (pantallas internas); el portal público se
+// los pasa ya cargados.
+export function BandaNegocio({ datos }: { datos?: Negocio } = {}) {
   const { tienePermiso } = useSesion()
-  const [negocio, setNegocio] = useState<Negocio | null | undefined>(undefined)
+  const [pedido, setNegocio] = useState<Negocio | null | undefined>(undefined)
+  const negocio = datos ?? pedido
   const [dia] = useState(() => new Date().getDay())
 
   // Se vuelve a pedir cuando se guardan los datos en Configuración
   useEffect(() => {
+    if (datos) return
     const cargar = () =>
       traerNegocio()
         .then(setNegocio)
@@ -73,7 +77,7 @@ export function BandaNegocio() {
     void cargar()
     window.addEventListener(EVENTO_NEGOCIO, cargar)
     return () => window.removeEventListener(EVENTO_NEGOCIO, cargar)
-  }, [])
+  }, [datos])
 
   if (!negocio) return null
   const contacto = negocio.telefono || negocio.email

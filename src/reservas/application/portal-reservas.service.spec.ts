@@ -1,0 +1,122 @@
+// Portal de reservas: el pedido de la clienta llega al caso de uso de
+// turnos con origen "cliente" (Factory Method -> PENDIENTE)
+import { PortalReservasService } from './portal-reservas.service';
+import { ResultadoOperacion } from '../../turnos/application/resultado-operacion';
+import { TurnoFactory } from '../../turnos/domain/turno.factory';
+import type { CrearTurnoCommand } from '../../turnos/application/crear-turno.command';
+import type { CrearTurnoUseCase } from '../../turnos/application/crear-turno.use-case';
+import type { NegocioService } from '../../negocio/application/negocio.service';
+import type { IPortalRepository } from '../domain/portal-repository.port';
+import { fechaLocal, type Ocupado } from '../domain/horarios-libres';
+
+const ahora = fechaLocal('2026-12-07', '08:00'); // lunes
+
+function preparar(ocupados: Ocupado[] = []) {
+  const clientes: string[] = [];
+  const repo: IPortalRepository = {
+    profesionalDelPortal: () => Promise.resolve('p1'),
+    configuracion: () =>
+      Promise.resolve({
+        ventanaReservaDias: 30,
+        intervaloTurnosMin: 30,
+        maxSimultaneos: 1,
+      }),
+    serviciosActivos: () =>
+      Promise.resolve([
+        {
+          id: 's1',
+          nombre: 'Corte',
+          categoria: 'Peluquería',
+          duracionMin: 60,
+          precio: 15000,
+          visibilidadPrecio: 'PUBLICO' as const,
+        },
+      ]),
+    franjas: () =>
+      Promise.resolve([
+        { diaSemana: 1, horaInicio: '09:00', horaFin: '13:00' },
+      ]),
+    bloqueos: () => Promise.resolve([]),
+    ocupados: () => Promise.resolve(ocupados),
+    buscarOCrearCliente: (_nombre, telefono) => {
+      clientes.push(telefono);
+      return Promise.resolve('c1');
+    },
+  };
+  const comandos: CrearTurnoCommand[] = [];
+  const crearTurno = {
+    ejecutar: (cmd: CrearTurnoCommand) => {
+      comandos.push(cmd);
+      return Promise.resolve(
+        ResultadoOperacion.ok(TurnoFactory.desdeSolicitud(cmd)),
+      );
+    },
+  } as unknown as CrearTurnoUseCase;
+  const negocio = {
+    consultar: () => Promise.resolve(null),
+  } as unknown as NegocioService;
+  return {
+    servicio: new PortalReservasService(repo, negocio, crearTurno),
+    comandos,
+    clientes,
+  };
+}
+
+const pedido = (cambios: Record<string, unknown> = {}) => ({
+  servicioId: 's1',
+  fechaHora: fechaLocal('2026-12-07', '10:00').toISOString(),
+  nombre: 'Valentina Gómez',
+  telefono: '341 555 1234',
+  ...cambios,
+});
+
+describe('Pedir un turno desde el portal', () => {
+  it('crea el turno con origen cliente: nace PENDIENTE', async () => {
+    const { servicio, comandos, clientes } = preparar();
+    const r = await servicio.pedir(pedido(), ahora);
+    expect(r.exito).toBe(true);
+    expect(r.valor?.estado).toBe('PENDIENTE');
+    expect(comandos[0]).toMatchObject({
+      origen: 'cliente',
+      clienteId: 'c1',
+      duracionMin: 60,
+      servicioIds: ['s1'],
+    });
+    expect(clientes).toEqual(['+5493415551234']); // se busca por teléfono
+  });
+
+  it('rechaza un horario que ya se ocupó', async () => {
+    const { servicio, comandos } = preparar([
+      { inicio: fechaLocal('2026-12-07', '10:00'), duracionMin: 60 },
+    ]);
+    const r = await servicio.pedir(pedido(), ahora);
+    expect(r.exito).toBe(false);
+    expect(r.errores[0]).toContain('ya no está disponible');
+    expect(comandos).toHaveLength(0);
+  });
+
+  it('rechaza un horario fuera de la atención', async () => {
+    const { servicio } = preparar();
+    const r = await servicio.pedir(
+      pedido({ fechaHora: fechaLocal('2026-12-07', '12:30').toISOString() }),
+      ahora,
+    );
+    expect(r.exito).toBe(false);
+  });
+
+  it('rechaza un servicio que no está activo', async () => {
+    const { servicio } = preparar();
+    const r = await servicio.pedir(pedido({ servicioId: 'otro' }), ahora);
+    expect(r.errores).toEqual(['Ese servicio no está disponible.']);
+  });
+
+  it('la disponibilidad trae los días de la ventana con sus horarios', async () => {
+    const { servicio } = preparar();
+    const r = await servicio.disponibilidad('s1', ahora);
+    expect(r.valor?.[0]).toEqual({
+      fecha: '2026-12-07',
+      horarios: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00'],
+    });
+    expect(r.valor).toHaveLength(31);
+  });
+});
