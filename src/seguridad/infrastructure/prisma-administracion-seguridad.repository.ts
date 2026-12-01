@@ -131,8 +131,20 @@ export class PrismaAdministracionSeguridadRepository implements IAdministracionS
     return (await this.prisma.usuario.count({ where: { id } })) > 0;
   }
 
-  async existeEmail(email: string): Promise<boolean> {
-    return (await this.prisma.usuario.count({ where: { email } })) > 0;
+  async existeEmail(email: string, salvoId?: string): Promise<boolean> {
+    const where = salvoId ? { email, NOT: { id: salvoId } } : { email };
+    return (await this.prisma.usuario.count({ where })) > 0;
+  }
+
+  async actualizarUsuario(
+    id: string,
+    nombre: string,
+    email: string,
+  ): Promise<void> {
+    await this.prisma.usuario.update({
+      where: { id },
+      data: { nombre, email },
+    });
   }
 
   async crearUsuario(datos: NuevoUsuario): Promise<string> {

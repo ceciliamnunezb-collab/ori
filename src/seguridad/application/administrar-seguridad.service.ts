@@ -198,6 +198,30 @@ export class AdministrarSeguridadService {
     return ResultadoOperacion.ok({ id });
   }
 
+  // Modificar los datos del usuario (nombre y email); la clave no se toca
+  async modificarUsuario(
+    id: string,
+    datos: { nombre: string; email: string },
+  ): Promise<ResultadoOperacion<true> | null> {
+    if (!(await this.buscarUsuario(id))) return null;
+    const errores: string[] = [];
+    const nombre = (datos?.nombre ?? '').trim();
+    const email = (datos?.email ?? '').trim().toLowerCase();
+    if (!nombre) errores.push('El nombre es obligatorio.');
+    if (!EMAIL_VALIDO.test(email)) errores.push('El email no es válido.');
+    else if (await this.repo.existeEmail(email, id)) {
+      errores.push(`Ya existe un usuario con el email ${email}.`);
+    }
+    if (errores.length) return ResultadoOperacion.fallo(errores);
+    await this.repo.actualizarUsuario(id, nombre, email);
+    return ResultadoOperacion.ok(true);
+  }
+
+  // Datos de un usuario para el ABM (null si no existe)
+  async obtenerUsuario(id: string): Promise<UsuarioVista | null> {
+    return (await this.repo.listarUsuarios()).find((u) => u.id === id) ?? null;
+  }
+
   async asignarGruposAUsuario(
     id: string,
     grupoIds: string[],

@@ -9,6 +9,8 @@ import { CambiarClave } from './paginas/CambiarClave'
 import { Proximamente } from './paginas/Proximamente'
 import { Agenda } from './paginas/agenda/Agenda'
 import { ConfiguracionAgenda } from './paginas/agenda/ConfiguracionAgenda'
+import { Usuarios } from './paginas/seguridad/Usuarios'
+import { Grupos } from './paginas/seguridad/Grupos'
 import { MENU } from './menu'
 
 export const router = createBrowserRouter([
@@ -44,8 +46,26 @@ export const router = createBrowserRouter([
           </RutaProtegida>
         ),
       },
+      {
+        path: 'seguridad/usuarios',
+        element: (
+          <RutaProtegida permiso="SEG_USUARIOS">
+            <Usuarios />
+          </RutaProtegida>
+        ),
+      },
+      {
+        path: 'seguridad/grupos',
+        element: (
+          <RutaProtegida permiso="SEG_GRUPOS">
+            <Grupos />
+          </RutaProtegida>
+        ),
+      },
       // Secciones del menú que todavía no tienen pantalla propia
-      ...MENU.filter((o) => !['/', '/agenda', '/agenda/configuracion'].includes(o.ruta)).map((o) => ({
+      ...MENU.filter(
+        (o) => !['/', '/agenda', '/agenda/configuracion', '/seguridad/usuarios', '/seguridad/grupos'].includes(o.ruta),
+      ).map((o) => ({
         path: o.ruta.slice(1),
         element: (
           <RutaProtegida permiso={o.permiso}>

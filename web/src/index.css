@@ -1605,3 +1605,200 @@ a {
     grid-template-columns: 140px 1fr;
   }
 }
+
+/* ---------- ABM: cabecera y grilla ---------- */
+.cabecera-abm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.grilla {
+  margin-top: var(--space-6);
+}
+
+.grilla-filtros {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4) var(--space-6);
+  align-items: end;
+}
+
+.grilla-filtros select {
+  font: inherit;
+  font-size: 17px;
+  padding: 8px 0 10px;
+  background: transparent;
+  color: var(--tinta);
+  border: 0;
+  border-bottom: 1px solid var(--tinta-suave);
+  border-radius: 0;
+}
+
+.grilla-cantidad {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--tinta-suave);
+}
+
+.grilla-vacia {
+  margin: var(--space-6) 0;
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--tinta-suave);
+}
+
+.grilla table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--linea);
+}
+
+.grilla th {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--linea);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--tinta-suave);
+}
+
+.grilla th button {
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.grilla th button:hover,
+.grilla th[aria-sort] button {
+  color: var(--pino);
+}
+
+.grilla td {
+  padding: 16px 16px 16px 0;
+  border-bottom: 1px solid var(--linea);
+  vertical-align: top;
+  font-size: 15px;
+}
+
+.grilla-principal {
+  display: block;
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 26px;
+}
+
+.grilla-secundario {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+
+.grilla-acciones {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.etiqueta {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.grilla-paginas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+/* En el celular la tabla se apila: cada fila es un bloque */
+@media (max-width: 699px) {
+  .grilla thead {
+    display: none;
+  }
+
+  .grilla table,
+  .grilla tbody,
+  .grilla tr,
+  .grilla td {
+    display: block;
+  }
+
+  .grilla tr {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .grilla td {
+    padding: 2px 0;
+    border: 0;
+  }
+
+  .grilla td[data-titulo]:not(:first-child)::before {
+    content: attr(data-titulo) ': ';
+    color: var(--tinta-suave);
+  }
+
+  .grilla-acciones {
+    text-align: left;
+    padding-top: 8px !important;
+  }
+}
+
+@media (min-width: 700px) {
+  .grilla-filtros {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+}
+
+/* Panel: secciones separadas y permisos heredados */
+.panel-seccion {
+  margin-top: var(--space-10);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--linea);
+}
+
+.acciones-usuario {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.opcion.heredado {
+  cursor: default;
+}
+
+.opcion.heredado .opcion-nombre {
+  color: var(--tinta-suave);
+}
+
+.enlace-alerta {
+  margin-top: var(--space-2);
+  color: var(--alerta);
+}
