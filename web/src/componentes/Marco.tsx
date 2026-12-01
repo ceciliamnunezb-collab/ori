@@ -9,6 +9,7 @@ import { MENU } from '../menu'
 import { Logotipo } from './Logotipo'
 import { Flecha, Ornamento } from './Ornamentos'
 import { PieRevelado } from './PieRevelado'
+import { BandaNegocio } from './BandaNegocio'
 
 export function Marco() {
   const { usuario, tienePermiso, cerrarSesion } = useSesion()
@@ -115,6 +116,7 @@ export function Marco() {
           {/* Cada pantalla nueva arranca arriba (y volver atrás recupera la posición) */}
           <ScrollRestoration />
         </main>
+        <BandaNegocio />
       </div>
       <PieRevelado />
     </div>

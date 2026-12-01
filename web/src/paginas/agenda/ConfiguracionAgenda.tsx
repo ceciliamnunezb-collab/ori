@@ -14,6 +14,7 @@ import {
   type Franja,
 } from '../../api/configuracion'
 import { Campo } from '../../componentes/Campo'
+import { EVENTO_NEGOCIO, guardarNegocio, telefonoLegible, traerNegocio, type DatosNegocio } from '../../api/negocio'
 import { AvisoError, AvisoOk } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
 
@@ -47,6 +48,7 @@ export function ConfiguracionAgenda() {
       </h1>
       <Ornamento />
       <AvisoError errores={errores} />
+      <Negocio />
       {config && (
         <>
           <Simultaneos actual={config.maxSimultaneos} />
@@ -67,6 +69,75 @@ function Bloque({ titulo, bajada, children }: { titulo: string; bajada: string; 
       </div>
       <div className="bloque-config-cuerpo">{children}</div>
     </div>
+  )
+}
+
+const SIN_DATOS: DatosNegocio = { nombreNegocio: '', direccion: '', telefono: '', email: '', instagram: '' }
+
+// Datos del negocio: se muestran al pie de cada pantalla
+function Negocio() {
+  const [d, setD] = useState<DatosNegocio | null>(null)
+  const [errores, setErrores] = useState<string[]>([])
+  const [ok, setOk] = useState(false)
+
+  useEffect(() => {
+    traerNegocio()
+      .then((n) =>
+        setD(
+          n
+            ? {
+                nombreNegocio: n.nombreNegocio ?? '',
+                direccion: n.direccion ?? '',
+                telefono: n.telefono ? telefonoLegible(n.telefono) : '',
+                email: n.email ?? '',
+                instagram: n.instagram ?? '',
+              }
+            : SIN_DATOS,
+        ),
+      )
+      .catch((e) => setErrores(mensajes(e, 'No se pudieron traer los datos del negocio.')))
+  }, [])
+
+  if (!d) return null
+  const cambiar = (campo: keyof DatosNegocio, valor: string) => {
+    setOk(false)
+    setD({ ...d, [campo]: valor })
+  }
+
+  async function guardar(e: FormEvent) {
+    e.preventDefault()
+    setOk(false)
+    setErrores([])
+    try {
+      await guardarNegocio(d!)
+      setOk(true)
+      window.dispatchEvent(new Event(EVENTO_NEGOCIO))
+    } catch (error) {
+      setErrores(mensajes(error, 'No se pudo guardar.'))
+    }
+  }
+
+  return (
+    <Bloque
+      titulo="Datos del negocio"
+      bajada="Se muestran al final de cada pantalla. El horario sale del horario de atención. Lo que quede vacío no se muestra."
+    >
+      <form onSubmit={guardar} className="formulario">
+        {ok && <AvisoOk>Los datos del negocio quedaron guardados.</AvisoOk>}
+        <AvisoError errores={errores} />
+        <Campo etiqueta="Nombre del negocio" placeholder="Por ejemplo: Débora Rinaldo Hair & Makeup" value={d.nombreNegocio ?? ''} onChange={(e) => cambiar('nombreNegocio', e.target.value)} />
+        <Campo etiqueta="Dirección" placeholder="Calle, número y ciudad" value={d.direccion ?? ''} onChange={(e) => cambiar('direccion', e.target.value)} />
+        <div className="campos-en-linea">
+          <Campo etiqueta="WhatsApp / teléfono" type="tel" placeholder="341 555 1234" value={d.telefono ?? ''} onChange={(e) => cambiar('telefono', e.target.value)} />
+          <Campo etiqueta="Email" type="email" value={d.email ?? ''} onChange={(e) => cambiar('email', e.target.value)} />
+        </div>
+        <Campo etiqueta="Instagram" placeholder="@usuario" value={d.instagram ?? ''} onChange={(e) => cambiar('instagram', e.target.value)} />
+        <button className="boton boton-secundario">
+          Guardar datos
+          <Flecha />
+        </button>
+      </form>
+    </Bloque>
   )
 }
 

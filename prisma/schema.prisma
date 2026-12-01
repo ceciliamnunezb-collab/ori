@@ -58,6 +58,12 @@ model Profesional {
   id                    String   @id @default(uuid()) @db.Uuid
   nombre                String
   maxTurnosSimultaneos  Int      @default(1) @map("max_turnos_simultaneos") // RN-03
+  // Datos del negocio (se muestran al pie de la app)
+  nombreNegocio String? @map("nombre_negocio")
+  direccion     String?
+  telefono      String? // normalizado (RN-17)
+  email         String?
+  instagram     String? // usuario, sin @
 
   // Relaciones (un profesional tiene muchos de cada uno)
   servicios       Servicio[]

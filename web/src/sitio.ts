@@ -5,8 +5,8 @@ export const SITIO = {
   // Mail de soporte (ej: soporte@tudominio.com). Vacío: no se muestra.
   emailSoporte: '',
   // Fondo del pie: una imagen o un video de web/public/pie/.
-  // Vacío: el pie queda en tinta, sin imagen.
-  imagenPie: '',
+  // Si el archivo no está, el pie queda en tinta, sin imagen.
+  imagenPie: '/pie/fondo.jpg',
   videoPie: '',
   version: '1.0',
 }
