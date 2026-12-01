@@ -72,7 +72,7 @@ function Bloque({ titulo, bajada, children }: { titulo: string; bajada: string; 
   )
 }
 
-const SIN_DATOS: DatosNegocio = { nombreNegocio: '', direccion: '', telefono: '', email: '', instagram: '' }
+const SIN_DATOS: DatosNegocio = { nombreNegocio: '', direccion: '', telefono: '', email: '', instagram: '', threads: '' }
 
 // Datos del negocio: se muestran al pie de cada pantalla
 function Negocio() {
@@ -91,6 +91,7 @@ function Negocio() {
                 telefono: n.telefono ? telefonoLegible(n.telefono) : '',
                 email: n.email ?? '',
                 instagram: n.instagram ?? '',
+                threads: n.threads ?? '',
               }
             : SIN_DATOS,
         ),
@@ -131,7 +132,10 @@ function Negocio() {
           <Campo etiqueta="WhatsApp / teléfono" type="tel" placeholder="341 555 1234" value={d.telefono ?? ''} onChange={(e) => cambiar('telefono', e.target.value)} />
           <Campo etiqueta="Email" type="email" value={d.email ?? ''} onChange={(e) => cambiar('email', e.target.value)} />
         </div>
-        <Campo etiqueta="Instagram" placeholder="@usuario" value={d.instagram ?? ''} onChange={(e) => cambiar('instagram', e.target.value)} />
+        <div className="campos-en-linea">
+          <Campo etiqueta="Instagram" placeholder="@usuario" value={d.instagram ?? ''} onChange={(e) => cambiar('instagram', e.target.value)} />
+          <Campo etiqueta="Threads" placeholder="@usuario" value={d.threads ?? ''} onChange={(e) => cambiar('threads', e.target.value)} />
+        </div>
         <button className="boton boton-secundario">
           Guardar datos
           <Flecha />

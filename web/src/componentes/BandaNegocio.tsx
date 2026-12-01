@@ -38,7 +38,7 @@ export function BandaNegocio() {
   if (!negocio) return null
   const contacto = negocio.telefono || negocio.email
   const lugar = negocio.direccion || negocio.horario.length > 0
-  const redes = negocio.instagram
+  const redes = negocio.instagram || negocio.threads
 
   if (!contacto && !lugar && !redes) {
     return tienePermiso('AGE_CONFIGURAR') ? (
@@ -93,11 +93,20 @@ export function BandaNegocio() {
           <div>
             <h2>Seguinos</h2>
             <Marca />
-            <p>
-              <a href={`https://www.instagram.com/${negocio.instagram}/`} target="_blank" rel="noreferrer">
-                @{negocio.instagram}
-              </a>
-            </p>
+            {negocio.instagram && (
+              <p>
+                <a href={`https://www.instagram.com/${negocio.instagram}/`} target="_blank" rel="noreferrer">
+                  Instagram @{negocio.instagram}
+                </a>
+              </p>
+            )}
+            {negocio.threads && (
+              <p>
+                <a href={`https://www.threads.com/@${negocio.threads}`} target="_blank" rel="noreferrer">
+                  Threads @{negocio.threads}
+                </a>
+              </p>
+            )}
           </div>
         )}
       </div>

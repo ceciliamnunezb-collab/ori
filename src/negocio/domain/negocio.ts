@@ -9,6 +9,7 @@ export interface DatosNegocio {
   telefono: string | null;
   email: string | null;
   instagram: string | null;
+  threads: string | null;
 }
 
 export interface FranjaHorario {
@@ -25,6 +26,15 @@ export function usuarioInstagram(entrada: string): string {
   return entrada
     .trim()
     .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+    .replace(/^@/, '')
+    .replace(/[/?#].*$/, '');
+}
+
+// "https://www.threads.com/@debi.peluquera" o "@debi.peluquera" -> "debi.peluquera"
+export function usuarioThreads(entrada: string): string {
+  return entrada
+    .trim()
+    .replace(/^https?:\/\/(www\.)?threads\.(com|net)\//i, '')
     .replace(/^@/, '')
     .replace(/[/?#].*$/, '');
 }
@@ -60,9 +70,21 @@ export function validarNegocio(
     errores.push('El usuario de Instagram no es válido.');
   }
 
+  const threads = usuarioThreads(texto(entrada.threads)) || null;
+  if (threads && !/^[a-zA-Z0-9._]{1,30}$/.test(threads)) {
+    errores.push('El usuario de Threads no es válido.');
+  }
+
   return {
     errores,
-    datos: { nombreNegocio, direccion, telefono, email, instagram },
+    datos: {
+      nombreNegocio,
+      direccion,
+      telefono,
+      email,
+      instagram,
+      threads,
+    },
   };
 }
 

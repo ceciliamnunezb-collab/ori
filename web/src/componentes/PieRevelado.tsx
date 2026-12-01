@@ -1,11 +1,9 @@
 // Pie de página "revelado": queda fijo al fondo, detrás del contenido.
 // La página es una hoja que se apoya encima; al terminar el scroll, la hoja
-// sube y descubre el pie: una imagen a pantalla casi completa con el logo
-// al centro y, abajo, una línea con los accesos de la cuenta. No repite el
-// menú (para eso está "Menú").
+// sube y descubre el pie: una imagen que ocupa toda la pantalla debajo del
+// encabezado, con el logo al centro y la leyenda de la versión. No tiene
+// opciones: para eso está "Menú".
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { useSesion } from '../sesion/contexto'
 import { SITIO } from '../sitio'
 import { Logotipo } from './Logotipo'
 import { Ornamento } from './Ornamentos'
@@ -13,26 +11,27 @@ import { Ornamento } from './Ornamentos'
 const ANIO = new Date().getFullYear()
 
 export function PieRevelado() {
-  const { cerrarSesion } = useSesion()
-  const navegar = useNavigate()
   const pie = useRef<HTMLElement>(null)
   const [sinImagen, setSinImagen] = useState(false)
 
-  // La hoja deja abajo un hueco del alto del pie, para que se vea al final
+  // La hoja deja abajo un hueco del alto del pie, para que se vea al final.
+  // El pie mide lo que queda de pantalla debajo del encabezado, así al
+  // terminar el scroll no se ve nada de la hoja.
   useEffect(() => {
     const elemento = pie.current
+    const encabezado = document.querySelector<HTMLElement>('.encabezado')
     if (!elemento) return
-    const medir = () => document.documentElement.style.setProperty('--alto-pie', `${elemento.offsetHeight}px`)
+    const raiz = document.documentElement.style
+    const medir = () => {
+      if (encabezado) raiz.setProperty('--alto-encabezado', `${encabezado.offsetHeight}px`)
+      raiz.setProperty('--alto-pie', `${elemento.offsetHeight}px`)
+    }
     medir()
     const observador = new ResizeObserver(medir)
     observador.observe(elemento)
+    if (encabezado) observador.observe(encabezado)
     return () => observador.disconnect()
   }, [])
-
-  function salir() {
-    cerrarSesion()
-    navegar('/ingresar', { replace: true })
-  }
 
   return (
     <footer ref={pie} className="pie-revelado">
@@ -51,28 +50,9 @@ export function PieRevelado() {
           <p>{SITIO.descripcion}</p>
         </div>
 
-        <div className="pie-base">
-          <ul>
-            <li>
-              <Link to="/mi-clave">Cambiar mi clave</Link>
-            </li>
-            <li>
-              <button type="button" onClick={salir}>
-                Salir
-              </button>
-            </li>
-          </ul>
-          {SITIO.emailSoporte && (
-            <ul>
-              <li>
-                <a href={`mailto:${SITIO.emailSoporte}`}>Ayuda: {SITIO.emailSoporte}</a>
-              </li>
-            </ul>
-          )}
-          <p className="pie-legal">
-            © {ANIO} Ori · Versión {SITIO.version}
-          </p>
-        </div>
+        <p className="pie-legal">
+          © {ANIO} Ori · Versión {SITIO.version}
+        </p>
       </div>
     </footer>
   )

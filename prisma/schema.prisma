@@ -64,6 +64,7 @@ model Profesional {
   telefono      String? // normalizado (RN-17)
   email         String?
   instagram     String? // usuario, sin @
+  threads       String? // usuario, sin @
 
   // Relaciones (un profesional tiene muchos de cada uno)
   servicios       Servicio[]

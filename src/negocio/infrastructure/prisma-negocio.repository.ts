@@ -19,6 +19,7 @@ export class PrismaNegocioRepository implements INegocioRepository {
         telefono: true,
         email: true,
         instagram: true,
+        threads: true,
       },
     });
   }

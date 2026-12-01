@@ -1,5 +1,10 @@
 // Datos del negocio: validación y resumen del horario para el pie.
-import { resumirHorario, usuarioInstagram, validarNegocio } from './negocio';
+import {
+  resumirHorario,
+  usuarioInstagram,
+  usuarioThreads,
+  validarNegocio,
+} from './negocio';
 
 const f = (diaSemana: number, horaInicio: string, horaFin: string) => ({
   diaSemana,
@@ -42,13 +47,14 @@ describe('Resumen del horario', () => {
 });
 
 describe('Datos del negocio', () => {
-  it('normaliza el teléfono, el email y el usuario de Instagram', () => {
+  it('normaliza el teléfono, el email y los usuarios de las redes', () => {
     const r = validarNegocio({
       nombreNegocio: ' Débora Rinaldo Hair & Makeup ',
       direccion: 'Middleton 2078, Rosario',
       telefono: '0341 15 555-1234',
       email: 'Hola@Debi.com',
       instagram: 'https://www.instagram.com/debi.hair/',
+      threads: 'https://www.threads.com/@debi.peluquera.maquilladora',
     });
     expect(r.errores).toEqual([]);
     expect(r.datos).toEqual({
@@ -57,6 +63,7 @@ describe('Datos del negocio', () => {
       telefono: '+5493415551234',
       email: 'hola@debi.com',
       instagram: 'debi.hair',
+      threads: 'debi.peluquera.maquilladora',
     });
   });
 
@@ -67,20 +74,29 @@ describe('Datos del negocio', () => {
       telefono: null,
       email: null,
       instagram: null,
+      threads: null,
     });
   });
 
-  it('rechaza teléfono, email e Instagram inválidos', () => {
+  it('rechaza teléfono, email y redes inválidos', () => {
     expect(
       validarNegocio({
         telefono: '555',
         email: 'sin-arroba',
         instagram: 'con espacios',
+        threads: 'tampoco así',
       }).errores,
-    ).toHaveLength(3);
+    ).toHaveLength(4);
   });
 
   it('acepta el usuario con @', () => {
     expect(usuarioInstagram('@debi.hair')).toBe('debi.hair');
+    expect(usuarioThreads('@debi.peluquera')).toBe('debi.peluquera');
+  });
+
+  it('toma el usuario de Threads de un enlace .com o .net', () => {
+    expect(usuarioThreads('https://threads.net/@debi.peluquera?x=1')).toBe(
+      'debi.peluquera',
+    );
   });
 });

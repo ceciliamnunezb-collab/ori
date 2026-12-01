@@ -7,6 +7,7 @@ export interface DatosNegocio {
   telefono: string | null
   email: string | null
   instagram: string | null
+  threads: string | null
 }
 
 export type Negocio = DatosNegocio & { horario: string[] }

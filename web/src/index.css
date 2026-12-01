@@ -781,28 +781,12 @@ a {
   background: var(--arena);
 }
 
-.franja-texto {
-  margin: var(--space-4) auto 0;
-  max-width: 46ch;
-  font-family: var(--serif);
-  font-size: 22px;
-  line-height: 30px;
-}
-
-.permisos {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 28px;
-  margin: var(--space-6) auto 0;
-  padding: 0;
-  max-width: 760px;
-  font-size: 12px;
-  line-height: 20px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--ambar-texto);
+/* Logo del negocio en el inicio */
+.franja-logo img {
+  display: block;
+  width: min(420px, 80%);
+  height: auto;
+  margin: 0 auto;
 }
 
 .solo-escritorio {
@@ -912,46 +896,11 @@ a {
   line-height: 30px;
 }
 
-/* Línea de abajo: accesos de la cuenta y leyenda */
-.pie-base {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4) var(--space-10);
-  padding-top: var(--space-4);
-  border-top: 1px solid rgba(247, 243, 236, 0.2);
-}
-
-.pie-base ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
-}
-
-.pie-base a,
-.pie-base button {
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--crema);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 300;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.pie-base a:hover,
-.pie-base button:hover {
-  color: var(--ambar);
-}
-
 .pie-legal {
   margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(247, 243, 236, 0.2);
+  text-align: center;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.14em;
@@ -976,6 +925,12 @@ a {
     right: 0;
     bottom: 0;
     z-index: 0;
+  }
+
+  /* Ocupa toda la pantalla debajo del encabezado: al final del scroll no
+     se ve nada de la hoja */
+  .pie-contenido {
+    min-height: calc(100vh - var(--alto-encabezado, 64px));
   }
 }
 
