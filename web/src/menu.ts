@@ -53,11 +53,11 @@ export const MENU: OpcionMenu[] = [
     descripcion: 'Lo que se ofrece: duración, precio y seguimiento.',
   },
   {
-    ruta: '/cobros',
-    titulo: 'Cobros',
+    ruta: '/reportes/ingresos',
+    titulo: 'Ingresos',
     icono: Wallet,
     permiso: 'COB_CONSULTAR',
-    descripcion: 'Cobros por período y por medio de pago.',
+    descripcion: 'Cuánto entró por período, por servicio y por medio de pago.',
   },
   {
     ruta: '/notificaciones',

@@ -1823,3 +1823,181 @@ a {
 .clienta-nueva .campo {
   align-self: stretch;
 }
+
+/* ---------- Reporte de ingresos ---------- */
+.filtros-reporte {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.atajos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+
+.filtros-campos {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4) var(--space-6);
+}
+
+.filtros-campos select {
+  font: inherit;
+  font-size: 17px;
+  padding: 8px 0 10px;
+  background: transparent;
+  color: var(--tinta);
+  border: 0;
+  border-bottom: 1px solid var(--tinta-suave);
+  border-radius: 0;
+}
+
+.filtros-aplicados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-6);
+  margin: var(--space-10) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--linea);
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+
+.filtros-aplicados strong {
+  font-weight: 500;
+  color: var(--tinta);
+}
+
+.totales {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin: var(--space-6) 0 0;
+  border-top: 1px solid var(--linea);
+}
+
+.totales div {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.totales dt {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--tinta-suave);
+}
+
+.totales dd {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-size: 44px;
+  line-height: 1.1;
+  color: var(--pino);
+}
+
+.seccion-reporte {
+  margin-top: var(--space-10);
+}
+
+.grafico {
+  margin: var(--space-4) 0 0;
+  overflow-x: auto;
+}
+
+.grafico svg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+}
+
+.grafico-guia {
+  stroke: var(--linea);
+  stroke-width: 1;
+}
+
+.grafico-eje {
+  font-family: inherit;
+  font-size: 11px;
+  fill: var(--tinta-suave);
+}
+
+.grafico-barra {
+  fill: var(--pino);
+}
+
+.grafico-barra.maxima {
+  fill: var(--ambar);
+}
+
+.cortes {
+  display: grid;
+  gap: var(--space-10);
+  margin-top: var(--space-10);
+}
+
+.corte {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--linea);
+}
+
+.corte li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--space-4);
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.corte-nombre {
+  font-family: var(--serif);
+  font-size: 22px;
+}
+
+.corte-valor {
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--pino);
+}
+
+.corte-detalle {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+
+/* Proporción del total: una línea ámbar sobre el borde inferior */
+.corte-barra {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ambar);
+}
+
+@media (min-width: 860px) {
+  .filtros-campos {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .totales {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .totales div + div {
+    padding-left: var(--space-6);
+    border-left: 1px solid var(--linea);
+  }
+
+  .cortes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
