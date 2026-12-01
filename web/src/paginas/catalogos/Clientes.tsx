@@ -3,8 +3,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ErrorApi } from '../../api/cliente'
 import * as cat from '../../api/catalogos'
-import { telefonoLegible, type Clienta, type DatosClienta } from '../../api/catalogos'
-import { MESES } from '../../api/agenda'
+import { telefonoLegible, type Clienta, type DatosClienta, type Visita } from '../../api/catalogos'
+import { ESTADOS, MESES, pesos, type EstadoTurno } from '../../api/agenda'
+import { useSesion } from '../../sesion/contexto'
+import { CampoTexto } from '../../componentes/CampoTexto'
 import { Campo } from '../../componentes/Campo'
 import { AvisoError } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
@@ -12,6 +14,9 @@ import { Grilla, type Columna } from '../../componentes/Grilla'
 import { PanelLateral } from '../../componentes/PanelLateral'
 
 const mensajes = (e: unknown, porDefecto: string) => (e instanceof ErrorApi ? e.errores : [porDefecto])
+
+const cumple = (c: { cumpleDia: number | null; cumpleMes: number | null }) =>
+  c.cumpleDia && c.cumpleMes ? `${c.cumpleDia} de ${MESES[c.cumpleMes - 1]}` : null
 
 function fechaCorta(iso: string) {
   const d = new Date(iso)
@@ -47,14 +52,16 @@ export function Clientes() {
     },
     { titulo: 'Turnos', orden: (c) => c.cantidadTurnos, celda: (c) => c.cantidadTurnos },
     {
-      titulo: 'Último turno',
+      titulo: 'Última visita',
       orden: (c) => c.ultimoTurno ?? '',
       celda: (c) => (c.ultimoTurno ? fechaCorta(c.ultimoTurno) : '—'),
     },
     {
       titulo: 'Marcas',
       celda: (c) =>
-        [c.esHabitual && 'Habitual', c.aceptaPromociones && 'Acepta promociones'].filter(Boolean).join(' · ') || '—',
+        [c.esHabitual && 'Habitual', c.aceptaPromociones && 'Acepta promociones', cumple(c) && `Cumple el ${cumple(c)}`]
+          .filter(Boolean)
+          .join(' · ') || '—',
     },
   ]
 
@@ -103,7 +110,8 @@ const VACIA: DatosClienta = {
   nombre: '',
   telefono: '',
   email: null,
-  fechaNacimiento: null,
+  cumpleDia: null,
+  cumpleMes: null,
   esHabitual: false,
   aceptaPromociones: false,
 }
@@ -165,13 +173,42 @@ function FormularioClienta({
           value={d.email ?? ''}
           onChange={(e) => cambiar('email', e.target.value || null)}
         />
-        <Campo
-          etiqueta="Fecha de nacimiento"
-          type="date"
-          ayuda="Opcional: para el saludo de cumpleaños."
-          value={d.fechaNacimiento ?? ''}
-          onChange={(e) => cambiar('fechaNacimiento', e.target.value || null)}
-        />
+        <fieldset className="opciones">
+          <legend className="campo-rotulo">Cumpleaños</legend>
+          <div className="campos-en-linea">
+            <div className="campo">
+              <label htmlFor="cumple-dia">Día</label>
+              <select
+                id="cumple-dia"
+                value={d.cumpleDia ?? ''}
+                onChange={(e) => cambiar('cumpleDia', e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">—</option>
+                {Array.from({ length: 31 }, (_, i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="campo">
+              <label htmlFor="cumple-mes">Mes</label>
+              <select
+                id="cumple-mes"
+                value={d.cumpleMes ?? ''}
+                onChange={(e) => cambiar('cumpleMes', e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">—</option>
+                {MESES.map((m, i) => (
+                  <option key={m} value={i + 1}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <span className="ayuda">Opcional, sin el año: es para el saludo de cumpleaños.</span>
+        </fieldset>
         <label className="opcion">
           <input type="checkbox" checked={d.esHabitual} onChange={(e) => cambiar('esHabitual', e.target.checked)} />
           <span className="opcion-nombre">Clienta habitual</span>
@@ -190,6 +227,8 @@ function FormularioClienta({
         </button>
       </form>
 
+      {clienta && <Ficha clientaId={clienta.id} />}
+
       {clienta && (
         <div className="panel-seccion">
           <p className="opcion-detalle">
@@ -205,5 +244,96 @@ function FormularioClienta({
         </div>
       )}
     </PanelLateral>
+  )
+}
+
+// Ficha de la clienta: sus visitas, de la más reciente a la más antigua, con
+// lo que se le hizo en cada una (RN-22). En un turno completado se puede
+// anotar o corregir el detalle.
+function Ficha({ clientaId }: { clientaId: string }) {
+  const { tienePermiso } = useSesion()
+  const [visitas, setVisitas] = useState<Visita[] | null>(null)
+  const [editando, setEditando] = useState<string | null>(null)
+  const [texto, setTexto] = useState('')
+  const [errores, setErrores] = useState<string[]>([])
+  const [version, setVersion] = useState(0)
+
+  useEffect(() => {
+    cat
+      .historialClienta(clientaId)
+      .then(setVisitas)
+      .catch((e) => setErrores(mensajes(e, 'No se pudo traer la ficha.')))
+  }, [clientaId, version])
+
+  async function guardar(turnoId: string) {
+    setErrores([])
+    try {
+      await cat.anotarDetalle(turnoId, texto)
+      setEditando(null)
+      setVersion((v) => v + 1)
+    } catch (error) {
+      setErrores(mensajes(error, 'No se pudo guardar.'))
+    }
+  }
+
+  return (
+    <div className="panel-seccion">
+      <p className="campo-rotulo">Ficha: sus visitas</p>
+      <AvisoError errores={errores} />
+      {visitas && visitas.length === 0 && <p className="opcion-detalle">Todavía no tiene turnos.</p>}
+      {visitas && visitas.length > 0 && (
+        <ol className="visitas">
+          {visitas.map((v) => (
+            <li key={v.turnoId}>
+              <p className="visita-cabecera">
+                <span>{fechaCorta(v.fechaHora)}</span>
+                <span className={`estado estado-${v.estado.toLowerCase()}`}>{ESTADOS[v.estado as EstadoTurno]}</span>
+              </p>
+              <p className="visita-servicios">{v.servicios.join(' + ')}</p>
+              {v.observaciones && <p className="visita-nota">Al dar el turno: {v.observaciones}</p>}
+              {editando === v.turnoId ? (
+                <div className="visita-editar">
+                  <CampoTexto
+                    etiqueta="Qué se hizo"
+                    maxLength={2000}
+                    value={texto}
+                    onChange={(e) => setTexto(e.target.value)}
+                  />
+                  <div className="visita-botones">
+                    <button className="enlace" onClick={() => void guardar(v.turnoId)}>
+                      Guardar
+                    </button>
+                    <button className="enlace" onClick={() => setEditando(null)}>
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {v.detalleServicio && <p className="visita-detalle">{v.detalleServicio}</p>}
+                  {v.estado === 'COMPLETADO' && tienePermiso('COB_REGISTRAR') && (
+                    <button
+                      className="enlace"
+                      onClick={() => {
+                        setTexto(v.detalleServicio ?? '')
+                        setEditando(v.turnoId)
+                      }}
+                    >
+                      {v.detalleServicio ? 'Corregir lo que se hizo' : 'Anotar qué se hizo'}
+                    </button>
+                  )}
+                </>
+              )}
+              {v.cobro && (
+                <p className="visita-cobro">
+                  Cobrado{v.cobro.importe !== null && ` ${pesos(v.cobro.importe)}`} ·{' '}
+                  {v.cobro.medioPago === 'EFECTIVO' ? 'efectivo' : 'transferencia'}
+                </p>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
   )
 }

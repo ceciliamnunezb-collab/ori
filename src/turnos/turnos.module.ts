@@ -21,6 +21,7 @@ import { ConfiguracionAgendaController } from './configuracion-agenda.controller
 import { ConfigurarAgendaService } from './application/configurar-agenda.service';
 import { PrismaConfiguracionAgendaRepository } from './infrastructure/prisma-configuracion-agenda.repository';
 import { ConsultarAgendaUseCase } from './application/consultar-agenda.use-case';
+import { RegistrarDetalleServicioUseCase } from './application/registrar-detalle-servicio.use-case';
 import { PrismaConsultaAgenda } from './infrastructure/prisma-consulta-agenda';
 import { ReglaFechaNoPasada } from './domain/validaciones/regla-fecha-no-pasada';
 import { ReglaVentanaReserva } from './domain/validaciones/regla-ventana-reserva';
@@ -69,6 +70,7 @@ import { ReglaHorarioAlcanzado } from './domain/cierre/regla-horario-alcanzado';
     RechazarTurnoUseCase,
     RegistrarInasistenciaUseCase,
     ConsultarAgendaUseCase,
+    RegistrarDetalleServicioUseCase,
     ConfigurarAgendaService,
 
     // Traducción interfaz -> clase concreta.

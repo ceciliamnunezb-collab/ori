@@ -6,7 +6,8 @@ export interface DatosCliente {
   nombre: string;
   telefono: string; // ya normalizado (RN-17)
   email: string | null;
-  fechaNacimiento: string | null; // "1990-05-14"
+  cumpleDia: number | null; // cumpleaños sin año (para el saludo)
+  cumpleMes: number | null;
   esHabitual: boolean;
   aceptaPromociones: boolean;
 }
@@ -21,13 +22,35 @@ export interface ClienteVista extends DatosCliente {
 const texto = (v: unknown): string =>
   typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '';
 
+// Una visita en la ficha de la clienta
+export interface VisitaCliente {
+  turnoId: string;
+  fechaHora: string;
+  estado: string;
+  servicios: string[];
+  observaciones: string | null; // lo que se anotó al dar el turno
+  detalleServicio: string | null; // RN-22: qué se hizo
+  cobro: { importe: number; medioPago: string } | null;
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+const DIAS_POR_MES = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+// El 29 de febrero se acepta: hay quien cumple ese día
+export function cumpleValido(dia: number, mes: number): boolean {
+  return (
+    Number.isInteger(dia) &&
+    Number.isInteger(mes) &&
+    mes >= 1 &&
+    mes <= 12 &&
+    dia >= 1 &&
+    dia <= DIAS_POR_MES[mes - 1]
+  );
+}
 
 // Devuelve los datos limpios o la lista de errores
 export function validarCliente(
   entrada: Partial<Record<keyof DatosCliente, unknown>>,
-  hoy: string,
 ): { datos: DatosCliente; errores: string[] } {
   const errores: string[] = [];
   const nombre = texto(entrada.nombre).trim();
@@ -41,12 +64,23 @@ export function validarCliente(
   const email = texto(entrada.email).trim().toLowerCase() || null;
   if (email && !EMAIL.test(email)) errores.push('El email no es válido.');
 
-  const fechaNacimiento = texto(entrada.fechaNacimiento).trim() || null;
-  if (
-    fechaNacimiento &&
-    (!FECHA.test(fechaNacimiento) || fechaNacimiento >= hoy)
+  // Cumpleaños: día y mes, sin año. Los dos o ninguno.
+  const cumpleDia =
+    entrada.cumpleDia == null || entrada.cumpleDia === ''
+      ? null
+      : Number(entrada.cumpleDia);
+  const cumpleMes =
+    entrada.cumpleMes == null || entrada.cumpleMes === ''
+      ? null
+      : Number(entrada.cumpleMes);
+  if ((cumpleDia === null) !== (cumpleMes === null)) {
+    errores.push('Para el cumpleaños, indicá el día y el mes.');
+  } else if (
+    cumpleDia !== null &&
+    cumpleMes !== null &&
+    !cumpleValido(cumpleDia, cumpleMes)
   ) {
-    errores.push('La fecha de nacimiento no es válida.');
+    errores.push('El cumpleaños no es una fecha válida.');
   }
 
   return {
@@ -55,7 +89,8 @@ export function validarCliente(
       nombre,
       telefono: tel.ok ? tel.valor : '',
       email,
-      fechaNacimiento,
+      cumpleDia,
+      cumpleMes,
       esHabitual: entrada.esHabitual === true,
       aceptaPromociones: entrada.aceptaPromociones === true,
     },

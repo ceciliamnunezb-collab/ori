@@ -8,4 +8,5 @@ export interface RegistrarCobroCommand {
   transferenciaVerificada?: boolean;
   preciosInformados?: PrecioInformado[]; // servicios "a consultar"
   requiereSeguimiento?: boolean; // RN-22
+  detalleServicio?: string; // RN-22: qué se hizo (fórmula, productos, cambios)
 }

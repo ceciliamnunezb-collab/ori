@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react'
 import { ErrorApi } from '../../api/cliente'
 import { duracion, hora, pesos, registrarCobro, type TurnoAgenda } from '../../api/agenda'
 import { Campo } from '../../componentes/Campo'
+import { CampoTexto } from '../../componentes/CampoTexto'
 import { AvisoError } from '../../componentes/Avisos'
 import { Flecha } from '../../componentes/Ornamentos'
 import { PanelLateral } from '../../componentes/PanelLateral'
@@ -22,6 +23,7 @@ export function RegistrarCobro({ turno, onCerrar, onCobrado }: Props) {
   const [medioPago, setMedioPago] = useState<'EFECTIVO' | 'TRANSFERENCIA'>('EFECTIVO')
   const [verificada, setVerificada] = useState(false)
   const [seguimiento, setSeguimiento] = useState(false)
+  const [detalle, setDetalle] = useState('')
   const [errores, setErrores] = useState<string[]>([])
   const [enviando, setEnviando] = useState(false)
 
@@ -44,6 +46,7 @@ export function RegistrarCobro({ turno, onCerrar, onCobrado }: Props) {
           .filter((s) => informados[s.servicioId])
           .map((s) => ({ servicioId: s.servicioId, precio: Number(informados[s.servicioId]) })),
         requiereSeguimiento: seguimiento,
+        detalleServicio: detalle.trim() || undefined,
       })
       onCobrado()
     } catch (error) {
@@ -108,6 +111,15 @@ export function RegistrarCobro({ turno, onCerrar, onCobrado }: Props) {
             </label>
           )}
         </fieldset>
+
+        <CampoTexto
+          etiqueta="Qué se hizo"
+          placeholder="Fórmula, productos, cambios… (opcional)"
+          ayuda="Queda en la ficha de la clienta para la próxima visita."
+          maxLength={2000}
+          value={detalle}
+          onChange={(e) => setDetalle(e.target.value)}
+        />
 
         <label className="opcion">
           <input type="checkbox" checked={seguimiento} onChange={(e) => setSeguimiento(e.target.checked)} />

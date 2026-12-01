@@ -1,11 +1,12 @@
 // src/clientes/infrastructure/prisma-cliente.repository.ts
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import type { ClienteVista, DatosCliente } from '../domain/cliente';
+import type {
+  ClienteVista,
+  DatosCliente,
+  VisitaCliente,
+} from '../domain/cliente';
 import type { IClienteRepository } from '../domain/cliente-repository.port';
-
-const aFecha = (f: string | null) =>
-  f ? new Date(`${f}T00:00:00.000Z`) : null;
 
 @Injectable()
 export class PrismaClienteRepository implements IClienteRepository {
@@ -16,7 +17,9 @@ export class PrismaClienteRepository implements IClienteRepository {
       orderBy: { nombre: 'asc' },
       include: {
         _count: { select: { turnos: true } },
+        // Última visita: el turno más reciente que ya pasó (no los futuros)
         turnos: {
+          where: { fechaHora: { lte: new Date() } },
           select: { fechaHora: true },
           orderBy: { fechaHora: 'desc' },
           take: 1,
@@ -28,9 +31,8 @@ export class PrismaClienteRepository implements IClienteRepository {
       nombre: c.nombre,
       telefono: c.telefono,
       email: c.email,
-      fechaNacimiento: c.fechaNacimiento
-        ? c.fechaNacimiento.toISOString().slice(0, 10)
-        : null,
+      cumpleDia: c.cumpleDia,
+      cumpleMes: c.cumpleMes,
       esHabitual: c.esHabitual,
       aceptaPromociones: c.aceptaPromociones,
       cantidadTurnos: c._count.turnos,
@@ -52,7 +54,7 @@ export class PrismaClienteRepository implements IClienteRepository {
 
   async crear(datos: DatosCliente) {
     const c = await this.prisma.cliente.create({
-      data: { ...datos, fechaNacimiento: aFecha(datos.fechaNacimiento) },
+      data: datos,
     });
     return c.id;
   }
@@ -60,7 +62,7 @@ export class PrismaClienteRepository implements IClienteRepository {
   async actualizar(id: string, datos: DatosCliente) {
     await this.prisma.cliente.update({
       where: { id },
-      data: { ...datos, fechaNacimiento: aFecha(datos.fechaNacimiento) },
+      data: datos,
     });
   }
 
@@ -70,5 +72,27 @@ export class PrismaClienteRepository implements IClienteRepository {
 
   async eliminar(id: string) {
     await this.prisma.cliente.delete({ where: { id } });
+  }
+
+  async historial(id: string): Promise<VisitaCliente[]> {
+    const turnos = await this.prisma.turno.findMany({
+      where: { clienteId: id },
+      orderBy: { fechaHora: 'desc' },
+      include: {
+        turnoServicios: { include: { servicio: { select: { nombre: true } } } },
+        cobro: { select: { importe: true, medioPago: true } },
+      },
+    });
+    return turnos.map((t) => ({
+      turnoId: t.id,
+      fechaHora: t.fechaHora.toISOString(),
+      estado: t.estado,
+      servicios: t.turnoServicios.map((ts) => ts.servicio.nombre),
+      observaciones: t.observaciones,
+      detalleServicio: t.detalleServicio,
+      cobro: t.cobro
+        ? { importe: t.cobro.importe.toNumber(), medioPago: t.cobro.medioPago }
+        : null,
+    }));
   }
 }

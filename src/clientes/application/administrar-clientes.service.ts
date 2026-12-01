@@ -4,8 +4,11 @@
 // es parte de la agenda y de los cobros.
 import { Inject, Injectable } from '@nestjs/common';
 import { ResultadoOperacion } from '../../turnos/application/resultado-operacion';
-import { fechaDeHoy } from '../../turnos/application/configurar-agenda.service';
-import { validarCliente, type ClienteVista } from '../domain/cliente';
+import {
+  validarCliente,
+  type ClienteVista,
+  type VisitaCliente,
+} from '../domain/cliente';
 import {
   CLIENTE_REPOSITORY,
   type IClienteRepository,
@@ -23,8 +26,17 @@ export class AdministrarClientesService {
     return this.repo.listar();
   }
 
+  // Ficha de la clienta: sus turnos, del más reciente al más antiguo, con
+  // lo que se le hizo en cada uno (RN-22). null si no existe.
+  async historial(
+    id: string,
+  ): Promise<ResultadoOperacion<VisitaCliente[]> | null> {
+    if (!(await this.repo.existe(id))) return null;
+    return ResultadoOperacion.ok(await this.repo.historial(id));
+  }
+
   async crear(entrada: Entrada): Promise<ResultadoOperacion<{ id: string }>> {
-    const { datos, errores } = validarCliente(entrada ?? {}, fechaDeHoy());
+    const { datos, errores } = validarCliente(entrada ?? {});
     if (!errores.length && (await this.repo.duenoDelTelefono(datos.telefono))) {
       errores.push(`Ya hay una clienta con el teléfono ${datos.telefono}.`);
     }
@@ -37,7 +49,7 @@ export class AdministrarClientesService {
     entrada: Entrada,
   ): Promise<ResultadoOperacion<true> | null> {
     if (!(await this.repo.existe(id))) return null;
-    const { datos, errores } = validarCliente(entrada ?? {}, fechaDeHoy());
+    const { datos, errores } = validarCliente(entrada ?? {});
     if (
       !errores.length &&
       (await this.repo.duenoDelTelefono(datos.telefono, id))

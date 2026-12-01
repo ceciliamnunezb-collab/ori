@@ -115,6 +115,8 @@ export function describirRegistro(
           return `Duración: ${minutos(a.duracion_min)} → ${minutos(n.duracion_min)}`;
         case 'observaciones':
           return `Observaciones: ${texto(a.observaciones)} → ${texto(n.observaciones)}`;
+        case 'detalle_servicio':
+          return `Detalle del servicio: ${texto(n.detalle_servicio)}`;
         case 'requiere_seguimiento':
           return n.requiere_seguimiento
             ? 'Quedó marcado para hacerle seguimiento'
@@ -190,6 +192,9 @@ function titular(registros: RegistroAuditoria[]): string {
     );
   }
   if (turno?.campos.includes('fecha_hora')) return 'Turno reprogramado';
+  if (turno?.campos.length === 1 && turno.campos[0] === 'detalle_servicio') {
+    return 'Detalle del servicio anotado';
+  }
   return 'Turno modificado';
 }
 
