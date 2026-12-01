@@ -13,6 +13,7 @@ import { Usuarios } from './paginas/seguridad/Usuarios'
 import { Grupos } from './paginas/seguridad/Grupos'
 import { Clientes } from './paginas/catalogos/Clientes'
 import { Servicios } from './paginas/catalogos/Servicios'
+import { Ingresos } from './paginas/reportes/Ingresos'
 import { MENU } from './menu'
 
 // Rutas del menú que ya tienen su pantalla; el resto muestra "Próximamente"
@@ -22,6 +23,7 @@ const CON_PANTALLA = [
   '/agenda/configuracion',
   '/clientes',
   '/servicios',
+  '/reportes/ingresos',
   '/seguridad/usuarios',
   '/seguridad/grupos',
 ]
@@ -88,6 +90,14 @@ export const router = createBrowserRouter([
         element: (
           <RutaProtegida permiso="SRV_GESTIONAR">
             <Servicios />
+          </RutaProtegida>
+        ),
+      },
+      {
+        path: 'reportes/ingresos',
+        element: (
+          <RutaProtegida permiso="COB_CONSULTAR">
+            <Ingresos />
           </RutaProtegida>
         ),
       },
