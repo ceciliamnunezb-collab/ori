@@ -44,7 +44,10 @@ export function Clientes() {
       orden: (c) => c.nombre,
       celda: (c) => (
         <>
-          <span className="grilla-principal">{c.nombre}</span>
+          <span className="grilla-principal">
+            {c.nombre}
+            {c.esHabitual && <span className="etiqueta-habitual">Habitual</span>}
+          </span>
           <small className="grilla-secundario">
             {telefonoLegible(c.telefono)}
             {c.email && ` · ${c.email}`}
@@ -59,11 +62,15 @@ export function Clientes() {
       celda: (c) => (c.ultimoTurno ? fechaCorta(c.ultimoTurno) : '—'),
     },
     {
-      titulo: 'Marcas',
-      celda: (c) =>
-        [c.esHabitual && 'Habitual', c.aceptaPromociones && 'Acepta promociones', cumple(c) && `Cumple el ${cumple(c)}`]
-          .filter(Boolean)
-          .join(' · ') || '—',
+      titulo: 'Cumpleaños',
+      // ordena por fecha del año (mes y día), no alfabéticamente
+      orden: (c) => (c.cumpleMes && c.cumpleDia ? c.cumpleMes * 100 + c.cumpleDia : 9999),
+      celda: (c) => cumple(c) ?? '—',
+    },
+    {
+      titulo: 'Preferencias',
+      orden: (c) => (c.aceptaPromociones ? 0 : 1),
+      celda: (c) => (c.aceptaPromociones ? 'Acepta promociones' : 'No recibe promociones'),
     },
   ]
 
@@ -220,8 +227,9 @@ function FormularioClienta({
               </select>
             </div>
           </div>
-          <span className="ayuda">Opcional, sin el año: es para el saludo de cumpleaños.</span>
+          <span className="campo-ayuda">Opcional, sin el año: es para el saludo de cumpleaños.</span>
         </fieldset>
+        <p className="campo-rotulo rotulo-seccion">Preferencias</p>
         <label className="opcion">
           <input type="checkbox" checked={d.esHabitual} onChange={(e) => cambiar('esHabitual', e.target.checked)} />
           <span className="opcion-nombre">Clienta habitual</span>
