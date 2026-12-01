@@ -35,6 +35,7 @@ export const AREAS: Record<string, string> = {
   COB: 'Cobros',
   NOT: 'Notificaciones',
   SEG: 'Seguridad',
+  AUD: 'Auditoría',
 }
 
 export const permisos = async () => (await api<{ permisos: Permiso[] }>('/seguridad/permisos')).permisos

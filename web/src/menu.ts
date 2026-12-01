@@ -7,6 +7,7 @@ import {
   Contact,
   House,
   Scissors,
+  ScrollText,
   ShieldCheck,
   SlidersHorizontal,
   Users,
@@ -79,5 +80,12 @@ export const MENU: OpcionMenu[] = [
     icono: ShieldCheck,
     permiso: 'SEG_GRUPOS',
     descripcion: 'Qué puede hacer cada grupo.',
+  },
+  {
+    ruta: '/auditoria',
+    titulo: 'Auditoría',
+    icono: ScrollText,
+    permiso: 'AUD_VER',
+    descripcion: 'Quién entró, cuándo, y quién cambió cada turno.',
   },
 ]

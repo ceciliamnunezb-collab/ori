@@ -1,4 +1,5 @@
 // src/cobros/infrastructure/prisma-cobro.repository.ts
+import { ContextoPedido } from '../../comun/contexto-pedido';
 import { Injectable } from '@nestjs/common';
 import { EstadoTurno as EstadoTurnoEnum } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -32,6 +33,7 @@ export class PrismaCobroRepository implements ICobroRepository {
           importe: cobro.getImporte,
           medioPago: cobro.getMedioPago,
           transferenciaVerificada: cobro.getTransferenciaVerificada,
+          registradoPorId: ContextoPedido.usuarioId(), // auditoría
         },
       });
 
@@ -40,6 +42,7 @@ export class PrismaCobroRepository implements ICobroRepository {
         data: {
           estado: turno.nombreEstado as EstadoTurnoEnum,
           requiereSeguimiento: turno.getRequiereSeguimiento,
+          modificadoPorId: ContextoPedido.usuarioId(), // auditoría
         },
       });
 

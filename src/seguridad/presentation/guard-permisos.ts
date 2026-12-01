@@ -21,10 +21,16 @@ import { EMISOR_TOKEN } from '../domain/puertos/emisor-token.port';
 import type { IUsuarioRepository } from '../domain/puertos/usuario-repository.port';
 import { USUARIO_REPOSITORY } from '../domain/puertos/usuario-repository.port';
 import { Usuario } from '../domain/usuario';
+import {
+  REGISTRO_SESIONES,
+  type IRegistroSesiones,
+} from '../domain/puertos/registro-sesiones.port';
+import { ContextoPedido } from '../../comun/contexto-pedido';
 
 interface PedidoHttp {
   headers: Record<string, string | undefined>;
   usuario?: Usuario;
+  sesionId?: string;
 }
 
 @Injectable()
@@ -33,6 +39,7 @@ export class GuardPermisos implements CanActivate {
     private readonly reflector: Reflector,
     @Inject(EMISOR_TOKEN) private readonly tokens: IEmisorToken,
     @Inject(USUARIO_REPOSITORY) private readonly usuarios: IUsuarioRepository,
+    @Inject(REGISTRO_SESIONES) private readonly sesiones: IRegistroSesiones,
   ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
@@ -51,7 +58,8 @@ export class GuardPermisos implements CanActivate {
     }
 
     const datos = await this.tokens.verificar(token);
-    if (!datos) {
+    // Un token de una sesión cerrada (Salir) ya no sirve, aunque no haya vencido
+    if (!datos || !(await this.sesiones.estaAbierta(datos.sesionId))) {
       throw new UnauthorizedException({
         ok: false,
         errores: ['La sesión venció o no es válida. Volvé a iniciar sesión.'],
@@ -66,6 +74,8 @@ export class GuardPermisos implements CanActivate {
       });
     }
     pedido.usuario = usuario;
+    pedido.sesionId = datos.sesionId;
+    ContextoPedido.establecerUsuario(usuario.id); // para la auditoría
 
     const permiso = this.reflector.getAllAndOverride<string | undefined>(
       CLAVE_PERMISO,

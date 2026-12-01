@@ -3,10 +3,16 @@
 export interface DatosToken {
   usuarioId: string;
   email: string;
+  sesionId: string; // auditoría: la sesión a la que pertenece el token
+}
+
+export interface TokenEmitido {
+  token: string;
+  expira: Date;
 }
 
 export interface IEmisorToken {
-  emitir(datos: DatosToken): Promise<string>;
+  emitir(datos: DatosToken): Promise<TokenEmitido>;
   verificar(token: string): Promise<DatosToken | null>;
 }
 

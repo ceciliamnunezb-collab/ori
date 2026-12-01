@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Req,
   UnauthorizedException,
 } from '@nestjs/common';
 import { LoginUseCase } from '../application/login.use-case';
@@ -14,6 +15,20 @@ import { RecuperarClaveService } from '../application/recuperar-clave.service';
 import { exigirExito } from '../../comun/respuestas-http';
 import { Publico, UsuarioActual } from './decoradores';
 import { Usuario } from '../domain/usuario';
+import {
+  REGISTRO_SESIONES,
+  type IRegistroSesiones,
+} from '../domain/puertos/registro-sesiones.port';
+import { Inject } from '@nestjs/common';
+
+interface PedidoConOrigen {
+  ip?: string;
+  headers: Record<string, string | string[] | undefined>;
+  sesionId?: string;
+}
+
+const encabezado = (v: string | string[] | undefined) =>
+  (Array.isArray(v) ? v[0] : v) ?? null;
 
 interface LoginBody {
   email: string;
@@ -26,21 +41,37 @@ export class AuthController {
     private readonly login: LoginUseCase,
     private readonly seguridad: AdministrarSeguridadService,
     private readonly recuperacion: RecuperarClaveService,
+    @Inject(REGISTRO_SESIONES) private readonly sesiones: IRegistroSesiones,
   ) {}
 
   // POST /auth/login — RF-10.1
   @Publico()
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  async iniciarSesion(@Body() body: LoginBody) {
-    const r = await this.login.ejecutar({
-      email: body.email,
-      clave: body.clave,
-    });
+  async iniciarSesion(@Body() body: LoginBody, @Req() pedido: PedidoConOrigen) {
+    const r = await this.login.ejecutar(
+      { email: body.email, clave: body.clave },
+      {
+        ip:
+          encabezado(pedido.headers['x-forwarded-for'])?.split(',')[0].trim() ??
+          pedido.ip ??
+          null,
+        agente: encabezado(pedido.headers['user-agent']),
+      },
+    );
     if (!r.exito) {
       throw new UnauthorizedException({ ok: false, errores: r.errores });
     }
     return { ok: true, ...r.valor };
+  }
+
+  // POST /auth/salir — cierra la sesión: el token deja de servir y queda
+  // registrado el cierre (auditoría)
+  @Post('salir')
+  @HttpCode(HttpStatus.OK)
+  async salir(@Req() pedido: PedidoConOrigen) {
+    if (pedido.sesionId) await this.sesiones.cerrar(pedido.sesionId);
+    return { ok: true };
   }
 
   // GET /auth/yo — quién soy y qué puedo hacer (lo usará el frontend para armar el menú)

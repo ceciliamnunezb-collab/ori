@@ -14,6 +14,7 @@ import { Grupos } from './paginas/seguridad/Grupos'
 import { Clientes } from './paginas/catalogos/Clientes'
 import { Servicios } from './paginas/catalogos/Servicios'
 import { Ingresos } from './paginas/reportes/Ingresos'
+import { Auditoria } from './paginas/auditoria/Auditoria'
 import { MENU } from './menu'
 
 // Rutas del menú que ya tienen su pantalla; el resto muestra "Próximamente"
@@ -24,6 +25,7 @@ const CON_PANTALLA = [
   '/clientes',
   '/servicios',
   '/reportes/ingresos',
+  '/auditoria',
   '/seguridad/usuarios',
   '/seguridad/grupos',
 ]
@@ -98,6 +100,14 @@ export const router = createBrowserRouter([
         element: (
           <RutaProtegida permiso="COB_CONSULTAR">
             <Ingresos />
+          </RutaProtegida>
+        ),
+      },
+      {
+        path: 'auditoria',
+        element: (
+          <RutaProtegida permiso="AUD_VER">
+            <Auditoria />
           </RutaProtegida>
         ),
       },

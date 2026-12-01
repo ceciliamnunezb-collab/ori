@@ -2,6 +2,7 @@
 // Alta, modificación, baja lógica (se conserva el historial), desbloqueo
 // y reseteo de clave por mail.
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { ErrorApi } from '../../api/cliente'
 import * as seg from '../../api/seguridad'
 import type { Grupo, UsuarioAbm } from '../../api/seguridad'
@@ -206,7 +207,7 @@ function EditarUsuario({
   onCerrar: () => void
   onCambio: () => void
 }) {
-  const { usuario: yo } = useSesion()
+  const { usuario: yo, tienePermiso } = useSesion()
   const [nombre, setNombre] = useState(usuario.nombre)
   const [email, setEmail] = useState(usuario.email)
   const [grupoIds, setGrupoIds] = useState(usuario.grupos.map((g) => g.id))
@@ -262,6 +263,11 @@ function EditarUsuario({
 
       <div className="panel-seccion acciones-usuario">
         <p className="campo-rotulo">Acceso</p>
+        {tienePermiso('AUD_VER') && (
+          <Link className="enlace" to={`/auditoria?vista=sesiones&usuario=${usuario.id}`}>
+            Ver sus sesiones
+          </Link>
+        )}
         {usuario.activo && (
           <button className="enlace" onClick={() => void ejecutar(() => seg.resetearClave(usuario.id), '')}>
             Resetear clave por mail

@@ -24,6 +24,7 @@ import { AvisoError } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
 import { NuevoTurno } from './NuevoTurno'
 import { RegistrarCobro } from './RegistrarCobro'
+import { HistorialTurno } from '../../componentes/HistorialTurno'
 
 const ACCIONES: { accion: Accion; texto: string; permiso: string; desde: TurnoAgenda['estado'] }[] = [
   { accion: 'confirmar', texto: 'Confirmar', permiso: 'TUR_CONFIRMAR', desde: 'PENDIENTE' },
@@ -44,6 +45,7 @@ export function Agenda() {
   const [errores, setErrores] = useState<string[]>([])
   const [cobrando, setCobrando] = useState<TurnoAgenda | null>(null)
   const [ocupado, setOcupado] = useState<string | null>(null)
+  const [historial, setHistorial] = useState<string | null>(null)
 
   const lunes = lunesDe(dia)
   const claveSemana = lunes.getTime()
@@ -177,7 +179,7 @@ export function Agenda() {
                   </p>
                   {t.observaciones && <p className="turno-nota">{t.observaciones}</p>}
                 </div>
-                {(acciones.length > 0 || puedeCobrar) && (
+                {(acciones.length > 0 || puedeCobrar || tienePermiso('AUD_VER')) && (
                   <div className="turno-acciones">
                     {acciones.map((a) => (
                       <button
@@ -189,6 +191,11 @@ export function Agenda() {
                         {a.texto}
                       </button>
                     ))}
+                    {tienePermiso('AUD_VER') && (
+                      <button className="enlace" onClick={() => setHistorial(t.id)}>
+                        Historial
+                      </button>
+                    )}
                     {puedeCobrar && (
                       <button className="boton boton-secundario boton-chico" onClick={() => setCobrando(t)}>
                         Cobrar
@@ -216,6 +223,8 @@ export function Agenda() {
           }}
         />
       )}
+
+      {historial && <HistorialTurno turnoId={historial} onCerrar={() => setHistorial(null)} />}
 
       {cobrando && (
         <RegistrarCobro

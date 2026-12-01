@@ -194,6 +194,7 @@ model Turno {
   googleEventId String?     @map("google_event_id") // ID del evento en Google Calendar (RF-09); null si aún no sincronizado
   requiereSeguimiento Boolean @default(false) @map("requiere_seguimiento") // RN-22 (Iteración 2)
   creadoEn      DateTime    @default(now()) @map("creado_en")
+  modificadoPorId String?   @map("modificado_por_id") @db.Uuid // auditoría: último usuario que lo tocó (null = sistema)
 
   profesional    Profesional     @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
   cliente        Cliente         @relation(fields: [clienteId], references: [id])
@@ -246,6 +247,7 @@ model Cobro {
   importe                 Decimal   @db.Decimal(10, 2) // > 0 (RN-29)
   medioPago               MedioPago @map("medio_pago") // RN-27
   transferenciaVerificada Boolean   @default(false) @map("transferencia_verificada")
+  registradoPorId         String?   @map("registrado_por_id") @db.Uuid // auditoría: quién lo registró
 
   turno Turno @relation(fields: [turnoId], references: [id])
 
@@ -320,6 +322,7 @@ model Usuario {
   grupos      UsuarioGrupo[]
   permisos    UsuarioPermiso[] // permisos asignados en forma directa
   tokensRecuperacion TokenRecuperacion[] // RN-36
+  sesiones           Sesion[] // auditoría de ingresos
 
   @@map("usuario")
 }
@@ -408,4 +411,47 @@ model TokenRecuperacion {
 
   @@index([usuarioId])
   @@map("token_recuperacion")
+}
+
+// ============================================================
+//  Auditoría (Trabajo de Diploma)
+// ============================================================
+
+// Cada intento de inicio de sesión, exitoso o no, y su cierre.
+model Sesion {
+  id            String    @id @default(uuid()) @db.Uuid
+  usuarioId     String?   @map("usuario_id") @db.Uuid // null si el email no existe
+  emailIngresado String   @map("email_ingresado")
+  resultado     String // EXITOSO, CLAVE_INCORRECTA, USUARIO_INEXISTENTE, BLOQUEADO, INACTIVO
+  inicio        DateTime  @default(now())
+  expira        DateTime? // solo las exitosas: vencimiento del token
+  fin           DateTime? // cierre explícito (Salir)
+  ip            String?
+  agente        String? // navegador
+
+  usuario Usuario? @relation(fields: [usuarioId], references: [id])
+
+  @@index([inicio])
+  @@index([usuarioId, inicio])
+  @@map("sesion")
+}
+
+// Trazabilidad del turno: la escriben los triggers de la base (no la app).
+// Una fila por cambio en turno, turno_servicio o cobro.
+model AuditoriaTurno {
+  id                BigInt   @id @default(autoincrement())
+  turnoId           String   @map("turno_id") @db.Uuid // sin FK: sobrevive a la baja
+  entidad           String // TURNO, SERVICIO, COBRO
+  operacion         String // ALTA, MODIFICACION, BAJA
+  usuarioId         String?  @map("usuario_id") @db.Uuid // null = sistema
+  fecha             DateTime @default(now()) @db.Timestamptz(6)
+  transaccion       BigInt // cambios de una misma operación comparten transacción
+  valoresAnteriores Json?    @map("valores_anteriores")
+  valoresNuevos     Json?    @map("valores_nuevos")
+  campos            String[] // campos que cambiaron
+
+  @@index([turnoId, fecha])
+  @@index([fecha])
+  @@index([usuarioId, fecha])
+  @@map("auditoria_turno")
 }

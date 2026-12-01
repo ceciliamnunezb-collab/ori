@@ -10,6 +10,7 @@ import { SeguridadModule } from './seguridad/seguridad.module';
 import { ClientesModule } from './clientes/clientes.module';
 import { ServiciosModule } from './servicios/servicios.module';
 import { ReportesModule } from './reportes/reportes.module';
+import { AuditoriaModule } from './auditoria/auditoria.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { ReportesModule } from './reportes/reportes.module';
     ClientesModule,
     ServiciosModule,
     ReportesModule,
+    AuditoriaModule,
   ],
   controllers: [AppController],
   providers: [AppService],
