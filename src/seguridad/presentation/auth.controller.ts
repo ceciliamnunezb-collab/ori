@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Put,
   Req,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -82,6 +83,8 @@ export class AuthController {
       usuario: {
         id: usuario.id,
         nombre: usuario.nombre,
+        comoLlamarte: usuario.comoLlamarte,
+        nombreParaSaludar: usuario.nombreParaSaludar,
         email: usuario.email,
         profesionalId: usuario.profesionalId, // para dar turnos en su agenda
         permisos: usuario.obtenerCodigos(),
@@ -105,6 +108,20 @@ export class AuthController {
       'El usuario',
     );
     return { ok: true };
+  }
+
+  // PUT /auth/como-llamarte { "comoLlamarte": "Debi" } — cada usuario elige
+  // cómo quiere que la app lo salude; vacío vuelve a usar su nombre
+  @Put('como-llamarte')
+  async comoLlamarte(
+    @Body() body: { comoLlamarte?: unknown },
+    @UsuarioActual() usuario: Usuario,
+  ) {
+    const comoLlamarte = exigirExito(
+      await this.seguridad.cambiarComoLlamarte(usuario, body?.comoLlamarte),
+      'El usuario',
+    );
+    return { ok: true, comoLlamarte };
   }
 
   // POST /auth/recuperar-clave { "email": "..." } — RN-36: manda el enlace por mail

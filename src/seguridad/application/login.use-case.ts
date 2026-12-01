@@ -26,6 +26,8 @@ export interface SesionIniciada {
   usuario: {
     id: string;
     nombre: string;
+    comoLlamarte: string | null;
+    nombreParaSaludar: string;
     email: string;
     profesionalId: string | null;
     permisos: string[];
@@ -113,6 +115,8 @@ export class LoginUseCase {
       usuario: {
         id: usuario.id,
         nombre: usuario.nombre,
+        comoLlamarte: usuario.comoLlamarte,
+        nombreParaSaludar: usuario.nombreParaSaludar,
         email: usuario.email,
         profesionalId: usuario.profesionalId,
         permisos: usuario.obtenerCodigos(),

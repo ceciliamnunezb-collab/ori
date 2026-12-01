@@ -29,8 +29,7 @@ export function Inicio() {
           {DIAS[ahora.getDay()]} {ahora.getDate()} de {MESES[ahora.getMonth()]}
         </p>
         <h1 className="titular">
-          {saludo(ahora.getHours())},<br />
-          <em>{usuario?.nombre.split(' ')[0]}.</em>
+          {saludo(ahora.getHours())}, <em>{usuario?.nombreParaSaludar}.</em>
         </h1>
         <Ornamento />
 

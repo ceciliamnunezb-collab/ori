@@ -716,6 +716,13 @@ a {
   gap: var(--space-6);
 }
 
+/* Segundo formulario de una misma pantalla (Mi cuenta) */
+.formulario-separado {
+  margin-top: 48px;
+  padding-top: var(--space-10);
+  border-top: 1px solid var(--linea);
+}
+
 /* Índice de secciones: filas separadas por líneas finas, sin tarjetas */
 .indice {
   list-style: none;

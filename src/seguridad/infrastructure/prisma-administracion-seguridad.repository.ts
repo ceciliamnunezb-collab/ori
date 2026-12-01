@@ -198,4 +198,11 @@ export class PrismaAdministracionSeguridadRepository implements IAdministracionS
   async cambiarClave(id: string, passwordHash: string): Promise<void> {
     await this.prisma.usuario.update({ where: { id }, data: { passwordHash } });
   }
+
+  async cambiarComoLlamarte(
+    id: string,
+    comoLlamarte: string | null,
+  ): Promise<void> {
+    await this.prisma.usuario.update({ where: { id }, data: { comoLlamarte } });
+  }
 }

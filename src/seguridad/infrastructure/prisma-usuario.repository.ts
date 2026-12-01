@@ -48,6 +48,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
   private async aDominio(fila: {
     id: string;
     nombre: string;
+    comoLlamarte: string | null;
     email: string;
     passwordHash: string;
     activo: boolean;
@@ -75,6 +76,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepository {
       fila.profesionalId,
       grupos,
       directos,
+      fila.comoLlamarte,
     );
   }
 }

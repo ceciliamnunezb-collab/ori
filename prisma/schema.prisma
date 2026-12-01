@@ -320,6 +320,7 @@ model Notificacion {
 model Usuario {
   id               String   @id @default(uuid()) @db.Uuid
   nombre           String
+  comoLlamarte     String?  @map("como_llamarte") // cómo quiere que la app la salude
   email            String   @unique
   passwordHash     String   @map("password_hash") // bcrypt, nunca texto plano (CA-11)
   activo           Boolean  @default(true)
