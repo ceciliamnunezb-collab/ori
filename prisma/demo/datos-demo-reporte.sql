@@ -2,7 +2,8 @@
 --  Ori — Datos de demostración para el reporte de ingresos
 --  Se puede ejecutar varias veces: borra y vuelve a crear sus propios
 --  turnos (los ids empiezan con e1000000). Requiere datos-demo-iteracion2.sql
---  y datos-demo-agenda.sql (profesional, servicios y clientas de prueba).
+--  (profesional y servicios). Reparte los turnos entre las primeras tres
+--  clientas cargadas, sean cuales sean.
 --
 --  Crea 36 turnos completados y cobrados entre septiembre y noviembre de
 --  2026, con distintos servicios, clientas y medios de pago.
@@ -12,21 +13,24 @@ DELETE FROM "cobro"          WHERE "turno_id"::text LIKE 'e1000000%';
 DELETE FROM "turno_servicio" WHERE "turno_id"::text LIKE 'e1000000%';
 DELETE FROM "turno"          WHERE "id"::text LIKE 'e1000000%';
 
-WITH base AS (
+WITH clientas AS (
+  SELECT array_agg("id" ORDER BY "nombre") AS ids
+  FROM (SELECT "id", "nombre" FROM "cliente" ORDER BY "nombre" LIMIT 3) AS primeras
+),
+base AS (
   SELECT
     n,
     -- un turno cada 2 o 3 días, entre las 10 y las 17 h de Argentina
     -- (la base guarda UTC: se suman 3 horas)
     (TIMESTAMP '2026-09-01 00:00:00' + ((n * 5) / 2) * INTERVAL '1 day'
        + (10 + n % 8 + 3) * INTERVAL '1 hour') AS cuando,
-    -- clientas de prueba, buscadas por teléfono (Valentina, Martina, Aitana)
-    (SELECT "id" FROM "cliente" WHERE "telefono" =
-       (ARRAY['+5493411234567', '+5493415559988', '+5493415551234'])[1 + n % 3]) AS cliente,
+    -- las clientas se van turnando
+    clientas.ids[1 + n % array_length(clientas.ids, 1)] AS cliente,
     (ARRAY['d1000000-0000-4000-8000-000000000001',   -- Corte
            'd1000000-0000-4000-8000-000000000003',   -- Coloración
            'd1000000-0000-4000-8000-000000000002'])[1 + (n * 7) % 3]::uuid AS servicio,
     CASE WHEN n % 3 = 0 THEN 'TRANSFERENCIA' ELSE 'EFECTIVO' END AS medio
-  FROM generate_series(0, 35) AS n
+  FROM generate_series(0, 35) AS n, clientas
 ),
 turnos AS (
   INSERT INTO "turno" ("id", "profesional_id", "cliente_id", "fecha_hora", "duracion_min", "estado")
