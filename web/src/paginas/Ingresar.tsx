@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { useSesion } from '../sesion/contexto'
 import { ErrorApi } from '../api/cliente'
 import { PantallaAcceso } from '../componentes/PantallaAcceso'
@@ -11,7 +11,8 @@ import { AvisoError } from '../componentes/Avisos'
 export function Ingresar() {
   const { usuario, iniciarSesion } = useSesion()
   const navegar = useNavigate()
-  const destino = (useLocation().state as { desde?: string } | null)?.desde ?? '/'
+  // Al ingresar se va siempre al Inicio
+  const destino = '/'
   const [email, setEmail] = useState('')
   const [clave, setClave] = useState('')
   const [errores, setErrores] = useState<string[]>([])

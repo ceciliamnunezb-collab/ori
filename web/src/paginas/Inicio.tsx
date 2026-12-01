@@ -18,7 +18,8 @@ function saludo(hora: number) {
 export function Inicio() {
   const { usuario, tienePermiso } = useSesion()
   const [ahora] = useState(() => new Date())
-  const secciones = MENU.filter((o) => o.ruta !== '/' && (!o.permiso || tienePermiso(o.permiso)))
+  // En el Inicio, lo de todos los días; configuración y control quedan en el menú
+  const secciones = MENU.filter((o) => o.ruta !== '/' && o.grupo === 'dia' && (!o.permiso || tienePermiso(o.permiso)))
 
   return (
     <>

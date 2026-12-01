@@ -117,6 +117,11 @@ export async function traerPendientes() {
     .sort((a, b) => a.fechaHora.localeCompare(b.fechaHora))
 }
 
+// Mover el turno a otro día u hora (sigue en el mismo estado)
+export function reprogramarTurno(id: string, fechaHora: Date) {
+  return api(`/turnos/${id}/reprogramar`, { metodo: 'POST', cuerpo: { fechaHora: fechaHora.toISOString() } })
+}
+
 export type Accion = 'confirmar' | 'rechazar' | 'cancelar' | 'inasistencia'
 
 export function cambiarEstado(id: string, accion: Accion) {

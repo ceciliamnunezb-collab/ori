@@ -5,13 +5,14 @@
 // confirma desde la agenda.
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Campo } from '../../componentes/Campo'
+import { CampoTelefono } from '../../componentes/CampoTelefono'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
 import { BandaNegocio } from '../../componentes/BandaNegocio'
 import { PieRevelado } from '../../componentes/PieRevelado'
 import { AvisoError } from '../../componentes/Avisos'
 import { ErrorApi } from '../../api/cliente'
 import { SITIO } from '../../sitio'
-import type { Negocio } from '../../api/negocio'
+import { telefonoLegible, type Negocio } from '../../api/negocio'
 import {
   fechaDelDia,
   pedirTurno,
@@ -92,6 +93,7 @@ export function Reservar() {
   const [telefonoTocado, setTelefonoTocado] = useState(false)
   const telefonoValido = normalizarTelefono(telefono)
   const errorTelefono = telefono.trim() && !telefonoValido.ok ? telefonoValido.error : null
+  const telefonoMostrado = telefonoValido.ok ? telefonoLegible(telefonoValido.valor) : telefono.trim()
   const completo = Boolean(servicio && dia && hora && nombre.trim().length >= 2 && telefonoValido.ok)
 
   function continuar(e: FormEvent) {
@@ -164,7 +166,7 @@ export function Reservar() {
           </p>
           <p className="reserva-nota">
             Tu turno queda <strong>pendiente</strong> hasta que lo confirmemos. Te escribimos por WhatsApp al{' '}
-            {telefono}.
+            {telefonoMostrado}.
           </p>
           <button type="button" className="boton boton-secundario" onClick={otroTurno}>
             Pedir otro turno
@@ -200,7 +202,7 @@ export function Reservar() {
               <dt>A nombre de</dt>
               <dd>
                 {nombre.trim()}
-                <span className="reserva-resumen-detalle">WhatsApp {telefono.trim()}</span>
+                <span className="reserva-resumen-detalle">WhatsApp {telefonoMostrado}</span>
               </dd>
               {comentario.trim() && (
                 <>
@@ -314,11 +316,9 @@ export function Reservar() {
             </h2>
             <div className="campos-en-linea">
               <Campo etiqueta="Nombre y apellido" autoComplete="name" maxLength={80} value={nombre} onChange={(e) => setNombre(e.target.value)} disabled={!hora} />
-              <Campo
+              <CampoTelefono
                 etiqueta="WhatsApp"
-                type="tel"
                 autoComplete="tel"
-                placeholder="341 555 1234"
                 value={telefono}
                 onChange={(e) => setTelefono(e.target.value)}
                 onBlur={() => setTelefonoTocado(true)}

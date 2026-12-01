@@ -1,5 +1,6 @@
 // src/turnos/turnos.controller.ts
 import {
+  BadRequestException,
   Body,
   Controller,
   HttpCode,
@@ -18,10 +19,11 @@ import {
 import {
   CancelarTurnoUseCase,
   ConfirmarTurnoUseCase,
+  ReprogramarTurnoUseCase,
   RechazarTurnoUseCase,
   RegistrarInasistenciaUseCase,
 } from './application/transiciones-turno.use-case';
-import { exigirExito } from '../comun/respuestas-http';
+import { exigirExito, leerFecha } from '../comun/respuestas-http';
 import { RequierePermiso } from '../seguridad/presentation/decoradores';
 
 // Forma del JSON que llega por HTTP. Todo lo que viaja por la red es texto:
@@ -41,6 +43,7 @@ export class TurnosController {
   constructor(
     private readonly crearTurno: CrearTurnoUseCase,
     private readonly confirmarTurno: ConfirmarTurnoUseCase,
+    private readonly reprogramarTurno: ReprogramarTurnoUseCase,
     private readonly cancelarTurno: CancelarTurnoUseCase,
     private readonly rechazarTurno: RechazarTurnoUseCase,
     private readonly registrarInasistencia: RegistrarInasistenciaUseCase,
@@ -91,6 +94,28 @@ export class TurnosController {
   async confirmar(@Param('id', ParseUUIDPipe) id: string) {
     const turno = exigirExito(
       await this.confirmarTurno.ejecutar(id),
+      'El turno',
+    );
+    return { ok: true, turno: turno.aVista() };
+  }
+
+  // POST /turnos/:id/reprogramar { "fechaHora": "2026-12-04T14:00:00-03:00" }
+  @RequierePermiso('TUR_REPROGRAMAR')
+  @Post(':id/reprogramar')
+  @HttpCode(HttpStatus.OK)
+  async reprogramar(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: { fechaHora?: string },
+  ) {
+    const fecha = leerFecha(body?.fechaHora, 'fechaHora');
+    if (!fecha) {
+      throw new BadRequestException({
+        ok: false,
+        errores: ['Elegí el día y la hora nuevos.'],
+      });
+    }
+    const turno = exigirExito(
+      await this.reprogramarTurno.ejecutar(id, fecha),
       'El turno',
     );
     return { ok: true, turno: turno.aVista() };

@@ -50,6 +50,38 @@ export class ConfirmarTurnoUseCase {
   }
 }
 
+// Mover un turno a otro día u hora. El State decide si se puede (Pendiente y
+// Confirmado sí; los estados finales no) y después se valida con las mismas
+// reglas que un turno nuevo, en el horario nuevo (el turno no se cuenta a sí
+// mismo en la superposición).
+@Injectable()
+export class ReprogramarTurnoUseCase {
+  constructor(
+    private readonly validador: ValidadorTurno,
+    @Inject('ITurnoRepository') private readonly repo: ITurnoRepository,
+  ) {}
+
+  async ejecutar(
+    turnoId: string,
+    nuevaFecha: Date,
+  ): Promise<ResultadoOperacion<Turno> | null> {
+    const turno = await this.repo.buscarPorId(turnoId);
+    if (!turno) return null;
+
+    const resultado = aplicarTransicion(turno, (t) =>
+      t.reprogramar(nuevaFecha),
+    );
+    if (!resultado.exito) return resultado;
+
+    const validacion = await this.validador.validar(turno);
+    if (!validacion.esValido)
+      return ResultadoOperacion.fallo(validacion.errores);
+
+    await this.repo.actualizar(turno);
+    return resultado;
+  }
+}
+
 @Injectable()
 export class CancelarTurnoUseCase {
   constructor(

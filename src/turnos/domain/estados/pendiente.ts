@@ -18,11 +18,13 @@ export class Pendiente implements EstadoTurno {
     turno.cambiarEstado(new Rechazado());
   }
 
-  // --- transiciones inválidas desde Pendiente ---
-
-  reprogramar(_turno: Turno, _nuevaFecha: Date): void {
-    throw new TransicionInvalidaError('reprogramar', this.nombre());
+  // El horario pedido no se puede: el negocio lo acuerda con la clienta y lo
+  // mueve. Sigue PENDIENTE hasta que se confirme.
+  reprogramar(turno: Turno, nuevaFecha: Date): void {
+    turno.asignarFecha(nuevaFecha);
   }
+
+  // --- transiciones inválidas desde Pendiente ---
 
   cancelar(_turno: Turno): void {
     throw new TransicionInvalidaError('cancelar', this.nombre());

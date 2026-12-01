@@ -21,23 +21,20 @@ export interface OpcionMenu {
   icono: LucideIcon
   permiso?: string // sin permiso: la ve cualquier usuario con sesión
   descripcion: string
+  // "dia": lo de todos los días (va también en el Inicio);
+  // "ajustes": configuración y control (solo en el menú)
+  grupo: 'dia' | 'ajustes'
 }
 
 export const MENU: OpcionMenu[] = [
-  { ruta: '/', titulo: 'Inicio', icono: House, descripcion: 'Resumen de tu día.' },
+  { ruta: '/', titulo: 'Inicio', icono: House, descripcion: 'Resumen de tu día.', grupo: 'dia' },
   {
     ruta: '/agenda',
     titulo: 'Agenda',
     icono: CalendarDays,
     permiso: 'TUR_VER',
     descripcion: 'Turnos del día y de la semana, con superposiciones.',
-  },
-  {
-    ruta: '/agenda/configuracion',
-    titulo: 'Configuración de la agenda',
-    icono: SlidersHorizontal,
-    permiso: 'AGE_CONFIGURAR',
-    descripcion: 'Turnos a la vez, horario de atención y días bloqueados.',
+    grupo: 'dia',
   },
   {
     ruta: '/clientes',
@@ -45,6 +42,7 @@ export const MENU: OpcionMenu[] = [
     icono: Contact,
     permiso: 'CLI_GESTIONAR',
     descripcion: 'Quiénes vienen, con su teléfono y su historial de turnos.',
+    grupo: 'dia',
   },
   {
     ruta: '/servicios',
@@ -52,6 +50,7 @@ export const MENU: OpcionMenu[] = [
     icono: Scissors,
     permiso: 'SRV_GESTIONAR',
     descripcion: 'Lo que se ofrece: duración, precio y seguimiento.',
+    grupo: 'dia',
   },
   {
     ruta: '/reportes/ingresos',
@@ -59,6 +58,7 @@ export const MENU: OpcionMenu[] = [
     icono: Wallet,
     permiso: 'COB_CONSULTAR',
     descripcion: 'Cuánto entró por período, por servicio y por medio de pago.',
+    grupo: 'dia',
   },
   {
     ruta: '/notificaciones',
@@ -66,6 +66,15 @@ export const MENU: OpcionMenu[] = [
     icono: Bell,
     permiso: 'NOT_VER',
     descripcion: 'Recordatorios y seguimientos para mandar por WhatsApp.',
+    grupo: 'dia',
+  },
+  {
+    ruta: '/agenda/configuracion',
+    titulo: 'Configuración de la agenda',
+    icono: SlidersHorizontal,
+    permiso: 'AGE_CONFIGURAR',
+    descripcion: 'Turnos a la vez, horario de atención y días bloqueados.',
+    grupo: 'ajustes',
   },
   {
     ruta: '/seguridad/usuarios',
@@ -73,6 +82,7 @@ export const MENU: OpcionMenu[] = [
     icono: Users,
     permiso: 'SEG_USUARIOS',
     descripcion: 'Quién ingresa a Ori, sus grupos y permisos.',
+    grupo: 'ajustes',
   },
   {
     ruta: '/seguridad/grupos',
@@ -80,6 +90,7 @@ export const MENU: OpcionMenu[] = [
     icono: ShieldCheck,
     permiso: 'SEG_GRUPOS',
     descripcion: 'Qué puede hacer cada grupo.',
+    grupo: 'ajustes',
   },
   {
     ruta: '/auditoria',
@@ -87,5 +98,6 @@ export const MENU: OpcionMenu[] = [
     icono: ScrollText,
     permiso: 'AUD_VER',
     descripcion: 'Quién entró, cuándo, y quién cambió cada turno.',
+    grupo: 'ajustes',
   },
 ]

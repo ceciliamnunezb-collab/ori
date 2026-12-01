@@ -21,11 +21,13 @@ import {
   EVENTO_TURNOS,
 } from '../../api/agenda'
 import { useSesion } from '../../sesion/contexto'
+import { traerNegocio } from '../../api/negocio'
 import { AvisoError } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
 import { NuevoTurno } from './NuevoTurno'
 import { RegistrarCobro } from './RegistrarCobro'
 import { HistorialTurno } from '../../componentes/HistorialTurno'
+import { FormReprogramar } from '../../componentes/FormReprogramar'
 
 const ACCIONES: { accion: Accion; texto: string; permiso: string; desde: TurnoAgenda['estado'] }[] = [
   { accion: 'confirmar', texto: 'Confirmar', permiso: 'TUR_CONFIRMAR', desde: 'PENDIENTE' },
@@ -37,7 +39,10 @@ const ACCIONES: { accion: Accion; texto: string; permiso: string; desde: TurnoAg
 export function Agenda() {
   const { usuario, tienePermiso } = useSesion()
   const [parametros, setParametros] = useSearchParams()
-  const [dia, setDia] = useState(() => new Date())
+  const [diaElegido, setDia] = useState(() => new Date())
+  // Horario de cada día de la semana (null = no atiende), para mostrar solo
+  // los días que trabaja
+  const [horario, setHorario] = useState<(string | null)[] | null>(null)
   const [hoy] = useState(() => new Date())
   // Lo último que trajo la API, con la clave de la consulta que lo pidió:
   // mientras la clave no coincide con la semana actual, se está cargando.
@@ -47,14 +52,21 @@ export function Agenda() {
   const [cobrando, setCobrando] = useState<TurnoAgenda | null>(null)
   const [ocupado, setOcupado] = useState<string | null>(null)
   const [historial, setHistorial] = useState<string | null>(null)
+  const [moviendo, setMoviendo] = useState<string | null>(null) // turno que se reprograma
 
-  const lunes = lunesDe(dia)
+  const lunes = lunesDe(diaElegido)
   const claveSemana = lunes.getTime()
   const clave = `${claveSemana}-${version}`
   const cargando = datos.clave !== clave
   const turnos = datos.turnos
   const creando = parametros.get('nuevo') === '1' && tienePermiso('TUR_CREAR')
   const recargar = () => setVersion((v) => v + 1)
+
+  useEffect(() => {
+    traerNegocio()
+      .then((n) => setHorario(n?.horarioPorDia ?? null))
+      .catch(() => setHorario(null))
+  }, [])
 
   // Si se confirma o rechaza un turno desde la campanita, se vuelve a pedir
   useEffect(() => {
@@ -100,7 +112,12 @@ export function Agenda() {
     setParametros(parametros, { replace: true })
   }
 
-  const semana = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i))
+  // Solo los días que atiende (si todavía no cargó el horario, todos)
+  const atiende = (d: Date) => !horario || horario.every((h) => h === null) || horario[d.getDay()] !== null
+  const semana = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i)).filter(atiende)
+  // Si el día elegido no se atiende (ej.: hoy es domingo), se muestra el
+  // primer día de atención de esa semana
+  const dia = atiende(diaElegido) ? diaElegido : (semana[0] ?? diaElegido)
   const delDia = turnos.filter((t) => mismoDia(new Date(t.fechaHora), dia))
   return (
     <section className="pagina">
@@ -114,7 +131,7 @@ export function Agenda() {
         <button className="enlace" onClick={() => setDia(sumarDias(dia, -7))} aria-label="Semana anterior">
           ‹ Anterior
         </button>
-        <ol>
+        <ol style={{ gridTemplateColumns: `repeat(${semana.length}, 1fr)` }}>
           {semana.map((d) => {
             const cantidad = turnos.filter(
               (t) => mismoDia(new Date(t.fechaHora), d) && t.estado !== 'CANCELADO' && t.estado !== 'RECHAZADO',
@@ -166,6 +183,7 @@ export function Agenda() {
               (a) => a.desde === t.estado && tienePermiso(a.permiso) && (a.accion !== 'inasistencia' || empezo),
             )
             const puedeCobrar = t.estado === 'CONFIRMADO' && empezo && tienePermiso('COB_REGISTRAR')
+            const puedeMover = (t.estado === 'PENDIENTE' || t.estado === 'CONFIRMADO') && !empezo && tienePermiso('TUR_REPROGRAMAR')
             return (
               <li key={t.id} className={inactivo ? 'turno inactivo' : 'turno'}>
                 <div className="turno-hora">
@@ -188,7 +206,7 @@ export function Agenda() {
                   </p>
                   {t.observaciones && <p className="turno-nota">{t.observaciones}</p>}
                 </div>
-                {(acciones.length > 0 || puedeCobrar || tienePermiso('AUD_VER')) && (
+                {(acciones.length > 0 || puedeCobrar || puedeMover || tienePermiso('AUD_VER')) && (
                   <div className="turno-acciones">
                     {acciones.map((a) => (
                       <button
@@ -200,6 +218,11 @@ export function Agenda() {
                         {a.texto}
                       </button>
                     ))}
+                    {puedeMover && (
+                      <button className="enlace" onClick={() => setMoviendo(moviendo === t.id ? null : t.id)}>
+                        Reprogramar
+                      </button>
+                    )}
                     {tienePermiso('AUD_VER') && (
                       <button className="enlace" onClick={() => setHistorial(t.id)}>
                         Historial
@@ -211,6 +234,11 @@ export function Agenda() {
                         <Flecha />
                       </button>
                     )}
+                  </div>
+                )}
+                {moviendo === t.id && (
+                  <div className="turno-reprogramar">
+                    <FormReprogramar turno={t} alTerminar={() => setMoviendo(null)} alCancelar={() => setMoviendo(null)} />
                   </div>
                 )}
               </li>

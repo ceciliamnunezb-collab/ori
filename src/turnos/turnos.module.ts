@@ -5,6 +5,7 @@ import { CrearTurnoUseCase } from './application/crear-turno.use-case';
 import {
   CancelarTurnoUseCase,
   ConfirmarTurnoUseCase,
+  ReprogramarTurnoUseCase,
   RechazarTurnoUseCase,
   RegistrarInasistenciaUseCase,
   VALIDADOR_INASISTENCIA,
@@ -66,6 +67,7 @@ import { ReglaHorarioAlcanzado } from './domain/cierre/regla-horario-alcanzado';
     },
     CrearTurnoUseCase,
     ConfirmarTurnoUseCase,
+    ReprogramarTurnoUseCase,
     CancelarTurnoUseCase,
     RechazarTurnoUseCase,
     RegistrarInasistenciaUseCase,

@@ -5,6 +5,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Bell } from 'lucide-react'
 import { PanelLateral } from './PanelLateral'
+import { FormReprogramar } from './FormReprogramar'
+import { useSesion } from '../sesion/contexto'
 import { AvisoError } from './Avisos'
 import { ErrorApi } from '../api/cliente'
 import { cambiarEstado, duracion, EVENTO_TURNOS, hora, traerPendientes, type Accion, type TurnoAgenda } from '../api/agenda'
@@ -22,6 +24,8 @@ export function Pendientes() {
   const [abierto, setAbierto] = useState(false)
   const [ocupado, setOcupado] = useState<string | null>(null)
   const [errores, setErrores] = useState<string[]>([])
+  const [moviendo, setMoviendo] = useState<string | null>(null) // turno que se reprograma
+  const { tienePermiso } = useSesion()
 
   const cargar = useCallback(() => {
     traerPendientes()
@@ -101,7 +105,22 @@ export function Pendientes() {
                     <button type="button" className="boton boton-secundario" disabled={ocupado === t.id} onClick={() => void ejecutar(t, 'rechazar')}>
                       Rechazar
                     </button>
+                    {tienePermiso('TUR_REPROGRAMAR') && moviendo !== t.id && (
+                      <button type="button" className="enlace" onClick={() => setMoviendo(t.id)}>
+                        Reprogramar
+                      </button>
+                    )}
                   </div>
+                  {moviendo === t.id && (
+                    <FormReprogramar
+                      turno={t}
+                      alTerminar={() => {
+                        setMoviendo(null)
+                        cargar()
+                      }}
+                      alCancelar={() => setMoviendo(null)}
+                    />
+                  )}
                 </li>
               ))}
             </ul>

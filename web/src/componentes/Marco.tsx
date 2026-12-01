@@ -97,17 +97,33 @@ export function Marco() {
         </button>
 
         <div className="menu-centro">
-          <p className="menu-rotulo">Secciones</p>
+          <p className="menu-rotulo">Día a día</p>
           <Ornamento alineado="centro" />
           <ul>
-            {opciones.map(({ ruta, titulo }, i) => (
-              <li key={ruta}>
-                <NavLink to={ruta} end={ruta === '/'} ref={i === 0 ? primeraOpcion : undefined}>
-                  {titulo}
-                </NavLink>
-              </li>
-            ))}
+            {opciones
+              .filter((o) => o.grupo === 'dia')
+              .map(({ ruta, titulo }, i) => (
+                <li key={ruta}>
+                  <NavLink to={ruta} end={ruta === '/'} ref={i === 0 ? primeraOpcion : undefined}>
+                    {titulo}
+                  </NavLink>
+                </li>
+              ))}
           </ul>
+          {opciones.some((o) => o.grupo === 'ajustes') && (
+            <>
+              <p className="menu-rotulo menu-rotulo-grupo">Configuración</p>
+              <ul className="menu-ajustes">
+                {opciones
+                  .filter((o) => o.grupo === 'ajustes')
+                  .map(({ ruta, titulo }) => (
+                    <li key={ruta}>
+                      <NavLink to={ruta}>{titulo}</NavLink>
+                    </li>
+                  ))}
+              </ul>
+            </>
+          )}
         </div>
 
         <div className="menu-pie">
