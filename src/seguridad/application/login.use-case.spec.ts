@@ -12,6 +12,30 @@ import type {
   DatosToken,
   IEmisorToken,
 } from '../domain/puertos/emisor-token.port';
+import type {
+  IRegistroSesiones,
+  NuevoIngreso,
+} from '../domain/puertos/registro-sesiones.port';
+
+// Registro de sesiones en memoria: guarda cada intento
+class RegistroFalso implements IRegistroSesiones {
+  ingresos: (NuevoIngreso & { expira?: Date })[] = [];
+  registrar(i: NuevoIngreso) {
+    this.ingresos.push(i);
+    return Promise.resolve();
+  }
+  fijarVencimiento(id: string, expira: Date) {
+    const i = this.ingresos.find((x) => x.id === id);
+    if (i) i.expira = expira;
+    return Promise.resolve();
+  }
+  estaAbierta() {
+    return Promise.resolve(true);
+  }
+  cerrar() {
+    return Promise.resolve();
+  }
+}
 
 class UsuarioRepoFalso implements IUsuarioRepository {
   guardados = 0;
@@ -35,7 +59,11 @@ const hasherFalso: IHasher = {
 };
 
 const emisorFalso: IEmisorToken = {
-  emitir: (d: DatosToken) => Promise.resolve(`token-de-${d.usuarioId}`),
+  emitir: (d: DatosToken) =>
+    Promise.resolve({
+      token: `token-de-${d.usuarioId}`,
+      expira: new Date('2026-12-01T20:00:00Z'),
+    }),
   verificar: () => Promise.resolve(null),
 };
 
@@ -56,7 +84,12 @@ function debi(
 
 function login(usuario: Usuario | null) {
   const repo = new UsuarioRepoFalso(usuario);
-  return { repo, caso: new LoginUseCase(repo, hasherFalso, emisorFalso) };
+  const sesiones = new RegistroFalso();
+  return {
+    repo,
+    sesiones,
+    caso: new LoginUseCase(repo, hasherFalso, emisorFalso, sesiones),
+  };
 }
 
 describe('LoginUseCase', () => {
@@ -124,5 +157,66 @@ describe('LoginUseCase', () => {
     await caso.ejecutar({ email: 'debi@ori.local', clave: 'Clave123' });
     expect(u.intentosFallidos).toBe(0);
     expect(repo.guardados).toBe(1);
+  });
+
+  describe('auditoría de ingresos', () => {
+    const origen = { ip: '190.1.2.3', agente: 'Chrome' };
+
+    it('registra el ingreso exitoso con su vencimiento, IP y navegador', async () => {
+      const { caso, sesiones } = login(debi());
+      await caso.ejecutar(
+        { email: 'debi@ori.local', clave: 'Clave123' },
+        origen,
+      );
+      expect(sesiones.ingresos).toEqual([
+        expect.objectContaining({
+          usuarioId: 'u1',
+          emailIngresado: 'debi@ori.local',
+          resultado: 'EXITOSO',
+          ip: '190.1.2.3',
+          agente: 'Chrome',
+          expira: new Date('2026-12-01T20:00:00Z'),
+        }),
+      ]);
+    });
+
+    it.each([
+      [
+        'un email que no existe',
+        null,
+        'otra@ori.local',
+        'Clave123',
+        'USUARIO_INEXISTENTE',
+      ],
+      [
+        'una clave incorrecta',
+        debi(),
+        'debi@ori.local',
+        'mal',
+        'CLAVE_INCORRECTA',
+      ],
+      [
+        'un usuario bloqueado',
+        debi({ bloqueado: true }),
+        'debi@ori.local',
+        'Clave123',
+        'BLOQUEADO',
+      ],
+      [
+        'un usuario dado de baja',
+        debi({ activo: false }),
+        'debi@ori.local',
+        'Clave123',
+        'INACTIVO',
+      ],
+    ])(
+      'registra el intento con %s',
+      async (_caso, usuario, email, clave, resultado) => {
+        const { caso, sesiones } = login(usuario);
+        const r = await caso.ejecutar({ email, clave }, origen);
+        expect(r.exito).toBe(false);
+        expect(sesiones.ingresos.map((i) => i.resultado)).toEqual([resultado]);
+      },
+    );
   });
 });

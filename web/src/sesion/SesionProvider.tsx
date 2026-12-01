@@ -18,7 +18,10 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     setUsuario(null)
   }, [])
 
+  // Avisa a la API para que registre el cierre y el token deje de servir
+  // (auditoría). Si falla, la sesión local se cierra igual.
   const cerrarSesion = useCallback(() => {
+    void api('/auth/salir', { metodo: 'POST' }).catch(() => undefined)
     setSalioAdrede(true)
     perderSesion()
   }, [perderSesion])

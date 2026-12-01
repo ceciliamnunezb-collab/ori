@@ -19,6 +19,7 @@ interface Props<T> {
   porPagina?: number
   filtros?: ReactNode // filtros propios de la pantalla, junto al buscador
   acciones?: (fila: T) => ReactNode
+  ordenInicial?: { columna: number; asc: boolean } // por defecto, la primera columna ascendente
 }
 
 const normalizar = (s: string) =>
@@ -36,10 +37,11 @@ export function Grilla<T>({
   porPagina = 10,
   filtros,
   acciones,
+  ordenInicial = { columna: 0, asc: true },
 }: Props<T>) {
   const idBuscar = useId()
   const [busqueda, setBusqueda] = useState('')
-  const [orden, setOrden] = useState<{ columna: number; asc: boolean }>({ columna: 0, asc: true })
+  const [orden, setOrden] = useState<{ columna: number; asc: boolean }>(ordenInicial)
   const [pagina, setPagina] = useState(0)
 
   const visibles = useMemo(() => {

@@ -1,4 +1,5 @@
 // src/turnos/infrastructure/prisma-turno.repository.ts
+import { ContextoPedido } from '../../comun/contexto-pedido';
 import { Injectable } from '@nestjs/common';
 import {
   EstadoTurno as EstadoTurnoEnum,
@@ -49,6 +50,7 @@ export class PrismaTurnoRepository implements ITurnoRepository {
     await this.prisma.turno.create({
       data: {
         ...datos,
+        modificadoPorId: ContextoPedido.usuarioId(), // auditoría
         // Los detalles se crean junto con el turno (composición)
         turnoServicios: {
           create: turno.getDetalles.map((d) => ({
@@ -111,6 +113,7 @@ export class PrismaTurnoRepository implements ITurnoRepository {
         estado: turno.nombreEstado as EstadoTurnoEnum,
         observaciones: turno.getObservaciones ?? null,
         requiereSeguimiento: turno.getRequiereSeguimiento,
+        modificadoPorId: ContextoPedido.usuarioId(), // auditoría
       },
     });
   }

@@ -2001,3 +2001,102 @@ a {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ---------- Auditoría ---------- */
+.pestanas {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+  border-bottom: 1px solid var(--linea);
+}
+
+.pestana {
+  padding: 10px 0 12px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--tinta-suave);
+  font: inherit;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+
+.pestana:hover {
+  color: var(--tinta);
+}
+
+.pestana.activa {
+  color: var(--pino);
+  border-bottom-color: var(--ambar);
+}
+
+@media (min-width: 860px) {
+  .filtros-auditoria {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Línea de tiempo del historial de un turno */
+.linea-tiempo {
+  list-style: none;
+  margin: var(--space-6) 0 0;
+  padding: 0 0 0 20px;
+  border-left: 1px solid var(--linea);
+}
+
+.linea-tiempo > li {
+  position: relative;
+  padding-bottom: var(--space-6);
+}
+
+/* El anillo del logo marca cada evento */
+.linea-tiempo > li::before {
+  content: '';
+  position: absolute;
+  left: -26px;
+  top: 4px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--pino);
+  border-radius: 50%;
+  background: var(--crema);
+}
+
+.linea-tiempo > li:last-child::before {
+  background: var(--ambar);
+  border-color: var(--ambar);
+}
+
+.evento-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--tinta-suave);
+}
+
+.evento-usuario {
+  color: var(--ambar-texto);
+}
+
+.evento-titulo {
+  margin: 4px 0 6px;
+  font-family: var(--serif);
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--pino);
+}
+
+.evento-lineas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}

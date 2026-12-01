@@ -30,6 +30,8 @@ import { EMISOR_TOKEN } from './domain/puertos/emisor-token.port';
 import { PrismaUsuarioRepository } from './infrastructure/prisma-usuario.repository';
 import { BcryptHasher } from './infrastructure/bcrypt-hasher';
 import { JwtEmisorToken } from './infrastructure/jwt-emisor-token';
+import { PrismaRegistroSesiones } from './infrastructure/prisma-registro-sesiones';
+import { REGISTRO_SESIONES } from './domain/puertos/registro-sesiones.port';
 
 @Module({
   imports: [
@@ -97,6 +99,7 @@ import { JwtEmisorToken } from './infrastructure/jwt-emisor-token';
     { provide: USUARIO_REPOSITORY, useClass: PrismaUsuarioRepository },
     { provide: HASHER, useClass: BcryptHasher },
     { provide: EMISOR_TOKEN, useClass: JwtEmisorToken },
+    { provide: REGISTRO_SESIONES, useClass: PrismaRegistroSesiones },
     // Guard global: protege TODOS los endpoints salvo los marcados @Publico
     { provide: APP_GUARD, useClass: GuardPermisos },
   ],
