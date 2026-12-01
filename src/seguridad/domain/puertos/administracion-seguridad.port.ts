@@ -52,8 +52,9 @@ export interface IAdministracionSeguridadRepository {
 
   listarUsuarios(): Promise<UsuarioVista[]>;
   existeUsuario(id: string): Promise<boolean>;
-  existeEmail(email: string): Promise<boolean>;
+  existeEmail(email: string, salvoId?: string): Promise<boolean>;
   crearUsuario(datos: NuevoUsuario): Promise<string>;
+  actualizarUsuario(id: string, nombre: string, email: string): Promise<void>;
   reemplazarGruposDeUsuario(id: string, grupoIds: string[]): Promise<void>;
   reemplazarPermisosDeUsuario(id: string, permisoIds: string[]): Promise<void>;
   cambiarActivo(id: string, activo: boolean): Promise<void>;

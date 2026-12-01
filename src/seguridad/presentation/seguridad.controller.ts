@@ -13,9 +13,11 @@ import {
   Put,
 } from '@nestjs/common';
 import { AdministrarSeguridadService } from '../application/administrar-seguridad.service';
+import { RecuperarClaveService } from '../application/recuperar-clave.service';
 import { RequierePermiso, UsuarioActual } from './decoradores';
 import { Usuario } from '../domain/usuario';
 import { exigirExito } from '../../comun/respuestas-http';
+import { ResultadoOperacion } from '../../turnos/application/resultado-operacion';
 
 interface GrupoBody {
   nombre: string;
@@ -31,7 +33,10 @@ interface UsuarioBody {
 
 @Controller('seguridad')
 export class SeguridadController {
-  constructor(private readonly seguridad: AdministrarSeguridadService) {}
+  constructor(
+    private readonly seguridad: AdministrarSeguridadService,
+    private readonly recuperar: RecuperarClaveService,
+  ) {}
 
   // ---------------- Permisos (catálogo, solo lectura)
 
@@ -134,6 +139,42 @@ export class SeguridadController {
       'El usuario',
     );
     return { ok: true, id };
+  }
+
+  // { "nombre": "...", "email": "..." } — modificar usuario
+  @RequierePermiso('SEG_USUARIOS')
+  @Put('usuarios/:id')
+  async modificarUsuario(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: { nombre: string; email: string },
+  ) {
+    exigirExito(await this.seguridad.modificarUsuario(id, body), 'El usuario');
+    return { ok: true };
+  }
+
+  // Resetear clave: el usuario recibe por mail el enlace para elegir una
+  // nueva (mismo circuito que "Olvidé mi clave", RN-36). Quien administra
+  // nunca ve ni define la clave de otra persona.
+  @RequierePermiso('SEG_USUARIOS')
+  @Post('usuarios/:id/resetear-clave')
+  @HttpCode(HttpStatus.OK)
+  async resetearClave(@Param('id', ParseUUIDPipe) id: string) {
+    const usuario = await this.seguridad.obtenerUsuario(id);
+    if (usuario?.activo) await this.recuperar.solicitar(usuario.email);
+    exigirExito(
+      !usuario
+        ? null
+        : usuario.activo
+          ? ResultadoOperacion.ok(true)
+          : ResultadoOperacion.fallo([
+              'El usuario está dado de baja: dalo de alta antes de resetear la clave.',
+            ]),
+      'El usuario',
+    );
+    return {
+      ok: true,
+      mensaje: `Le enviamos a ${usuario!.email} un enlace para elegir una clave nueva.`,
+    };
   }
 
   // { "grupoIds": ["<id de grupo>"] } — reemplaza los grupos del usuario

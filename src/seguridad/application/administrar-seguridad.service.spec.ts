@@ -47,7 +47,12 @@ class RepoEnMemoria implements IAdministracionSeguridadRepository {
       },
     ],
   ]);
-  emails = new Set(['debi@ori.local']);
+  emails = new Set(['debi@ori.local', 'otro@ori.local']);
+  dueñoEmail = new Map([
+    ['debi@ori.local', 'u-debi'],
+    ['otro@ori.local', 'u-otro'],
+  ]);
+  actualizados: { id: string; nombre: string; email: string }[] = [];
   usuariosCreados: NuevoUsuario[] = [];
   gruposDeUsuario = new Map<string, string[]>();
   clavesCambiadas: string[] = [];
@@ -121,8 +126,14 @@ class RepoEnMemoria implements IAdministracionSeguridadRepository {
   existeUsuario(id: string) {
     return Promise.resolve(id === 'u-debi' || id === 'u-otro');
   }
-  existeEmail(email: string) {
-    return Promise.resolve(this.emails.has(email));
+  existeEmail(email: string, salvoId?: string) {
+    return Promise.resolve(
+      this.emails.has(email) && this.dueñoEmail.get(email) !== salvoId,
+    );
+  }
+  actualizarUsuario(id: string, nombre: string, email: string) {
+    this.actualizados.push({ id, nombre, email });
+    return Promise.resolve();
   }
   crearUsuario(datos: NuevoUsuario) {
     this.usuariosCreados.push(datos);
@@ -321,6 +332,56 @@ describe('ABM de usuarios', () => {
     expect((await servicio.cambiarActivo('u-otro', false, debi))?.exito).toBe(
       true,
     );
+  });
+});
+
+describe('Modificar usuario', () => {
+  it('guarda nombre y email normalizados', async () => {
+    const { servicio, repo } = await preparar();
+    const r = await servicio.modificarUsuario('u-otro', {
+      nombre: '  Sofi Paz ',
+      email: ' Sofi@Ori.Local ',
+    });
+    expect(r?.exito).toBe(true);
+    expect(repo.actualizados).toEqual([
+      { id: 'u-otro', nombre: 'Sofi Paz', email: 'sofi@ori.local' },
+    ]);
+  });
+
+  it('puede conservar su propio email', async () => {
+    const { servicio } = await preparar();
+    const r = await servicio.modificarUsuario('u-otro', {
+      nombre: 'Otro',
+      email: 'otro@ori.local',
+    });
+    expect(r?.exito).toBe(true);
+  });
+
+  it('no puede usar el email de otro usuario', async () => {
+    const { servicio, repo } = await preparar();
+    const r = await servicio.modificarUsuario('u-otro', {
+      nombre: 'Otro',
+      email: 'debi@ori.local',
+    });
+    expect(r?.errores).toEqual([
+      'Ya existe un usuario con el email debi@ori.local.',
+    ]);
+    expect(repo.actualizados).toEqual([]);
+  });
+
+  it('exige nombre y email válido; null si no existe', async () => {
+    const { servicio } = await preparar();
+    const r = await servicio.modificarUsuario('u-otro', {
+      nombre: ' ',
+      email: 'sin-arroba',
+    });
+    expect(r?.errores).toEqual([
+      'El nombre es obligatorio.',
+      'El email no es válido.',
+    ]);
+    expect(
+      await servicio.modificarUsuario('nadie', { nombre: 'x', email: 'x@x.x' }),
+    ).toBeNull();
   });
 });
 
