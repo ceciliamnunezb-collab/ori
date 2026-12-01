@@ -70,6 +70,10 @@ export class RegistrarCobroUseCase {
     const transicion = aplicarTransicion(turno, (t) => t.completar());
     if (!transicion.exito) return ResultadoOperacion.fallo(transicion.errores);
 
+    // RN-22: qué se hizo (fórmula, productos, cambios), opcional
+    const errorDetalle = turno.registrarDetalleServicio(cmd.detalleServicio);
+    if (errorDetalle.length) return ResultadoOperacion.fallo(errorDetalle);
+
     // 6. «extend» Generar Notificación de Seguimiento (RN-07, RN-22)
     const seguimiento = await this.seguimientos.paraTurno(turno, ahora);
 

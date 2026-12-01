@@ -1,5 +1,5 @@
 // src/clientes/domain/cliente-repository.port.ts
-import type { ClienteVista, DatosCliente } from './cliente';
+import type { ClienteVista, DatosCliente, VisitaCliente } from './cliente';
 
 export interface IClienteRepository {
   listar(): Promise<ClienteVista[]>;
@@ -10,6 +10,7 @@ export interface IClienteRepository {
   actualizar(id: string, datos: DatosCliente): Promise<void>;
   cantidadDeTurnos(id: string): Promise<number>;
   eliminar(id: string): Promise<void>;
+  historial(id: string): Promise<VisitaCliente[]>;
 }
 
 export const CLIENTE_REPOSITORY = 'IClienteRepository';

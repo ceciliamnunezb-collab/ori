@@ -15,7 +15,11 @@ import {
 } from '@nestjs/common';
 import { AdministrarClientesService } from './application/administrar-clientes.service';
 import { exigirExito } from '../comun/respuestas-http';
-import { RequierePermiso } from '../seguridad/presentation/decoradores';
+import {
+  RequierePermiso,
+  UsuarioActual,
+} from '../seguridad/presentation/decoradores';
+import type { Usuario } from '../seguridad/domain/usuario';
 
 type Body_ = Record<string, unknown>;
 
@@ -27,6 +31,32 @@ export class ClientesController {
   @Get()
   async listar() {
     return { ok: true, clientes: await this.clientes.listar() };
+  }
+
+  // GET /clientes/:id/historial — ficha: sus turnos y qué se le hizo.
+  // Los importes cobrados se muestran solo a quien puede consultar cobros.
+  @RequierePermiso('CLI_GESTIONAR')
+  @Get(':id/historial')
+  async historial(
+    @Param('id', ParseUUIDPipe) id: string,
+    @UsuarioActual() usuario: Usuario,
+  ) {
+    const visitas = exigirExito(
+      await this.clientes.historial(id),
+      'La clienta',
+    );
+    const veCobros = usuario.tienePermiso('COB_CONSULTAR');
+    return {
+      ok: true,
+      visitas: veCobros
+        ? visitas
+        : visitas.map((v) => ({
+            ...v,
+            cobro: v.cobro
+              ? { importe: null, medioPago: v.cobro.medioPago }
+              : null,
+          })),
+    };
   }
 
   @RequierePermiso('CLI_GESTIONAR')

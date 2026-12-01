@@ -2100,3 +2100,95 @@ a {
   font-size: 15px;
   line-height: 1.5;
 }
+
+/* Campo de varias líneas */
+.campo textarea {
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.45;
+  padding: 8px 0 10px;
+  background: transparent;
+  color: var(--tinta);
+  border: 0;
+  border-bottom: 1px solid var(--tinta-suave);
+  border-radius: 0;
+  resize: vertical;
+}
+
+.campo textarea:focus-visible {
+  outline: none;
+  border-bottom: 2px solid var(--pino);
+  padding-bottom: 9px;
+}
+
+.campo select {
+  font: inherit;
+  font-size: 17px;
+  padding: 8px 0 10px;
+  background: transparent;
+  color: var(--tinta);
+  border: 0;
+  border-bottom: 1px solid var(--tinta-suave);
+  border-radius: 0;
+}
+
+/* Ficha de la clienta */
+.visitas {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--linea);
+}
+
+.visitas > li {
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.visitas p {
+  margin: 0;
+}
+
+.visita-cabecera {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--tinta-suave);
+}
+
+.visita-servicios {
+  margin-top: 4px !important;
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--pino);
+}
+
+.visita-nota,
+.visita-cobro {
+  margin-top: 4px !important;
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+/* Lo que se hizo: el dato que se busca en la próxima visita */
+.visita-detalle {
+  margin: 8px 0 6px !important;
+  padding-left: 12px;
+  border-left: 2px solid var(--ambar);
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.visita-editar {
+  margin-top: var(--space-2);
+}
+
+.visita-botones {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-2);
+}

@@ -6,7 +6,8 @@ export interface Clienta {
   nombre: string
   telefono: string
   email: string | null
-  fechaNacimiento: string | null
+  cumpleDia: number | null // cumpleaños sin año
+  cumpleMes: number | null
   esHabitual: boolean
   aceptaPromociones: boolean
   cantidadTurnos: number
@@ -30,6 +31,23 @@ export interface ServicioAbm {
 }
 
 export type DatosServicio = Omit<ServicioAbm, 'id' | 'cantidadTurnos'>
+
+// Una visita en la ficha de la clienta
+export interface Visita {
+  turnoId: string
+  fechaHora: string
+  estado: string
+  servicios: string[]
+  observaciones: string | null
+  detalleServicio: string | null // qué se hizo (RN-22)
+  cobro: { importe: number | null; medioPago: string } | null // importe: solo si se ven los cobros
+}
+
+export const historialClienta = async (id: string) =>
+  (await api<{ visitas: Visita[] }>(`/clientes/${id}/historial`)).visitas
+
+export const anotarDetalle = (turnoId: string, detalle: string) =>
+  api(`/turnos/${turnoId}/detalle-servicio`, { metodo: 'PUT', cuerpo: { detalle } })
 
 export const clientas = async () => (await api<{ clientes: Clienta[] }>('/clientes')).clientes
 export const crearClienta = (d: Partial<DatosClienta>) => api<{ id: string }>('/clientes', { metodo: 'POST', cuerpo: d })

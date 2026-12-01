@@ -22,6 +22,7 @@ interface RegistrarCobroBody {
   transferenciaVerificada?: boolean;
   preciosInformados?: PrecioInformado[];
   requiereSeguimiento?: boolean;
+  detalleServicio?: string;
 }
 
 @Controller()
@@ -47,6 +48,7 @@ export class CobrosController {
         transferenciaVerificada: body.transferenciaVerificada,
         preciosInformados: body.preciosInformados,
         requiereSeguimiento: body.requiereSeguimiento,
+        detalleServicio: body.detalleServicio,
       }),
       'El turno',
     );

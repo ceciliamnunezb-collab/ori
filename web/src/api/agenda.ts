@@ -131,6 +131,7 @@ export interface DatosCobro {
   transferenciaVerificada: boolean
   preciosInformados: { servicioId: string; precio: number }[]
   requiereSeguimiento: boolean
+  detalleServicio?: string // qué se hizo (RN-22)
 }
 
 export function registrarCobro(turnoId: string, datos: DatosCobro) {

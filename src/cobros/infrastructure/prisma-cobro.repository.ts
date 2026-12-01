@@ -42,6 +42,7 @@ export class PrismaCobroRepository implements ICobroRepository {
         data: {
           estado: turno.nombreEstado as EstadoTurnoEnum,
           requiereSeguimiento: turno.getRequiereSeguimiento,
+          detalleServicio: turno.getDetalleServicio ?? null,
           modificadoPorId: ContextoPedido.usuarioId(), // auditoría
         },
       });

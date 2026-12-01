@@ -12,6 +12,7 @@ export class Turno {
   private observaciones?: string;
   // Iteración 2
   private requiereSeguimiento: boolean;
+  private detalleServicio?: string; // RN-22: qué se hizo (fórmula, productos, cambios)
   private detalles: DetalleTurno[];
 
   constructor(params: {
@@ -23,6 +24,7 @@ export class Turno {
     estado: EstadoTurno;
     observaciones?: string;
     requiereSeguimiento?: boolean;
+    detalleServicio?: string;
     detalles?: DetalleTurno[];
   }) {
     this.id = params.id;
@@ -33,6 +35,7 @@ export class Turno {
     this.estado = params.estado;
     this.observaciones = params.observaciones;
     this.requiereSeguimiento = params.requiereSeguimiento ?? false;
+    this.detalleServicio = params.detalleServicio;
     this.detalles = params.detalles ?? [];
   }
 
@@ -85,6 +88,20 @@ export class Turno {
     this.requiereSeguimiento = requiere;
   }
 
+  // RN-22: registro del servicio realizado. Solo en un turno completado:
+  // es la ficha de lo que se le hizo a la clienta.
+  registrarDetalleServicio(texto: string | null | undefined): string[] {
+    const limpio = (texto ?? '').trim();
+    if (limpio.length > 2000) {
+      return ['El detalle del servicio puede tener hasta 2000 caracteres.'];
+    }
+    if (limpio && this.nombreEstado !== 'COMPLETADO') {
+      return ['El detalle del servicio se registra en un turno completado.'];
+    }
+    this.detalleServicio = limpio || undefined;
+    return [];
+  }
+
   // --- Getters de lectura ---
 
   get nombreEstado(): string {
@@ -119,6 +136,10 @@ export class Turno {
     return this.requiereSeguimiento;
   }
 
+  get getDetalleServicio(): string | undefined {
+    return this.detalleServicio;
+  }
+
   get getDetalles(): DetalleTurno[] {
     return [...this.detalles];
   }
@@ -134,6 +155,7 @@ export class Turno {
       estado: this.nombreEstado,
       observaciones: this.observaciones ?? null,
       requiereSeguimiento: this.requiereSeguimiento,
+      detalleServicio: this.detalleServicio ?? null,
       servicios: this.detalles.map((d) => ({
         servicioId: d.servicioId,
         nombre: d.nombreServicio,

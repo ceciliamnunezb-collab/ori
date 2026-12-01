@@ -168,7 +168,8 @@ model Cliente {
   nombre             String
   telefono           String    @unique // normalizado (RN-17)
   email              String?
-  fechaNacimiento    DateTime? @map("fecha_nacimiento") @db.Date // para saludo de cumpleaños
+  cumpleDia          Int?      @map("cumple_dia") @db.SmallInt // cumpleaños sin año: día (1-31)
+  cumpleMes          Int?      @map("cumple_mes") @db.SmallInt // y mes (1-12)
   esHabitual         Boolean   @default(false) @map("es_habitual")
   aceptaPromociones  Boolean   @default(false) @map("acepta_promociones") // RF04.4
 
@@ -193,6 +194,7 @@ model Turno {
   observaciones String?     // detalle del servicio realizado (RN-22)
   googleEventId String?     @map("google_event_id") // ID del evento en Google Calendar (RF-09); null si aún no sincronizado
   requiereSeguimiento Boolean @default(false) @map("requiere_seguimiento") // RN-22 (Iteración 2)
+  detalleServicio String?   @map("detalle_servicio") // RN-22: qué se hizo (fórmula, productos, cambios)
   creadoEn      DateTime    @default(now()) @map("creado_en")
   modificadoPorId String?   @map("modificado_por_id") @db.Uuid // auditoría: último usuario que lo tocó (null = sistema)
 

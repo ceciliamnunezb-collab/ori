@@ -113,6 +113,7 @@ export class PrismaTurnoRepository implements ITurnoRepository {
         estado: turno.nombreEstado as EstadoTurnoEnum,
         observaciones: turno.getObservaciones ?? null,
         requiereSeguimiento: turno.getRequiereSeguimiento,
+        detalleServicio: turno.getDetalleServicio ?? null,
         modificadoPorId: ContextoPedido.usuarioId(), // auditoría
       },
     });
@@ -141,6 +142,7 @@ export class PrismaTurnoRepository implements ITurnoRepository {
       estado: MAPA_ESTADOS[fila.estado](),
       observaciones: fila.observaciones ?? undefined,
       requiereSeguimiento: fila.requiereSeguimiento ?? false,
+      detalleServicio: fila.detalleServicio ?? undefined,
       detalles: servicios.map(
         (ts) =>
           new DetalleTurno(

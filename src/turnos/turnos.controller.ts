@@ -7,8 +7,10 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
 } from '@nestjs/common';
 import { CrearTurnoUseCase } from './application/crear-turno.use-case';
+import { RegistrarDetalleServicioUseCase } from './application/registrar-detalle-servicio.use-case';
 import {
   CrearTurnoCommand,
   OrigenTurno,
@@ -42,6 +44,7 @@ export class TurnosController {
     private readonly cancelarTurno: CancelarTurnoUseCase,
     private readonly rechazarTurno: RechazarTurnoUseCase,
     private readonly registrarInasistencia: RegistrarInasistenciaUseCase,
+    private readonly detalleServicio: RegistrarDetalleServicioUseCase,
   ) {}
 
   @RequierePermiso('TUR_CREAR')
@@ -124,5 +127,20 @@ export class TurnosController {
       'El turno',
     );
     return { ok: true, turno: turno.aVista() };
+  }
+
+  // RN-22: qué se hizo en un turno completado (fórmula, productos, cambios).
+  // Lo puede anotar quien registra cobros (la profesional).
+  @RequierePermiso('COB_REGISTRAR')
+  @Put(':id/detalle-servicio')
+  async registrarDetalle(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: { detalle: string },
+  ) {
+    exigirExito(
+      await this.detalleServicio.ejecutar(id, body?.detalle ?? ''),
+      'El turno',
+    );
+    return { ok: true };
   }
 }

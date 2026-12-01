@@ -3,9 +3,9 @@ import { Turno } from '../turno.entity';
 
 // Una franja horaria en que el profesional atiende (de tabla DISPONIBILIDAD)
 export interface FranjaDisponibilidad {
-  diaSemana: number;   // 0=domingo, 1=lunes, ... 6=sábado
-  horaInicio: string;  // "09:00"
-  horaFin: string;     // "18:00"
+  diaSemana: number; // 0=domingo, 1=lunes, ... 6=sábado
+  horaInicio: string; // "09:00"
+  horaFin: string; // "18:00"
 }
 
 // Una fecha bloqueada (de tabla BLOQUEO_FECHA)
@@ -22,10 +22,7 @@ export interface IDisponibilidadRepository {
     diaSemana: number,
   ): Promise<FranjaDisponibilidad[]>;
 
-  buscarBloqueos(
-    profesionalId: string,
-    fecha: Date,
-  ): Promise<RangoBloqueo[]>;
+  buscarBloqueos(profesionalId: string, fecha: Date): Promise<RangoBloqueo[]>;
 
   // RF-02.4 / RN-03: máximo de turnos simultáneos que configuró el profesional
   obtenerMaxSimultaneos(profesionalId: string): Promise<number>;

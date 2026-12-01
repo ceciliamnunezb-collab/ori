@@ -111,6 +111,22 @@ describe('RegistrarCobroUseCase (ECU-02)', () => {
     expect(r?.valor?.seguimiento).toBeNull();
   });
 
+  it('guarda qué se hizo en el turno (RN-22)', async () => {
+    const { uc } = armar(turnoConfirmado());
+    const r = await uc.ejecutar(
+      {
+        turnoId: 't1',
+        importe: 27000,
+        medioPago: 'EFECTIVO',
+        detalleServicio: '  Tintura 7.1 + oxidante 20 vol, 35 min  ',
+      },
+      ahora,
+    );
+    expect(r?.valor?.turno.getDetalleServicio).toBe(
+      'Tintura 7.1 + oxidante 20 vol, 35 min',
+    );
+  });
+
   it('turno inexistente -> null (404)', async () => {
     const { uc } = armar(null);
     expect(

@@ -12,7 +12,8 @@ class RepoEnMemoria implements IClienteRepository {
         nombre: 'Valentina Ruiz',
         telefono: '+5493411234567',
         email: null,
-        fechaNacimiento: null,
+        cumpleDia: null,
+        cumpleMes: null,
         esHabitual: true,
         aceptaPromociones: false,
       },
@@ -50,6 +51,9 @@ class RepoEnMemoria implements IClienteRepository {
   }
   async eliminar(id: string) {
     this.clientes.delete(id);
+  }
+  async historial() {
+    return [];
   }
 }
 
@@ -94,18 +98,42 @@ describe('ABM de clientes', () => {
     expect(r?.exito).toBe(true);
   });
 
-  it('valida email y fecha de nacimiento', async () => {
+  it('valida el email y el cumpleaños (día y mes, sin año)', async () => {
     const { servicio } = preparar();
     const r = await servicio.crear({
       nombre: 'X',
       telefono: '341 555 0000',
       email: 'sin-arroba',
-      fechaNacimiento: '2999-01-01',
+      cumpleDia: 31,
+      cumpleMes: 4,
     });
     expect(r.errores).toEqual([
       'El email no es válido.',
-      'La fecha de nacimiento no es válida.',
+      'El cumpleaños no es una fecha válida.',
     ]);
+    const soloDia = await servicio.crear({
+      nombre: 'X',
+      telefono: '341 555 0000',
+      cumpleDia: 14,
+    });
+    expect(soloDia.errores).toEqual([
+      'Para el cumpleaños, indicá el día y el mes.',
+    ]);
+  });
+
+  it('acepta un cumpleaños el 29 de febrero', async () => {
+    const { repo, servicio } = preparar();
+    const r = await servicio.crear({
+      nombre: 'Lía',
+      telefono: '341 555 0000',
+      cumpleDia: '29',
+      cumpleMes: '2',
+    });
+    expect(r.exito).toBe(true);
+    expect(repo.clientes.get('c-nueva')).toMatchObject({
+      cumpleDia: 29,
+      cumpleMes: 2,
+    });
   });
 
   it('no elimina una clienta con turnos', async () => {
