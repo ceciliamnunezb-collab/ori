@@ -14,9 +14,17 @@ import { AvisoError } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
 import { Grilla, type Columna } from '../../componentes/Grilla'
 import { HistorialTurno } from '../../componentes/HistorialTurno'
+import { HistorialCliente } from '../../componentes/HistorialCliente'
 
-type Vista = 'sesiones' | 'cambios'
+type Vista = 'sesiones' | 'cambios' | 'clientes'
 type EventoConTurno = Evento & { turno: TurnoResumen | null }
+type EventoDeClienta = aud.EventoCliente & { clienta: string | null }
+
+const VISTAS: Record<Vista, string> = {
+  sesiones: 'Sesiones',
+  cambios: 'Cambios en turnos',
+  clientes: 'Cambios en clientes',
+}
 
 const ESTADO_SESION: Record<string, string> = { ABIERTA: 'Abierta', CERRADA: 'Cerró sesión', VENCIDA: 'Venció' }
 
@@ -30,7 +38,8 @@ function ultimaSemana() {
 
 export function Auditoria() {
   const [parametros, setParametros] = useSearchParams()
-  const vista: Vista = parametros.get('vista') === 'cambios' ? 'cambios' : 'sesiones'
+  const pedida = parametros.get('vista')
+  const vista: Vista = pedida === 'cambios' || pedida === 'clientes' ? pedida : 'sesiones'
   const [inicial] = useState<FiltrosAuditoria>(() => ({
     ...ultimaSemana(),
     usuarioId: parametros.get('usuario') ?? '',
@@ -40,6 +49,8 @@ export function Auditoria() {
   const [consultados, setConsultados] = useState<{ vista: Vista; filtros: FiltrosAuditoria }>({ vista, filtros: inicial })
   const [sesiones, setSesiones] = useState<Sesion[] | null>(null)
   const [eventos, setEventos] = useState<EventoConTurno[] | null>(null)
+  const [eventosClientes, setEventosClientes] = useState<EventoDeClienta[] | null>(null)
+  const [historialClienta, setHistorialClienta] = useState<{ id: string; nombre: string } | null>(null)
   const [usuarios, setUsuarios] = useState<{ id: string; nombre: string }[]>([])
   const [errores, setErrores] = useState<string[]>([])
   const [historial, setHistorial] = useState<string | null>(null)
@@ -47,14 +58,25 @@ export function Auditoria() {
   // Cada vez que cambian la vista o los filtros consultados, se trae de nuevo
   useEffect(() => {
     let vigente = true
-    const pedido = consultados.vista === 'sesiones' ? aud.sesiones(consultados.filtros) : aud.cambios(consultados.filtros)
-    pedido
+    const { vista: v, filtros: f } = consultados
+    const traer = async () => {
+      if (v === 'sesiones') {
+        const r = await aud.sesiones(f)
+        return { usuarios: r.usuarios, aplicar: () => setSesiones(r.sesiones) }
+      }
+      if (v === 'cambios') {
+        const r = await aud.cambios(f)
+        return { usuarios: r.usuarios, aplicar: () => setEventos(r.eventos) }
+      }
+      const r = await aud.cambiosClientes(f)
+      return { usuarios: r.usuarios, aplicar: () => setEventosClientes(r.eventos) }
+    }
+    traer()
       .then((r) => {
         if (!vigente) return
         setUsuarios(r.usuarios)
         setErrores([])
-        if ('sesiones' in r) setSesiones(r.sesiones)
-        else setEventos(r.eventos)
+        r.aplicar()
       })
       .catch((e) => vigente && setErrores(e instanceof ErrorApi ? e.errores : ['No se pudo consultar la auditoría.']))
     return () => {
@@ -151,6 +173,22 @@ export function Auditoria() {
     },
   ]
 
+  const columnasClientes: Columna<EventoDeClienta>[] = [
+    { titulo: 'Fecha', orden: (e) => e.fecha, celda: (e) => fechaHora(e.fecha) },
+    { titulo: 'Usuario', orden: (e) => e.usuario?.nombre ?? 'Sistema', celda: (e) => e.usuario?.nombre ?? 'Sistema' },
+    {
+      titulo: 'Cambio',
+      orden: (e) => e.titulo,
+      celda: (e) => (
+        <>
+          <span className="grilla-principal">{e.titulo}</span>
+          <small className="grilla-secundario">{e.lineas.join(' · ')}</small>
+        </>
+      ),
+    },
+    { titulo: 'Clienta', orden: (e) => e.clienta ?? '', celda: (e) => e.clienta ?? 'Eliminada' },
+  ]
+
   return (
     <section className="pagina">
       <p className="rotulo">Seguridad</p>
@@ -158,7 +196,7 @@ export function Auditoria() {
       <Ornamento />
 
       <nav className="pestanas" aria-label="Vistas de la auditoría">
-        {(['sesiones', 'cambios'] as const).map((v) => (
+        {(['sesiones', 'cambios', 'clientes'] as const).map((v) => (
           <button
             key={v}
             type="button"
@@ -166,7 +204,7 @@ export function Auditoria() {
             aria-current={v === vista ? 'page' : undefined}
             onClick={() => cambiarVista(v)}
           >
-            {v === 'sesiones' ? 'Sesiones' : 'Cambios en turnos'}
+            {VISTAS[v]}
           </button>
         ))}
       </nav>
@@ -232,6 +270,34 @@ export function Auditoria() {
               Historial
             </button>
           )}
+        />
+      )}
+
+      {consultados.vista === 'clientes' && eventosClientes && (
+        <Grilla
+          filas={eventosClientes}
+          columnas={columnasClientes}
+          clave={(e) => `${e.fecha}-${e.clienteId}`}
+          textoBusqueda={(e) => `${e.usuario?.nombre ?? 'Sistema'} ${e.titulo} ${e.lineas.join(' ')} ${e.clienta ?? ''}`}
+          sustantivo={['cambio', 'cambios']}
+          porPagina={15}
+          ordenInicial={{ columna: 0, asc: false }}
+          acciones={(e) => (
+            <button
+              className="enlace"
+              onClick={() => setHistorialClienta({ id: e.clienteId, nombre: e.clienta ?? 'Clienta eliminada' })}
+            >
+              Historial
+            </button>
+          )}
+        />
+      )}
+
+      {historialClienta && (
+        <HistorialCliente
+          clienteId={historialClienta.id}
+          nombre={historialClienta.nombre}
+          onCerrar={() => setHistorialClienta(null)}
         />
       )}
 

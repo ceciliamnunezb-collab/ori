@@ -3,6 +3,8 @@
 //   GET /auditoria/sesiones?desde&hasta&usuarioId&resultado
 //   GET /auditoria/cambios?desde&hasta&usuarioId&operacion
 //   GET /auditoria/turnos/:id
+//   GET /auditoria/clientes?desde&hasta&usuarioId&operacion
+//   GET /auditoria/clientes/:id
 import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ConsultarAuditoriaService } from './application/consultar-auditoria.service';
 import { exigirExito, leerFecha } from '../comun/respuestas-http';
@@ -84,5 +86,40 @@ export class AuditoriaController {
   async historial(@Param('id', ParseUUIDPipe) id: string) {
     const h = exigirExito(await this.auditoria.historial(id), 'El turno');
     return { ok: true, ...h };
+  }
+
+  @RequierePermiso('AUD_VER')
+  @Get('clientes')
+  async cambiosClientes(
+    @Query('desde') desde?: string,
+    @Query('hasta') hasta?: string,
+    @Query('usuarioId') usuarioId?: string,
+    @Query('operacion') operacion?: string,
+  ) {
+    const p = periodo(desde, hasta);
+    const eventos = exigirExito(
+      await this.auditoria.cambiosClientes({
+        ...p,
+        usuarioId: usuarioId || undefined,
+        operacion: operacion || undefined,
+      }),
+      'La auditoría',
+    );
+    return {
+      ok: true,
+      ...p,
+      eventos,
+      usuarios: await this.auditoria.usuarios(),
+    };
+  }
+
+  @RequierePermiso('AUD_VER')
+  @Get('clientes/:id')
+  async historialCliente(@Param('id', ParseUUIDPipe) id: string) {
+    const eventos = exigirExito(
+      await this.auditoria.historialCliente(id),
+      'La clienta',
+    );
+    return { ok: true, eventos };
   }
 }

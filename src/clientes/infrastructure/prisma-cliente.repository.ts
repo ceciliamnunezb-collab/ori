@@ -1,6 +1,7 @@
 // src/clientes/infrastructure/prisma-cliente.repository.ts
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ContextoPedido } from '../../comun/contexto-pedido';
 import type {
   ClienteVista,
   DatosCliente,
@@ -54,7 +55,7 @@ export class PrismaClienteRepository implements IClienteRepository {
 
   async crear(datos: DatosCliente) {
     const c = await this.prisma.cliente.create({
-      data: datos,
+      data: { ...datos, modificadoPorId: ContextoPedido.usuarioId() }, // auditoría
     });
     return c.id;
   }
@@ -62,7 +63,7 @@ export class PrismaClienteRepository implements IClienteRepository {
   async actualizar(id: string, datos: DatosCliente) {
     await this.prisma.cliente.update({
       where: { id },
-      data: datos,
+      data: { ...datos, modificadoPorId: ContextoPedido.usuarioId() }, // auditoría
     });
   }
 
@@ -70,8 +71,14 @@ export class PrismaClienteRepository implements IClienteRepository {
     return this.prisma.turno.count({ where: { clienteId: id } });
   }
 
+  // La baja se hace en una transacción que le avisa a la base quién la
+  // hace (variable ori.usuario_id), para que la registre la auditoría.
   async eliminar(id: string) {
-    await this.prisma.cliente.delete({ where: { id } });
+    await this.prisma.$transaction([
+      this.prisma
+        .$executeRaw`SELECT set_config('ori.usuario_id', ${ContextoPedido.usuarioId() ?? ''}, true)`,
+      this.prisma.cliente.delete({ where: { id } }),
+    ]);
   }
 
   async historial(id: string): Promise<VisitaCliente[]> {

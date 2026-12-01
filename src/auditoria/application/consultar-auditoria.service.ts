@@ -9,6 +9,10 @@ import {
   type Operacion,
 } from '../domain/historial-turno';
 import {
+  eventosCliente,
+  type EventoCliente,
+} from '../domain/historial-cliente';
+import {
   CONSULTA_AUDITORIA,
   type FiltrosAuditoria,
   type IConsultaAuditoria,
@@ -103,5 +107,40 @@ export class ConsultarAuditoriaService {
         await this.consulta.nombresDeServicios(),
       ),
     });
+  }
+
+  // Cambios en los datos de las clientas en un período (lo más nuevo primero),
+  // con el nombre actual de cada una para ubicarla.
+  async cambiosClientes(
+    f: FiltrosAuditoria & { operacion?: string },
+  ): Promise<
+    ResultadoOperacion<(EventoCliente & { clienta: string | null })[]>
+  > {
+    const errores = validarPeriodo(f);
+    const operacion = (f.operacion || undefined) as Operacion | undefined;
+    if (operacion && !OPERACIONES.includes(operacion)) {
+      errores.push('El tipo de cambio no es válido.');
+    }
+    if (errores.length) return ResultadoOperacion.fallo(errores);
+    const eventos = eventosCliente(
+      await this.consulta.registrosClientes({ ...f, operacion }),
+    );
+    const nombres = await this.consulta.nombresDeClientes([
+      ...new Set(eventos.map((e) => e.clienteId)),
+    ]);
+    return ResultadoOperacion.ok(
+      eventos.map((e) => ({ ...e, clienta: nombres.get(e.clienteId) ?? null })),
+    );
+  }
+
+  // Historia completa de los datos de una clienta (null si no hay registros)
+  async historialCliente(
+    clienteId: string,
+  ): Promise<ResultadoOperacion<EventoCliente[]> | null> {
+    const registros = await this.consulta.registrosDeCliente(clienteId);
+    const existe =
+      (await this.consulta.nombresDeClientes([clienteId])).size > 0;
+    if (!registros.length && !existe) return null;
+    return ResultadoOperacion.ok(eventosCliente(registros));
   }
 }

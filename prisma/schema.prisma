@@ -170,6 +170,7 @@ model Cliente {
   email              String?
   cumpleDia          Int?      @map("cumple_dia") @db.SmallInt // cumpleaños sin año: día (1-31)
   cumpleMes          Int?      @map("cumple_mes") @db.SmallInt // y mes (1-12)
+  modificadoPorId    String?   @map("modificado_por_id") @db.Uuid // auditoría: último usuario que la tocó
   esHabitual         Boolean   @default(false) @map("es_habitual")
   aceptaPromociones  Boolean   @default(false) @map("acepta_promociones") // RF04.4
 
@@ -456,4 +457,21 @@ model AuditoriaTurno {
   @@index([fecha])
   @@index([usuarioId, fecha])
   @@map("auditoria_turno")
+}
+
+// Trazabilidad de los datos de cada clienta (la escriben los triggers).
+model AuditoriaCliente {
+  id                BigInt   @id @default(autoincrement())
+  clienteId         String   @map("cliente_id") @db.Uuid // sin FK: sobrevive a la baja
+  operacion         String // ALTA, MODIFICACION, BAJA
+  usuarioId         String?  @map("usuario_id") @db.Uuid
+  fecha             DateTime @default(now()) @db.Timestamptz(6)
+  valoresAnteriores Json?    @map("valores_anteriores")
+  valoresNuevos     Json?    @map("valores_nuevos")
+  campos            String[]
+
+  @@index([clienteId, fecha])
+  @@index([fecha])
+  @@index([usuarioId, fecha])
+  @@map("auditoria_cliente")
 }

@@ -7,6 +7,7 @@ import { telefonoLegible, type Clienta, type DatosClienta, type Visita } from '.
 import { ESTADOS, MESES, pesos, type EstadoTurno } from '../../api/agenda'
 import { useSesion } from '../../sesion/contexto'
 import { CampoTexto } from '../../componentes/CampoTexto'
+import { HistorialCliente } from '../../componentes/HistorialCliente'
 import { Campo } from '../../componentes/Campo'
 import { AvisoError } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
@@ -27,6 +28,7 @@ export function Clientes() {
   const [lista, setLista] = useState<Clienta[]>([])
   const [errores, setErrores] = useState<string[]>([])
   const [editando, setEditando] = useState<Clienta | 'nueva' | null>(null)
+  const [cambiosDe, setCambiosDe] = useState<Clienta | null>(null)
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
@@ -100,7 +102,15 @@ export function Clientes() {
             setEditando(null)
             setVersion((v) => v + 1)
           }}
+          onVerCambios={(c) => {
+            setEditando(null)
+            setCambiosDe(c)
+          }}
         />
+      )}
+
+      {cambiosDe && (
+        <HistorialCliente clienteId={cambiosDe.id} nombre={cambiosDe.nombre} onCerrar={() => setCambiosDe(null)} />
       )}
     </section>
   )
@@ -120,11 +130,14 @@ function FormularioClienta({
   clienta,
   onCerrar,
   onGuardado,
+  onVerCambios,
 }: {
   clienta: Clienta | null
   onCerrar: () => void
   onGuardado: () => void
+  onVerCambios: (c: Clienta) => void
 }) {
+  const { tienePermiso } = useSesion()
   const [d, setD] = useState<DatosClienta>(
     clienta ? { ...clienta, telefono: telefonoLegible(clienta.telefono) } : VACIA,
   )
@@ -231,6 +244,13 @@ function FormularioClienta({
 
       {clienta && (
         <div className="panel-seccion">
+          {tienePermiso('AUD_VER') && (
+            <p>
+              <button className="enlace" onClick={() => onVerCambios(clienta)}>
+                Historial de cambios de sus datos
+              </button>
+            </p>
+          )}
           <p className="opcion-detalle">
             {clienta.cantidadTurnos > 0
               ? `Tiene ${clienta.cantidadTurnos} turno${clienta.cantidadTurnos > 1 ? 's' : ''} en su historial: no se puede eliminar.`

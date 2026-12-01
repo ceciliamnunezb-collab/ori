@@ -6,6 +6,7 @@ import type {
   Operacion,
   RegistroAuditoria,
 } from '../domain/historial-turno';
+import type { RegistroCliente } from '../domain/historial-cliente';
 import type {
   FiltrosAuditoria,
   IConsultaAuditoria,
@@ -114,6 +115,69 @@ export class PrismaConsultaAuditoria implements IConsultaAuditoria {
       orderBy: { nombre: 'asc' },
       select: { id: true, nombre: true },
     });
+  }
+
+  async registrosClientes(f: FiltrosAuditoria & { operacion?: Operacion }) {
+    const filas = await this.prisma.auditoriaCliente.findMany({
+      where: {
+        fecha: { gte: f.desde, lt: f.hasta },
+        ...(f.usuarioId ? { usuarioId: f.usuarioId } : {}),
+        ...(f.operacion ? { operacion: f.operacion } : {}),
+      },
+      orderBy: { id: 'desc' },
+      take: LIMITE,
+    });
+    return this.clientesConUsuarios(filas);
+  }
+
+  async registrosDeCliente(clienteId: string) {
+    const filas = await this.prisma.auditoriaCliente.findMany({
+      where: { clienteId },
+      orderBy: { id: 'asc' },
+    });
+    return this.clientesConUsuarios(filas);
+  }
+
+  async nombresDeClientes(ids: string[]) {
+    const filas = await this.prisma.cliente.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, nombre: true },
+    });
+    return new Map(filas.map((c) => [c.id, c.nombre]));
+  }
+
+  private async clientesConUsuarios(
+    filas: {
+      id: bigint;
+      clienteId: string;
+      operacion: string;
+      usuarioId: string | null;
+      fecha: Date;
+      valoresAnteriores: unknown;
+      valoresNuevos: unknown;
+      campos: string[];
+    }[],
+  ): Promise<RegistroCliente[]> {
+    const usuarios = await this.mapaUsuarios(filas.map((f) => f.usuarioId));
+    return filas.map((f) => ({
+      id: f.id.toString(),
+      clienteId: f.clienteId,
+      operacion: f.operacion as Operacion,
+      usuario: f.usuarioId ? (usuarios.get(f.usuarioId) ?? null) : null,
+      fecha: f.fecha,
+      anteriores: f.valoresAnteriores as Record<string, unknown> | null,
+      nuevos: f.valoresNuevos as Record<string, unknown> | null,
+      campos: f.campos,
+    }));
+  }
+
+  private async mapaUsuarios(ids: (string | null)[]) {
+    const unicos = [...new Set(ids.filter((x) => x !== null))];
+    const filas = await this.prisma.usuario.findMany({
+      where: { id: { in: unicos } },
+      select: { id: true, nombre: true },
+    });
+    return new Map(filas.map((u) => [u.id, u]));
   }
 
   private async conUsuarios(

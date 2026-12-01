@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { ErrorApi } from '../api/cliente'
 import { fechaHora, historial, type Evento, type TurnoResumen } from '../api/auditoria'
+import { LineaTiempo } from './LineaTiempo'
 import { AvisoError } from './Avisos'
 import { PanelLateral } from './PanelLateral'
 
@@ -23,24 +24,7 @@ export function HistorialTurno({ turnoId, onCerrar }: { turnoId: string; onCerra
       <AvisoError errores={errores} />
       {datos?.turno && <p className="resumen">Turno del {fechaHora(datos.turno.fechaHora)}</p>}
       {datos && !datos.turno && <p className="opcion-detalle">El turno ya no existe: se muestra su historia.</p>}
-      {datos && (
-        <ol className="linea-tiempo">
-          {datos.eventos.map((e, i) => (
-            <li key={`${e.fecha}-${i}`}>
-              <p className="evento-cabecera">
-                <span className="evento-fecha">{fechaHora(e.fecha)}</span>
-                <span className="evento-usuario">{e.usuario?.nombre ?? 'Sistema'}</span>
-              </p>
-              <p className="evento-titulo">{e.titulo}</p>
-              <ul className="evento-lineas">
-                {e.lineas.map((l, j) => (
-                  <li key={j}>{l}</li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ol>
-      )}
+      {datos && <LineaTiempo eventos={datos.eventos} />}
       {datos && datos.eventos.length === 0 && (
         <p className="opcion-detalle">Este turno es anterior a la auditoría: no tiene cambios registrados.</p>
       )}

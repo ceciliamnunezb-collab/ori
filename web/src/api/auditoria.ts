@@ -107,3 +107,19 @@ export function fechaHora(iso: string) {
     hour12: false,
   })
 }
+
+export interface EventoCliente {
+  clienteId: string
+  fecha: string
+  usuario: { id: string; nombre: string } | null
+  titulo: string
+  lineas: string[]
+}
+
+export const cambiosClientes = (f: FiltrosAuditoria) =>
+  api<{ eventos: (EventoCliente & { clienta: string | null })[] } & Usuarios>(
+    `/auditoria/clientes?${consulta(f, 'operacion')}`,
+  )
+
+export const historialCliente = (clienteId: string) =>
+  api<{ eventos: EventoCliente[] }>(`/auditoria/clientes/${clienteId}`)
