@@ -1,5 +1,7 @@
 // Banda oscura al final de cada pantalla, antes del pie: los datos del
-// negocio (contacto, dónde está y su horario, redes). No repite el menú.
+// negocio (contacto, dónde está y el horario de hoy, redes). No repite el
+// menú. El horario de toda la semana no se lista: si cada día es distinto
+// queda una lista larga; se muestra solo el de hoy.
 // Solo muestra lo que está cargado; si no hay nada, no aparece (y a quien
 // administra le indica dónde cargarlo).
 import { useEffect, useState } from 'react'
@@ -7,6 +9,8 @@ import { Link } from 'react-router'
 import { enlaceMapa, enlaceWhatsapp, telefonoLegible, traerNegocio, type Negocio } from '../api/negocio'
 import { useSesion } from '../sesion/contexto'
 import { EVENTO_NEGOCIO } from '../api/negocio'
+
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
 
 function Marca() {
   // La línea con el anillo de Ori, debajo de cada título
@@ -23,6 +27,7 @@ function Marca() {
 export function BandaNegocio() {
   const { tienePermiso } = useSesion()
   const [negocio, setNegocio] = useState<Negocio | null | undefined>(undefined)
+  const [dia] = useState(() => new Date().getDay())
 
   // Se vuelve a pedir cuando se guardan los datos en Configuración
   useEffect(() => {
@@ -37,7 +42,9 @@ export function BandaNegocio() {
 
   if (!negocio) return null
   const contacto = negocio.telefono || negocio.email
-  const lugar = negocio.direccion || negocio.horario.length > 0
+  const hayHorario = negocio.horarioPorDia.some(Boolean)
+  const hoy = negocio.horarioPorDia[dia]
+  const lugar = negocio.direccion || hayHorario
   const redes = negocio.instagram || negocio.threads
 
   if (!contacto && !lugar && !redes) {
@@ -53,7 +60,6 @@ export function BandaNegocio() {
 
   return (
     <section className="banda-negocio" aria-label="Datos del negocio">
-      {negocio.nombreNegocio && <p className="banda-nombre">{negocio.nombreNegocio}</p>}
       <div className="banda-columnas">
         {contacto && (
           <div>
@@ -84,9 +90,11 @@ export function BandaNegocio() {
                 </a>
               </p>
             )}
-            {negocio.horario.map((h) => (
-              <p key={h}>{h}</p>
-            ))}
+            {hayHorario && (
+              <p>
+                Hoy, {DIAS[dia]}: {hoy ?? 'cerrado'}
+              </p>
+            )}
           </div>
         )}
         {redes && (

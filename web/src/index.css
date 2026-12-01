@@ -2187,14 +2187,6 @@ a {
   text-align: center;
 }
 
-.banda-nombre {
-  margin: 0 0 var(--space-10);
-  font-family: var(--serif);
-  font-size: 30px;
-  letter-spacing: 0.04em;
-  color: var(--crema);
-}
-
 .banda-columnas {
   display: flex;
   flex-wrap: wrap;

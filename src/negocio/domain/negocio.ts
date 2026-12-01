@@ -105,6 +105,19 @@ const hora = (h: string) => {
   return mm === '00' ? String(Number(hh)) : `${Number(hh)}:${mm}`;
 };
 
+// El horario de cada día de la semana (0 = domingo), para mostrar solo el de
+// hoy. null si ese día no se atiende. Ej.: [null, "9 a 13 y 15 a 20 h", ...]
+export function horarioPorDia(franjas: FranjaHorario[]): (string | null)[] {
+  return [0, 1, 2, 3, 4, 5, 6].map((d) => {
+    const delDia = franjas
+      .filter((f) => f.diaSemana === d)
+      .sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
+    return delDia.length
+      ? `${delDia.map((f) => `${hora(f.horaInicio)} a ${hora(f.horaFin)}`).join(' y ')} h`
+      : null;
+  });
+}
+
 // Resume el horario para mostrarlo: agrupa los días seguidos con las mismas
 // franjas. Ej.: "Lunes a viernes: 9 a 13 y 15 a 20 h" · "Sábado: 9 a 14 h"
 export function resumirHorario(franjas: FranjaHorario[]): string[] {

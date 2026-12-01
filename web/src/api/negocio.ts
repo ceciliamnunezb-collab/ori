@@ -10,7 +10,8 @@ export interface DatosNegocio {
   threads: string | null
 }
 
-export type Negocio = DatosNegocio & { horario: string[] }
+// horarioPorDia: el de cada día (0 = domingo), null si ese día no se atiende
+export type Negocio = DatosNegocio & { horario: string[]; horarioPorDia: (string | null)[] }
 
 export const traerNegocio = async () => (await api<{ negocio: Negocio | null }>('/negocio')).negocio
 

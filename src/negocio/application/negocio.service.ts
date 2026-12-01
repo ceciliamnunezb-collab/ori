@@ -2,6 +2,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ResultadoOperacion } from '../../turnos/application/resultado-operacion';
 import {
+  horarioPorDia,
   resumirHorario,
   validarNegocio,
   type DatosNegocio,
@@ -17,15 +18,20 @@ export class NegocioService {
     @Inject(NEGOCIO_REPOSITORY) private readonly repo: INegocioRepository,
   ) {}
 
-  // Lo que se muestra al pie: los datos y el horario ya resumido
-  async consultar(
-    profesionalId: string,
-  ): Promise<ResultadoOperacion<DatosNegocio & { horario: string[] }> | null> {
+  // Lo que se muestra al pie: los datos, el horario resumido y el de cada día
+  async consultar(profesionalId: string): Promise<ResultadoOperacion<
+    DatosNegocio & {
+      horario: string[];
+      horarioPorDia: (string | null)[];
+    }
+  > | null> {
     const datos = await this.repo.datos(profesionalId);
     if (!datos) return null;
+    const franjas = await this.repo.horario(profesionalId);
     return ResultadoOperacion.ok({
       ...datos,
-      horario: resumirHorario(await this.repo.horario(profesionalId)),
+      horario: resumirHorario(franjas),
+      horarioPorDia: horarioPorDia(franjas),
     });
   }
 

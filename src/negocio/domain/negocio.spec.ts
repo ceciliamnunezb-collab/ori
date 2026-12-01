@@ -1,5 +1,6 @@
 // Datos del negocio: validación y resumen del horario para el pie.
 import {
+  horarioPorDia,
   resumirHorario,
   usuarioInstagram,
   usuarioThreads,
@@ -43,6 +44,18 @@ describe('Resumen del horario', () => {
 
   it('sin horario cargado no muestra nada', () => {
     expect(resumirHorario([])).toEqual([]);
+  });
+
+  it('da el horario de cada día, con null los días que no se atiende', () => {
+    const dias = horarioPorDia([
+      f(2, '15:00', '20:00'),
+      f(2, '09:00', '13:00'),
+      f(6, '09:00', '14:00'),
+    ]);
+    expect(dias).toHaveLength(7);
+    expect(dias[0]).toBeNull();
+    expect(dias[2]).toBe('9 a 13 y 15 a 20 h');
+    expect(dias[6]).toBe('9 a 14 h');
   });
 });
 
