@@ -7,6 +7,8 @@ import { PrismaModule } from './prisma/prisma.module';
 import { NotificacionesModule } from './notificaciones/notificaciones.module';
 import { CobrosModule } from './cobros/cobros.module';
 import { SeguridadModule } from './seguridad/seguridad.module';
+import { ClientesModule } from './clientes/clientes.module';
+import { ServiciosModule } from './servicios/servicios.module';
 
 @Module({
   imports: [
@@ -20,6 +22,8 @@ import { SeguridadModule } from './seguridad/seguridad.module';
     CobrosModule,
     // Seguridad: login y permisos (guard global sobre todos los endpoints)
     SeguridadModule,
+    ClientesModule,
+    ServiciosModule,
   ],
   controllers: [AppController],
   providers: [AppService],
