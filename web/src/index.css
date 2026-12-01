@@ -1802,3 +1802,24 @@ a {
   margin-top: var(--space-2);
   color: var(--alerta);
 }
+
+/* Nuevo turno: alta rápida de clienta */
+.sin-resultados {
+  margin: var(--space-2) 0 0;
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+.clienta-nueva {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding: var(--space-4) 0 var(--space-4) var(--space-4);
+  border-left: 2px solid var(--ambar);
+}
+
+.clienta-nueva .campo {
+  align-self: stretch;
+}

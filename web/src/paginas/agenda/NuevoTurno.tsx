@@ -17,6 +17,15 @@ import { Campo } from '../../componentes/Campo'
 import { AvisoError } from '../../componentes/Avisos'
 import { Flecha } from '../../componentes/Ornamentos'
 import { PanelLateral } from '../../componentes/PanelLateral'
+import { crearClienta } from '../../api/catalogos'
+import { useSesion } from '../../sesion/contexto'
+
+// Lo que se escribió en el buscador sirve de punto de partida: si son
+// números, es el teléfono; si no, el nombre.
+function datosIniciales(busqueda: string) {
+  const texto = busqueda.trim()
+  return /^[\d\s()+-]+$/.test(texto) ? { nombre: '', telefono: texto } : { nombre: texto, telefono: '' }
+}
 
 interface Props {
   profesionalId: string
@@ -31,6 +40,9 @@ export function NuevoTurno({ profesionalId, diaInicial, onCerrar, onCreado }: Pr
   const [busqueda, setBusqueda] = useState('')
   const [encontradas, setEncontradas] = useState<Cliente[]>([])
   const [clienta, setClienta] = useState<Cliente | null>(null)
+  const [sinResultados, setSinResultados] = useState(false)
+  const [nueva, setNueva] = useState<{ nombre: string; telefono: string } | null>(null)
+  const { tienePermiso } = useSesion()
   const [dia, setDia] = useState(aFechaIso(diaInicial))
   const [horaInicio, setHoraInicio] = useState('10:00')
   const [observaciones, setObservaciones] = useState('')
@@ -48,7 +60,12 @@ export function NuevoTurno({ profesionalId, diaInicial, onCerrar, onCreado }: Pr
     const texto = busqueda.trim()
     if (clienta || texto.length < 2) return
     const espera = setTimeout(() => {
-      buscarClientes(texto).then(setEncontradas).catch(() => setEncontradas([]))
+      buscarClientes(texto)
+        .then((r) => {
+          setEncontradas(r)
+          setSinResultados(r.length === 0)
+        })
+        .catch(() => setEncontradas([]))
     }, 250)
     return () => clearTimeout(espera)
   }, [busqueda, clienta])
@@ -58,6 +75,20 @@ export function NuevoTurno({ profesionalId, diaInicial, onCerrar, onCreado }: Pr
   const conPrecio = seleccion.filter((s) => s.precio !== null)
   const estimado = conPrecio.reduce((t, s) => t + (s.precio ?? 0), 0)
   const aConsultar = seleccion.length - conPrecio.length
+
+  // Alta rápida de una clienta que no está cargada (ABM de clientes)
+  async function agregarClienta() {
+    if (!nueva) return
+    setErrores([])
+    try {
+      const { id } = await crearClienta(nueva)
+      setClienta({ id, nombre: nueva.nombre.trim(), telefono: nueva.telefono })
+      setNueva(null)
+      setSinResultados(false)
+    } catch (error) {
+      setErrores(error instanceof ErrorApi ? error.errores : ['No se pudo cargar la clienta.'])
+    }
+  }
 
   function alternar(id: string) {
     setElegidos((actual) => (actual.includes(id) ? actual.filter((x) => x !== id) : [...actual, id]))
@@ -106,7 +137,15 @@ export function NuevoTurno({ profesionalId, diaInicial, onCerrar, onCreado }: Pr
               <span>
                 {clienta.nombre} <small>{clienta.telefono}</small>
               </span>
-              <button type="button" className="enlace" onClick={() => { setClienta(null); setBusqueda('') }}>
+              <button
+                type="button"
+                className="enlace"
+                onClick={() => {
+                  setClienta(null)
+                  setBusqueda('')
+                  setSinResultados(false)
+                }}
+              >
                 Cambiar
               </button>
             </p>
@@ -120,6 +159,8 @@ export function NuevoTurno({ profesionalId, diaInicial, onCerrar, onCreado }: Pr
               value={busqueda}
               onChange={(e) => {
                 setBusqueda(e.target.value)
+                setSinResultados(false)
+                setNueva(null)
                 if (e.target.value.trim().length < 2) setEncontradas([])
               }}
             />
@@ -133,6 +174,32 @@ export function NuevoTurno({ profesionalId, diaInicial, onCerrar, onCreado }: Pr
                   </li>
                 ))}
               </ul>
+            )}
+            {sinResultados && !nueva && (
+              <p className="sin-resultados">
+                No hay ninguna clienta con «{busqueda.trim()}».{' '}
+                {tienePermiso('CLI_GESTIONAR') && (
+                  <button type="button" className="enlace" onClick={() => setNueva(datosIniciales(busqueda))}>
+                    Cargarla ahora
+                  </button>
+                )}
+              </p>
+            )}
+            {nueva && (
+              <div className="clienta-nueva">
+                <Campo etiqueta="Nombre" value={nueva.nombre} onChange={(e) => setNueva({ ...nueva, nombre: e.target.value })} />
+                <Campo
+                  etiqueta="Teléfono"
+                  type="tel"
+                  ayuda="Con la característica, por ejemplo 341 555 1234."
+                  value={nueva.telefono}
+                  onChange={(e) => setNueva({ ...nueva, telefono: e.target.value })}
+                />
+                <button type="button" className="boton boton-secundario boton-chico" onClick={() => void agregarClienta()}>
+                  Agregar clienta
+                  <Flecha />
+                </button>
+              </div>
             )}
           </div>
         )}

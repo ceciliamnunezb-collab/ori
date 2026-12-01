@@ -30,6 +30,8 @@ export interface UsuarioAbm {
 export const AREAS: Record<string, string> = {
   TUR: 'Turnos',
   AGE: 'Agenda',
+  CLI: 'Clientes',
+  SRV: 'Servicios',
   COB: 'Cobros',
   NOT: 'Notificaciones',
   SEG: 'Seguridad',

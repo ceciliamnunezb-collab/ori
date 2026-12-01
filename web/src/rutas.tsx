@@ -11,7 +11,20 @@ import { Agenda } from './paginas/agenda/Agenda'
 import { ConfiguracionAgenda } from './paginas/agenda/ConfiguracionAgenda'
 import { Usuarios } from './paginas/seguridad/Usuarios'
 import { Grupos } from './paginas/seguridad/Grupos'
+import { Clientes } from './paginas/catalogos/Clientes'
+import { Servicios } from './paginas/catalogos/Servicios'
 import { MENU } from './menu'
+
+// Rutas del menú que ya tienen su pantalla; el resto muestra "Próximamente"
+const CON_PANTALLA = [
+  '/',
+  '/agenda',
+  '/agenda/configuracion',
+  '/clientes',
+  '/servicios',
+  '/seguridad/usuarios',
+  '/seguridad/grupos',
+]
 
 export const router = createBrowserRouter([
   // Sin sesión
@@ -62,10 +75,24 @@ export const router = createBrowserRouter([
           </RutaProtegida>
         ),
       },
+      {
+        path: 'clientes',
+        element: (
+          <RutaProtegida permiso="CLI_GESTIONAR">
+            <Clientes />
+          </RutaProtegida>
+        ),
+      },
+      {
+        path: 'servicios',
+        element: (
+          <RutaProtegida permiso="SRV_GESTIONAR">
+            <Servicios />
+          </RutaProtegida>
+        ),
+      },
       // Secciones del menú que todavía no tienen pantalla propia
-      ...MENU.filter(
-        (o) => !['/', '/agenda', '/agenda/configuracion', '/seguridad/usuarios', '/seguridad/grupos'].includes(o.ruta),
-      ).map((o) => ({
+      ...MENU.filter((o) => !CON_PANTALLA.includes(o.ruta)).map((o) => ({
         path: o.ruta.slice(1),
         element: (
           <RutaProtegida permiso={o.permiso}>
