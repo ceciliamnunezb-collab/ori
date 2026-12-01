@@ -10,12 +10,15 @@ import { Logotipo } from './Logotipo'
 import { Flecha, Ornamento } from './Ornamentos'
 import { PieRevelado } from './PieRevelado'
 import { BandaNegocio } from './BandaNegocio'
+import { Pendientes } from './Pendientes'
+import { SITIO } from '../sitio'
 
 export function Marco() {
-  const { usuario, tienePermiso, cerrarSesion } = useSesion()
+  const { tienePermiso, cerrarSesion } = useSesion()
   const navegar = useNavigate()
   const { pathname } = useLocation()
   const [abierto, setAbierto] = useState(false)
+  const [sinLogo, setSinLogo] = useState(!SITIO.logoNegocio)
   const primeraOpcion = useRef<HTMLAnchorElement>(null)
   const opciones = MENU.filter((o) => !o.permiso || tienePermiso(o.permiso))
 
@@ -34,6 +37,13 @@ export function Marco() {
     document.addEventListener('keydown', alTeclear)
     return () => document.removeEventListener('keydown', alTeclear)
   }, [abierto])
+
+  // Volver: a la pantalla anterior de Ori; si se entró directo, al Inicio
+  function volver() {
+    const indice = (window.history.state as { idx?: number } | null)?.idx ?? 0
+    if (indice > 0) navegar(-1)
+    else navegar('/')
+  }
 
   function salir() {
     cerrarSesion()
@@ -60,6 +70,7 @@ export function Marco() {
           <Logotipo tamano={30} negativo />
         </Link>
         <div className="encabezado-acciones">
+          {tienePermiso('TUR_CONFIRMAR') && <Pendientes />}
           <button className="boton boton-contorno solo-escritorio" onClick={salir}>
             Salir
             <Flecha />
@@ -100,8 +111,6 @@ export function Marco() {
         </div>
 
         <div className="menu-pie">
-          <p>{usuario?.nombre}</p>
-          <p className="menu-email">{usuario?.email}</p>
           <div className="menu-pie-acciones">
             <NavLink to="/mi-cuenta">Mi cuenta</NavLink>
             <button onClick={salir}>Salir</button>
@@ -112,10 +121,23 @@ export function Marco() {
       {/* La hoja: todo el contenido, apoyado sobre el pie */}
       <div className="hoja">
         <main className="contenido">
+          {pathname !== '/' && (
+            <div className="volver-barra">
+              <button type="button" className="volver" onClick={volver}>
+                <span aria-hidden="true">←</span> Volver
+              </button>
+            </div>
+          )}
           <Outlet />
           {/* Cada pantalla nueva arranca arriba (y volver atrás recupera la posición) */}
           <ScrollRestoration />
         </main>
+        {/* El logo del negocio, en todas las pantallas, antes de sus datos */}
+        {!sinLogo && (
+          <section className="franja franja-arena franja-logo">
+            <img src={SITIO.logoNegocio} alt="Logo del negocio" onError={() => setSinLogo(true)} />
+          </section>
+        )}
         <BandaNegocio />
       </div>
       <PieRevelado />

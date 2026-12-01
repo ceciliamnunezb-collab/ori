@@ -18,6 +18,7 @@ import {
   traerSemana,
   type Accion,
   type TurnoAgenda,
+  EVENTO_TURNOS,
 } from '../../api/agenda'
 import { useSesion } from '../../sesion/contexto'
 import { AvisoError } from '../../componentes/Avisos'
@@ -55,6 +56,13 @@ export function Agenda() {
   const creando = parametros.get('nuevo') === '1' && tienePermiso('TUR_CREAR')
   const recargar = () => setVersion((v) => v + 1)
 
+  // Si se confirma o rechaza un turno desde la campanita, se vuelve a pedir
+  useEffect(() => {
+    const alCambiar = () => setVersion((v) => v + 1)
+    window.addEventListener(EVENTO_TURNOS, alCambiar)
+    return () => window.removeEventListener(EVENTO_TURNOS, alCambiar)
+  }, [])
+
   useEffect(() => {
     let vigente = true
     traerSemana(new Date(claveSemana))
@@ -78,7 +86,8 @@ export function Agenda() {
     setErrores([])
     try {
       await cambiarEstado(turno.id, accion)
-      recargar()
+      // avisa a la campanita; la agenda se vuelve a pedir con el mismo evento
+      window.dispatchEvent(new Event(EVENTO_TURNOS))
     } catch (error) {
       setErrores(error instanceof ErrorApi ? error.errores : ['No se pudo actualizar el turno.'])
     } finally {

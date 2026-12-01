@@ -102,6 +102,21 @@ export async function buscarClientes(texto: string) {
   return (await api<{ clientes: Cliente[] }>(`/agenda/clientes?buscar=${encodeURIComponent(texto)}`)).clientes
 }
 
+// Turnos que esperan confirmación (los que pidieron las clientas desde el
+// portal): de hoy a dos meses, los que todavía no empezaron
+export const EVENTO_TURNOS = 'ori:turnos-actualizados'
+
+export async function traerPendientes() {
+  const hoy = new Date()
+  const r = await api<{ turnos: TurnoAgenda[] }>(
+    `/agenda/turnos?desde=${aFechaIso(hoy)}&hasta=${aFechaIso(sumarDias(hoy, 60))}`,
+  )
+  const ahora = Date.now()
+  return r.turnos
+    .filter((t) => t.estado === 'PENDIENTE' && new Date(t.fechaHora).getTime() > ahora)
+    .sort((a, b) => a.fechaHora.localeCompare(b.fechaHora))
+}
+
 export type Accion = 'confirmar' | 'rechazar' | 'cancelar' | 'inasistencia'
 
 export function cambiarEstado(id: string, accion: Accion) {

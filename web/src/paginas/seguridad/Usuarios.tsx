@@ -8,6 +8,7 @@ import * as seg from '../../api/seguridad'
 import type { Grupo, UsuarioAbm } from '../../api/seguridad'
 import { useSesion } from '../../sesion/contexto'
 import { Campo } from '../../componentes/Campo'
+import { CampoClave } from '../../componentes/CampoClave'
 import { AvisoError, AvisoOk } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
 import { Grilla, type Columna } from '../../componentes/Grilla'
@@ -177,9 +178,8 @@ function NuevoUsuario({ grupos, onCerrar, onCreado }: { grupos: Grupo[]; onCerra
         <AvisoError errores={errores} />
         <Campo etiqueta="Nombre" required value={nombre} onChange={(e) => setNombre(e.target.value)} />
         <Campo etiqueta="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Campo
+        <CampoClave
           etiqueta="Clave inicial"
-          type="password"
           autoComplete="new-password"
           required
           ayuda="Al menos 8 caracteres, con una letra y un número. La persona la puede cambiar después."

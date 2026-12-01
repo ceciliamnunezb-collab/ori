@@ -1,11 +1,10 @@
 // Inicio: saludo según la hora, el índice de secciones como lista editorial
-// y, en una franja aparte, el logo del negocio.
+// (el logo del negocio va al final de todas las pantallas, en el Marco).
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useSesion } from '../sesion/contexto'
 import { MENU } from '../menu'
 import { Flecha, Ornamento } from '../componentes/Ornamentos'
-import { SITIO } from '../sitio'
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
@@ -19,7 +18,6 @@ function saludo(hora: number) {
 export function Inicio() {
   const { usuario, tienePermiso } = useSesion()
   const [ahora] = useState(() => new Date())
-  const [sinLogo, setSinLogo] = useState(!SITIO.logoNegocio)
   const secciones = MENU.filter((o) => o.ruta !== '/' && (!o.permiso || tienePermiso(o.permiso)))
 
   return (
@@ -46,12 +44,6 @@ export function Inicio() {
         </ul>
       </section>
 
-      {!sinLogo && (
-        // Si el archivo no está en web/public/negocio/, la franja no aparece
-        <section className="franja franja-arena franja-logo">
-          <img src={SITIO.logoNegocio} alt="Logo del negocio" onError={() => setSinLogo(true)} />
-        </section>
-      )}
     </>
   )
 }

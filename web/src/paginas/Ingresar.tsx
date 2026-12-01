@@ -5,6 +5,7 @@ import { ErrorApi } from '../api/cliente'
 import { PantallaAcceso } from '../componentes/PantallaAcceso'
 import { Flecha } from '../componentes/Ornamentos'
 import { Campo } from '../componentes/Campo'
+import { CampoClave } from '../componentes/CampoClave'
 import { AvisoError } from '../componentes/Avisos'
 
 export function Ingresar() {
@@ -44,9 +45,8 @@ export function Ingresar() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <Campo
+        <CampoClave
           etiqueta="Clave"
-          type="password"
           autoComplete="current-password"
           required
           value={clave}

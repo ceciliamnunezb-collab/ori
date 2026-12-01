@@ -728,7 +728,6 @@ a {
   list-style: none;
   margin: var(--space-4) 0 0;
   padding: 0;
-  border-top: 1px solid var(--linea);
 }
 
 .indice li {
@@ -875,10 +874,13 @@ a {
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-10);
-  min-height: 72vh;
+  /* La hoja de Ori se ve completa: ocupa toda la pantalla (debajo del
+     encabezado, si hay) también en el celu */
+  min-height: calc(100vh - var(--alto-encabezado, 0px));
+  min-height: calc(100svh - var(--alto-encabezado, 0px));
   max-width: 1120px;
   margin: 0 auto;
-  padding: 96px var(--space-6) var(--space-6);
+  padding: 96px var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom));
 }
 
 /* El logo al centro, como el escudo del Savoy */
@@ -2365,6 +2367,12 @@ a {
   transition: opacity 200ms;
 }
 
+/* El primero va pegado al ornamento, sin línea de más */
+.reserva-paso:first-child {
+  border-top: 0;
+  padding-top: 8px;
+}
+
 .reserva-paso-bloqueado {
   opacity: 0.45;
 }
@@ -2755,4 +2763,171 @@ a {
 
 .reserva-paso > .campo {
   margin-bottom: 8px;
+}
+
+/* Botón Volver, arriba de cada pantalla (menos Inicio) */
+.volver-barra {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) 0;
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--pino);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.volver:hover span {
+  transform: translateX(-3px);
+}
+
+.volver span {
+  transition: transform 150ms;
+}
+
+.volver-barra + .pagina,
+.volver-barra + * > .pagina:first-child {
+  padding-top: var(--space-4);
+}
+
+/* Campanita de turnos para confirmar, en el encabezado */
+.campanita {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--crema);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.campanita-numero {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  color: var(--tinta);
+  background: var(--ambar);
+  border-radius: var(--radius-full);
+}
+
+.encabezado-acciones {
+  align-items: center;
+}
+
+.pendientes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pendientes li {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.pendientes p {
+  margin: 0;
+}
+
+.pendiente-cuando {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ambar-texto);
+}
+
+.pendiente-nombre {
+  margin-top: 4px !important;
+  font-family: var(--serif);
+  font-size: 22px;
+}
+
+.pendiente-detalle {
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+.pendiente-detalle a {
+  color: var(--pino);
+}
+
+.pendiente-comentario {
+  margin-top: 6px !important;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+}
+
+.pendiente-acciones {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.pendiente-acciones .boton {
+  padding: 10px 16px;
+  font-size: 12px;
+}
+
+.pendientes-vacio {
+  color: var(--tinta-suave);
+}
+
+/* Clave con ojito */
+.campo-clave {
+  position: relative;
+  display: flex;
+}
+
+.campo-clave input {
+  flex: 1;
+  min-width: 0;
+  padding-right: 40px;
+}
+
+.campo-clave-ojo {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  display: inline-flex;
+  padding: 4px;
+  color: var(--tinta-suave);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.campo-clave-ojo:hover {
+  color: var(--pino);
+}
+
+/* Campo con un dato mal escrito: línea y aviso en rojo */
+.campo input[aria-invalid='true'] {
+  border-bottom-color: var(--alerta);
+}
+
+.campo:has(input[aria-invalid='true']) .ayuda {
+  color: var(--alerta);
 }
