@@ -14,7 +14,7 @@ import {
   type Franja,
 } from '../../api/configuracion'
 import { Campo } from '../../componentes/Campo'
-import { EVENTO_NEGOCIO, guardarNegocio, telefonoLegible, traerNegocio, type DatosNegocio } from '../../api/negocio'
+import { EVENTO_NEGOCIO, guardarNegocio, telefonoLegible, traerNegocio, type DatosNegocio, MAX_DIRECCIONES } from '../../api/negocio'
 import { AvisoError, AvisoOk } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
 
@@ -72,7 +72,8 @@ function Bloque({ titulo, bajada, children }: { titulo: string; bajada: string; 
   )
 }
 
-const SIN_DATOS: DatosNegocio = { nombreNegocio: '', direccion: '', telefono: '', email: '', instagram: '', threads: '' }
+const DIRECCION_VACIA = { direccion: '', aclaracion: '' }
+const SIN_DATOS: DatosNegocio = { nombreNegocio: '', direcciones: [DIRECCION_VACIA], telefono: '', email: '', instagram: '', threads: '' }
 
 // Datos del negocio: se muestran al pie de cada pantalla
 function Negocio() {
@@ -87,7 +88,7 @@ function Negocio() {
           n
             ? {
                 nombreNegocio: n.nombreNegocio ?? '',
-                direccion: n.direccion ?? '',
+                direcciones: n.direcciones.length ? n.direcciones : [DIRECCION_VACIA],
                 telefono: n.telefono ? telefonoLegible(n.telefono) : '',
                 email: n.email ?? '',
                 instagram: n.instagram ?? '',
@@ -100,9 +101,18 @@ function Negocio() {
   }, [])
 
   if (!d) return null
-  const cambiar = (campo: keyof DatosNegocio, valor: string) => {
+  const cambiar = (campo: Exclude<keyof DatosNegocio, 'direcciones'>, valor: string) => {
     setOk(false)
     setD({ ...d, [campo]: valor })
+  }
+  const cambiarDireccion = (i: number, campo: 'direccion' | 'aclaracion', valor: string) => {
+    setOk(false)
+    setD({ ...d, direcciones: d.direcciones.map((x, j) => (j === i ? { ...x, [campo]: valor } : x)) })
+  }
+  const quitarDireccion = (i: number) => {
+    setOk(false)
+    const quedan = d.direcciones.filter((_, j) => j !== i)
+    setD({ ...d, direcciones: quedan.length ? quedan : [DIRECCION_VACIA] })
   }
 
   async function guardar(e: FormEvent) {
@@ -127,7 +137,39 @@ function Negocio() {
         {ok && <AvisoOk>Los datos del negocio quedaron guardados.</AvisoOk>}
         <AvisoError errores={errores} />
         <Campo etiqueta="Nombre del negocio" placeholder="Por ejemplo: Débora Rinaldo Hair & Makeup" value={d.nombreNegocio ?? ''} onChange={(e) => cambiar('nombreNegocio', e.target.value)} />
-        <Campo etiqueta="Dirección" placeholder="Calle, número y ciudad" value={d.direccion ?? ''} onChange={(e) => cambiar('direccion', e.target.value)} />
+        {/* Puede atender en más de un lugar: la aclaración dice cuándo */}
+        <div className="direcciones-negocio">
+          {d.direcciones.map((x, i) => (
+            <div key={i} className="campos-en-linea direccion-fila">
+              <Campo
+                etiqueta={d.direcciones.length > 1 ? `Dirección ${i + 1}` : 'Dirección'}
+                placeholder="Calle, número y ciudad"
+                value={x.direccion}
+                onChange={(e) => cambiarDireccion(i, 'direccion', e.target.value)}
+              />
+              <Campo
+                etiqueta="Cuándo (opcional)"
+                placeholder="Por ejemplo: Martes y jueves"
+                value={x.aclaracion ?? ''}
+                onChange={(e) => cambiarDireccion(i, 'aclaracion', e.target.value)}
+              />
+              {d.direcciones.length > 1 && (
+                <button type="button" className="enlace" onClick={() => quitarDireccion(i)}>
+                  Quitar
+                </button>
+              )}
+            </div>
+          ))}
+          {d.direcciones.length < MAX_DIRECCIONES && (
+            <button
+              type="button"
+              className="enlace"
+              onClick={() => setD({ ...d, direcciones: [...d.direcciones, DIRECCION_VACIA] })}
+            >
+              + Otra dirección
+            </button>
+          )}
+        </div>
         <div className="campos-en-linea">
           <Campo etiqueta="WhatsApp / teléfono" type="tel" placeholder="341 555 1234" value={d.telefono ?? ''} onChange={(e) => cambiar('telefono', e.target.value)} />
           <Campo etiqueta="Email" type="email" value={d.email ?? ''} onChange={(e) => cambiar('email', e.target.value)} />

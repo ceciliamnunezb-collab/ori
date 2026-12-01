@@ -156,6 +156,11 @@ class RepoEnMemoria implements IAdministracionSeguridadRepository {
     this.clavesCambiadas.push(hash);
     return Promise.resolve();
   }
+  comoLlamarte = new Map<string, string | null>();
+  cambiarComoLlamarte(id: string, valor: string | null) {
+    this.comoLlamarte.set(id, valor);
+    return Promise.resolve();
+  }
 }
 
 const hasher: IHasher = {
@@ -408,5 +413,54 @@ describe('Cambio de clave', () => {
       (await servicio.cambiarClave(debi, 'Ori2026!', 'Nueva2026')).exito,
     ).toBe(true);
     expect(repo.clavesCambiadas).toEqual(['hash:Nueva2026']);
+  });
+});
+
+describe('Cómo te llamamos', () => {
+  it('guarda el nombre elegido, sin espacios de más', async () => {
+    const { servicio, debi, repo } = await preparar();
+    const r = await servicio.cambiarComoLlamarte(debi, '  Debi  ');
+    expect(r.valor).toBe('Debi');
+    expect(repo.comoLlamarte.get('u-debi')).toBe('Debi');
+  });
+
+  it('vacío vuelve a usar el nombre', async () => {
+    const { servicio, debi, repo } = await preparar();
+    expect((await servicio.cambiarComoLlamarte(debi, '   ')).valor).toBeNull();
+    expect(repo.comoLlamarte.get('u-debi')).toBeNull();
+  });
+
+  it('no acepta nombres muy largos', async () => {
+    const { servicio, debi } = await preparar();
+    const r = await servicio.cambiarComoLlamarte(debi, 'x'.repeat(31));
+    expect(r.exito).toBe(false);
+  });
+
+  it('sin nombre elegido, saluda con el primer nombre', () => {
+    const u = new Usuario(
+      'u',
+      'Débora Rinaldo',
+      'd@x',
+      'h',
+      true,
+      false,
+      0,
+      null,
+    );
+    expect(u.nombreParaSaludar).toBe('Débora');
+    const v = new Usuario(
+      'u',
+      'Débora Rinaldo',
+      'd@x',
+      'h',
+      true,
+      false,
+      0,
+      null,
+      [],
+      [],
+      'Debi',
+    );
+    expect(v.nombreParaSaludar).toBe('Debi');
   });
 });

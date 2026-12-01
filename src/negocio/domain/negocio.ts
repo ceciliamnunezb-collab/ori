@@ -3,9 +3,17 @@
 // dirección, horario y redes. Funciones puras: se prueban sin base.
 import { normalizarTelefono } from '../../clientes/domain/telefono';
 
+// Un lugar donde atiende; la aclaración dice cuándo (ej.: "Martes y jueves")
+export interface Direccion {
+  direccion: string;
+  aclaracion: string | null;
+}
+
+export const MAX_DIRECCIONES = 5;
+
 export interface DatosNegocio {
   nombreNegocio: string | null;
-  direccion: string | null;
+  direcciones: Direccion[];
   telefono: string | null;
   email: string | null;
   instagram: string | null;
@@ -50,10 +58,34 @@ export function validarNegocio(
   if (nombreNegocio && nombreNegocio.length > 80) {
     errores.push('El nombre del negocio puede tener hasta 80 caracteres.');
   }
-  const direccion = texto(entrada.direccion) || null;
-  if (direccion && direccion.length > 150) {
-    errores.push('La dirección puede tener hasta 150 caracteres.');
+  // Las filas vacías se ignoran (el formulario puede mandar una en blanco)
+  const direcciones: Direccion[] = (
+    Array.isArray(entrada.direcciones) ? (entrada.direcciones as unknown[]) : []
+  )
+    .map((d) => {
+      const fila = (d ?? {}) as Record<string, unknown>;
+      return {
+        direccion: texto(fila.direccion),
+        aclaracion: texto(fila.aclaracion) || null,
+      };
+    })
+    .filter((d) => d.direccion || d.aclaracion);
+  if (direcciones.length > MAX_DIRECCIONES) {
+    errores.push(`Se pueden cargar hasta ${MAX_DIRECCIONES} direcciones.`);
   }
+  direcciones.forEach((d, i) => {
+    const n = direcciones.length > 1 ? ` ${i + 1}` : '';
+    if (!d.direccion) {
+      errores.push(`Falta la dirección${n} (tiene aclaración pero no calle).`);
+    } else if (d.direccion.length > 150) {
+      errores.push(`La dirección${n} puede tener hasta 150 caracteres.`);
+    }
+    if (d.aclaracion && d.aclaracion.length > 60) {
+      errores.push(
+        `La aclaración de la dirección${n} puede tener hasta 60 caracteres.`,
+      );
+    }
+  });
 
   let telefono: string | null = null;
   if (texto(entrada.telefono)) {
@@ -79,7 +111,7 @@ export function validarNegocio(
     errores,
     datos: {
       nombreNegocio,
-      direccion,
+      direcciones,
       telefono,
       email,
       instagram,

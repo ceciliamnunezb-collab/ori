@@ -6,6 +6,9 @@ import { ComponentePermiso } from './componente-permiso';
 import { Grupo } from './grupo';
 import { Permiso } from './permiso';
 
+// Hasta cuántos caracteres puede tener el nombre con el que se lo saluda
+export const MAX_COMO_LLAMARTE = 30;
+
 // RN-32: a los 3 intentos fallidos seguidos, el usuario queda bloqueado
 export const MAX_INTENTOS_FALLIDOS = 3;
 
@@ -21,7 +24,14 @@ export class Usuario {
     public readonly profesionalId: string | null,
     public readonly grupos: Grupo[] = [],
     public readonly permisosDirectos: Permiso[] = [],
+    // Cómo quiere que la app lo salude (ej.: "Debi"); si no lo cargó, el nombre
+    public readonly comoLlamarte: string | null = null,
   ) {}
+
+  // El nombre con el que se lo saluda: el que eligió o el primero del nombre
+  get nombreParaSaludar(): string {
+    return this.comoLlamarte ?? this.nombre.split(' ')[0];
+  }
 
   get activo(): boolean {
     return this._activo;

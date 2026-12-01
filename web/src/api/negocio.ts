@@ -1,9 +1,17 @@
 // Datos del negocio: se muestran al pie de cada pantalla.
 import { api } from './cliente'
 
+// Un lugar donde atiende; la aclaración dice cuándo (ej.: "Martes y jueves")
+export interface Direccion {
+  direccion: string
+  aclaracion: string | null
+}
+
+export const MAX_DIRECCIONES = 5
+
 export interface DatosNegocio {
   nombreNegocio: string | null
-  direccion: string | null
+  direcciones: Direccion[]
   telefono: string | null
   email: string | null
   instagram: string | null

@@ -17,7 +17,7 @@ import type { IHasher } from '../domain/puertos/hasher.port';
 import { HASHER } from '../domain/puertos/hasher.port';
 import { PoliticaClave } from '../domain/politica-clave';
 import { CicloDeGruposError } from '../domain/ciclo-de-grupos.error';
-import { Usuario } from '../domain/usuario';
+import { MAX_COMO_LLAMARTE, Usuario } from '../domain/usuario';
 import { Grupo } from '../domain/grupo';
 import { Permiso } from '../domain/permiso';
 
@@ -305,6 +305,24 @@ export class AdministrarSeguridadService {
       await this.hasher.hashear(claveNueva),
     );
     return ResultadoOperacion.ok(true);
+  }
+
+  // Cada usuario elige cómo quiere que la app lo salude. Vacío: el nombre.
+  async cambiarComoLlamarte(
+    actor: Usuario,
+    entrada: unknown,
+  ): Promise<ResultadoOperacion<string | null>> {
+    const valor =
+      (typeof entrada === 'string' ? entrada : '')
+        .trim()
+        .replace(/\s+/g, ' ') || null;
+    if (valor && valor.length > MAX_COMO_LLAMARTE) {
+      return ResultadoOperacion.fallo([
+        `Puede tener hasta ${MAX_COMO_LLAMARTE} caracteres.`,
+      ]);
+    }
+    await this.repo.cambiarComoLlamarte(actor.id, valor);
+    return ResultadoOperacion.ok(valor);
   }
 
   // ---------------- Auxiliares

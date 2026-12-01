@@ -103,7 +103,7 @@ export function Marco() {
           <p>{usuario?.nombre}</p>
           <p className="menu-email">{usuario?.email}</p>
           <div className="menu-pie-acciones">
-            <NavLink to="/mi-clave">Cambiar mi clave</NavLink>
+            <NavLink to="/mi-cuenta">Mi cuenta</NavLink>
             <button onClick={salir}>Salir</button>
           </div>
         </div>

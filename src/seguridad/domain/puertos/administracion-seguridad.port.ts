@@ -60,6 +60,7 @@ export interface IAdministracionSeguridadRepository {
   cambiarActivo(id: string, activo: boolean): Promise<void>;
   desbloquear(id: string): Promise<void>;
   cambiarClave(id: string, passwordHash: string): Promise<void>;
+  cambiarComoLlamarte(id: string, comoLlamarte: string | null): Promise<void>;
 }
 
 export const ADMINISTRACION_SEGURIDAD = 'IAdministracionSeguridadRepository';

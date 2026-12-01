@@ -1,11 +1,11 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { Marco } from './componentes/Marco'
 import { RutaProtegida } from './componentes/RutaProtegida'
 import { Ingresar } from './paginas/Ingresar'
 import { RecuperarClave } from './paginas/RecuperarClave'
 import { RestablecerClave } from './paginas/RestablecerClave'
 import { Inicio } from './paginas/Inicio'
-import { CambiarClave } from './paginas/CambiarClave'
+import { MiCuenta } from './paginas/MiCuenta'
 import { Proximamente } from './paginas/Proximamente'
 import { Agenda } from './paginas/agenda/Agenda'
 import { ConfiguracionAgenda } from './paginas/agenda/ConfiguracionAgenda'
@@ -46,7 +46,9 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <Inicio /> },
-      { path: 'mi-clave', element: <CambiarClave /> },
+      { path: 'mi-cuenta', element: <MiCuenta /> },
+      // Dirección anterior de la pantalla, por si quedó guardada
+      { path: 'mi-clave', element: <Navigate to="/mi-cuenta" replace /> },
       {
         path: 'agenda',
         element: (

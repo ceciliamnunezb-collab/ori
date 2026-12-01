@@ -45,6 +45,11 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     setUsuario(r.usuario)
   }, [])
 
+  const actualizarUsuario = useCallback(
+    (cambios: Partial<UsuarioSesion>) => setUsuario((u) => (u ? { ...u, ...cambios } : u)),
+    [],
+  )
+
   const sesion = useMemo<Sesion>(
     () => ({
       usuario,
@@ -52,9 +57,10 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       salioAdrede,
       iniciarSesion,
       cerrarSesion,
+      actualizarUsuario,
       tienePermiso: (codigo) => usuario?.permisos.includes(codigo) ?? false,
     }),
-    [usuario, cargando, salioAdrede, iniciarSesion, cerrarSesion],
+    [usuario, cargando, salioAdrede, iniciarSesion, cerrarSesion, actualizarUsuario],
   )
 
   return <SesionContexto.Provider value={sesion}>{children}</SesionContexto.Provider>

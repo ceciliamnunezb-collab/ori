@@ -4,7 +4,9 @@
 // queda una lista larga; se muestra solo el de hoy.
 // Solo muestra lo que está cargado; si no hay nada, no aparece (y a quien
 // administra le indica dónde cargarlo).
-import { useEffect, useState } from 'react'
+import { Clock, Mail, MapPin } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { siInstagram, siThreads, siWhatsapp } from 'simple-icons'
 import { Link } from 'react-router'
 import { enlaceMapa, enlaceWhatsapp, telefonoLegible, traerNegocio, type Negocio } from '../api/negocio'
 import { useSesion } from '../sesion/contexto'
@@ -23,6 +25,39 @@ function Marca() {
     </svg>
   )
 }
+
+// Ícono de una red (WhatsApp, Instagram, Threads), del paquete simple-icons
+function IconoRed({ icono }: { icono: { title: string; path: string } }) {
+  return (
+    <svg className="banda-icono" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={icono.path} fill="currentColor" />
+    </svg>
+  )
+}
+
+// Un dato de la banda: el símbolo y el texto (con enlace si corresponde)
+function Dato({ icono, etiqueta, href, children }: { icono: ReactNode; etiqueta: string; href?: string; children: ReactNode }) {
+  const contenido = (
+    <>
+      {icono}
+      <span className="sr-solo">{etiqueta}: </span>
+      <span>{children}</span>
+    </>
+  )
+  return (
+    <p className="banda-dato">
+      {href ? (
+        <a href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer">
+          {contenido}
+        </a>
+      ) : (
+        contenido
+      )}
+    </p>
+  )
+}
+
+const ICONO_LINEA = { size: 17, strokeWidth: 1.5, className: 'banda-icono', 'aria-hidden': true } as const
 
 export function BandaNegocio() {
   const { tienePermiso } = useSesion()
@@ -44,7 +79,7 @@ export function BandaNegocio() {
   const contacto = negocio.telefono || negocio.email
   const hayHorario = negocio.horarioPorDia.some(Boolean)
   const hoy = negocio.horarioPorDia[dia]
-  const lugar = negocio.direccion || hayHorario
+  const lugar = negocio.direcciones.length > 0 || hayHorario
   const redes = negocio.instagram || negocio.threads
 
   if (!contacto && !lugar && !redes) {
@@ -66,16 +101,14 @@ export function BandaNegocio() {
             <h2>Turnos y consultas</h2>
             <Marca />
             {negocio.telefono && (
-              <p>
-                <a href={enlaceWhatsapp(negocio.telefono)} target="_blank" rel="noreferrer">
-                  WhatsApp {telefonoLegible(negocio.telefono)}
-                </a>
-              </p>
+              <Dato icono={<IconoRed icono={siWhatsapp} />} etiqueta="WhatsApp" href={enlaceWhatsapp(negocio.telefono)}>
+                {telefonoLegible(negocio.telefono)}
+              </Dato>
             )}
             {negocio.email && (
-              <p>
-                <a href={`mailto:${negocio.email}`}>{negocio.email}</a>
-              </p>
+              <Dato icono={<Mail {...ICONO_LINEA} />} etiqueta="Email" href={`mailto:${negocio.email}`}>
+                {negocio.email}
+              </Dato>
             )}
           </div>
         )}
@@ -83,17 +116,16 @@ export function BandaNegocio() {
           <div>
             <h2>Dónde y cuándo</h2>
             <Marca />
-            {negocio.direccion && (
-              <p>
-                <a href={enlaceMapa(negocio.direccion)} target="_blank" rel="noreferrer">
-                  {negocio.direccion}
-                </a>
-              </p>
-            )}
+            {negocio.direcciones.map((d) => (
+              <Dato key={d.direccion} icono={<MapPin {...ICONO_LINEA} />} etiqueta="Dirección" href={enlaceMapa(d.direccion)}>
+                {d.direccion}
+                {d.aclaracion && <span className="banda-aclaracion">{d.aclaracion}</span>}
+              </Dato>
+            ))}
             {hayHorario && (
-              <p>
+              <Dato icono={<Clock {...ICONO_LINEA} />} etiqueta="Horario">
                 Hoy, {DIAS[dia]}: {hoy ?? 'cerrado'}
-              </p>
+              </Dato>
             )}
           </div>
         )}
@@ -102,18 +134,14 @@ export function BandaNegocio() {
             <h2>Seguinos</h2>
             <Marca />
             {negocio.instagram && (
-              <p>
-                <a href={`https://www.instagram.com/${negocio.instagram}/`} target="_blank" rel="noreferrer">
-                  Instagram @{negocio.instagram}
-                </a>
-              </p>
+              <Dato icono={<IconoRed icono={siInstagram} />} etiqueta="Instagram" href={`https://www.instagram.com/${negocio.instagram}/`}>
+                @{negocio.instagram}
+              </Dato>
             )}
             {negocio.threads && (
-              <p>
-                <a href={`https://www.threads.com/@${negocio.threads}`} target="_blank" rel="noreferrer">
-                  Threads @{negocio.threads}
-                </a>
-              </p>
+              <Dato icono={<IconoRed icono={siThreads} />} etiqueta="Threads" href={`https://www.threads.com/@${negocio.threads}`}>
+                @{negocio.threads}
+              </Dato>
             )}
           </div>
         )}
