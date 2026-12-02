@@ -17,6 +17,7 @@ import {
   type Servicio,
 } from '../../api/agenda'
 import { normalizarTelefono } from '../../api/telefono'
+import { telefonoLegible } from '../../api/negocio'
 import { BuscadorServicio } from '../../componentes/BuscadorServicio'
 import { ServiciosElegidos } from '../../componentes/ServiciosElegidos'
 import { SelectorDiaHora } from '../../componentes/SelectorDiaHora'
@@ -120,7 +121,7 @@ export function NuevoTurno({ profesionalId, diaInicial, onCerrar, onCreado }: Pr
     setErrores([])
     try {
       const { id } = await crearClienta(nueva)
-      setClienta({ id, nombre: nueva.nombre.trim(), telefono: nueva.telefono })
+      setClienta({ id, nombre: nueva.nombre.trim(), telefono: telefonoNueva.valor })
       setNueva(null)
       setSinResultados(false)
     } catch (error) {
@@ -170,7 +171,7 @@ export function NuevoTurno({ profesionalId, diaInicial, onCerrar, onCreado }: Pr
             <span className="campo-rotulo">Clienta</span>
             <p className="elegida">
               <span>
-                {clienta.nombre} <small>{clienta.telefono}</small>
+                {clienta.nombre} <small>{telefonoLegible(clienta.telefono)}</small>
               </span>
               <button
                 type="button"
@@ -204,7 +205,7 @@ export function NuevoTurno({ profesionalId, diaInicial, onCerrar, onCreado }: Pr
                 {encontradas.map((c) => (
                   <li key={c.id}>
                     <button type="button" onClick={() => { setClienta(c); setEncontradas([]) }}>
-                      {c.nombre} <small>{c.telefono}</small>
+                      {c.nombre} <small>{telefonoLegible(c.telefono)}</small>
                     </button>
                   </li>
                 ))}
