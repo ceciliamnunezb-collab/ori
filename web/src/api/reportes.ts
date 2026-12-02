@@ -79,3 +79,40 @@ export function escalaRedonda(n: number) {
   const pasos = [1, 2, 2.5, 4, 5, 8, 10]
   return (pasos.find((p) => p * potencia >= n) ?? 10) * potencia
 }
+
+// ---------- Clientes inactivos ----------
+export interface ClienteInactivo {
+  id: string
+  nombre: string
+  telefono: string
+  habitual: boolean
+  visitas: number
+  ultimaVisita: string
+  ultimoServicio: string
+  diasSinVenir: number
+}
+
+export interface RespuestaInactivos {
+  generado: string
+  reporte: {
+    inactivos: ClienteInactivo[]
+    porRango: { rango: string; desde: number; cantidad: number }[]
+    clientesConVisitas: number
+    porcentaje: number
+  }
+}
+
+export interface FiltrosInactivos {
+  dias: number
+  soloHabituales: boolean
+}
+
+export const OPCIONES_DIAS = [30, 60, 90, 180]
+
+export const traerInactivos = (f: FiltrosInactivos) =>
+  api<RespuestaInactivos>(`/reportes/clientes-inactivos?dias=${f.dias}&soloHabituales=${f.soloHabituales}`)
+
+export const describirFiltrosInactivos = (f: FiltrosInactivos): [string, string][] => [
+  ['Sin venir hace', `${f.dias} días o más`],
+  ['Clientes', f.soloHabituales ? 'Solo habituales (marcados o con 3 visitas o más)' : 'Todos los que vinieron alguna vez'],
+]

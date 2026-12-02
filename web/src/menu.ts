@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Users,
+  UserX,
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
@@ -22,8 +23,9 @@ export interface OpcionMenu {
   permiso?: string // sin permiso: la ve cualquier usuario con sesión
   descripcion: string
   // "dia": lo de todos los días (va también en el Inicio);
+  // "reportes": información para decidir (solo en el menú);
   // "ajustes": configuración y control (solo en el menú)
-  grupo: 'dia' | 'ajustes'
+  grupo: 'dia' | 'reportes' | 'ajustes'
 }
 
 export const MENU: OpcionMenu[] = [
@@ -67,6 +69,14 @@ export const MENU: OpcionMenu[] = [
     permiso: 'NOT_VER',
     descripcion: 'Recordatorios y seguimientos para mandar por WhatsApp.',
     grupo: 'dia',
+  },
+  {
+    ruta: '/reportes/clientes-inactivos',
+    titulo: 'Clientes inactivos',
+    icono: UserX,
+    permiso: 'CLI_GESTIONAR',
+    descripcion: 'Quiénes venían y hace tiempo que no vuelven.',
+    grupo: 'reportes',
   },
   {
     ruta: '/agenda/configuracion',
