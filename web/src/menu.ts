@@ -60,7 +60,7 @@ export const MENU: OpcionMenu[] = [
     icono: Wallet,
     permiso: 'COB_CONSULTAR',
     descripcion: 'Cuánto entró por período, por servicio y por medio de pago.',
-    grupo: 'dia',
+    grupo: 'reportes',
   },
   {
     ruta: '/notificaciones',
