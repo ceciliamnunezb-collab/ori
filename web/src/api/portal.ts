@@ -16,7 +16,7 @@ export interface DiaLibre {
 }
 
 export interface PedidoTurno {
-  servicioId: string
+  servicioIds: string[]
   fechaHora: string // ISO
   nombre: string
   telefono: string
@@ -33,8 +33,8 @@ export interface TurnoPedido {
 
 export const traerPortal = () => api<DatosPortal & { ok: true }>('/publico/portal')
 
-export const traerDisponibilidad = async (servicioId: string) =>
-  (await api<{ dias: DiaLibre[] }>(`/publico/disponibilidad?servicioId=${encodeURIComponent(servicioId)}`)).dias
+export const traerDisponibilidad = async (servicioIds: string[]) =>
+  (await api<{ dias: DiaLibre[] }>(`/publico/disponibilidad?servicioIds=${servicioIds.map(encodeURIComponent).join(',')}`)).dias
 
 export const pedirTurno = async (pedido: PedidoTurno) =>
   (await api<{ turno: TurnoPedido }>('/publico/turnos', { metodo: 'POST', cuerpo: pedido })).turno

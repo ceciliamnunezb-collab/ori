@@ -14,11 +14,6 @@ export interface ServicioPublico {
   vigenteHasta: string | null // "2026-12-31"
 }
 
-export const sinTildes = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
 
 export const duracion = (min: number) =>
   min < 60 ? `${min} min` : min % 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min / 60} h`
@@ -30,3 +25,15 @@ export function precioPublico(s: ServicioPublico): string | null {
   return 'A consultar'
 }
 
+
+// "Total: 2 h 10 min · $24.000" (+ "a consultar" si alguno no muestra precio)
+export function totalPublico(servicios: ServicioPublico[]): string {
+  const minutos = servicios.reduce((t, s) => t + s.duracionMin, 0)
+  const conPrecio = servicios.filter((s) => s.visibilidadPrecio === 'PUBLICO' && s.precio)
+  const suma = conPrecio.reduce((t, s) => t + (s.precio ?? 0), 0)
+  const sinPrecio = servicios.length - conPrecio.length
+  const precio = conPrecio.length
+    ? `$${suma.toLocaleString('es-AR')}${sinPrecio ? ' + a consultar' : ''}`
+    : 'a consultar'
+  return `Total: ${duracion(minutos)} · ${precio}`
+}

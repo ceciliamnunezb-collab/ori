@@ -1,18 +1,37 @@
-// Desplegable con búsqueda para elegir el servicio: la clienta escribe
-// "corte" y ve solo lo que coincide (sin importar tildes ni mayúsculas).
+// Desplegable con búsqueda para elegir uno o más servicios: se escribe
+// "corte" y se ve solo lo que coincide (sin importar tildes ni mayúsculas).
+// Cada servicio elegido sale de la lista y se muestra aparte (ServiciosElegidos);
+// el buscador queda listo para agregar otro.
 // Se maneja también con el teclado: flechas, Enter y Escape.
+// Lo usan el portal de reservas y el Nuevo turno de la agenda.
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { ChevronDown, Search } from 'lucide-react'
-import { duracion, precioPublico, sinTildes, type ServicioPublico } from './servicioPublico'
 
-export function BuscadorServicio({
+export interface OpcionServicio {
+  id: string
+  nombre: string
+  categoria?: string | null
+  descripcion?: string | null
+}
+
+const sinTildes = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+
+export function BuscadorServicio<T extends OpcionServicio>({
   servicios,
-  elegido,
+  elegidos,
   alElegir,
+  datos,
+  rotulo = 'Servicios',
 }: {
-  servicios: ServicioPublico[]
-  elegido: ServicioPublico | null
-  alElegir: (s: ServicioPublico) => void
+  servicios: T[]
+  elegidos: string[] // ids ya elegidos: no se ofrecen de nuevo
+  alElegir: (s: T) => void
+  datos: (s: T) => string // "40 min · $15.000"
+  rotulo?: string
 }) {
   const id = useId()
   const entrada = useRef<HTMLInputElement>(null)
@@ -22,12 +41,16 @@ export function BuscadorServicio({
 
   const filtrados = useMemo(() => {
     const t = sinTildes(texto.trim())
-    return servicios.filter((s) => !t || sinTildes(`${s.nombre} ${s.categoria ?? ''} ${s.descripcion ?? ''}`).includes(t))
-  }, [servicios, texto])
+    return servicios.filter(
+      (s) =>
+        !elegidos.includes(s.id) &&
+        (!t || sinTildes(`${s.nombre} ${s.categoria ?? ''} ${s.descripcion ?? ''}`).includes(t)),
+    )
+  }, [servicios, elegidos, texto])
 
   // Agrupados por categoría, en el orden en que aparecen
   const grupos = useMemo(() => {
-    const m = new Map<string, ServicioPublico[]>()
+    const m = new Map<string, T[]>()
     for (const s of filtrados) {
       const c = s.categoria ?? 'Otros'
       m.set(c, [...(m.get(c) ?? []), s])
@@ -35,10 +58,11 @@ export function BuscadorServicio({
     return [...m.entries()]
   }, [filtrados])
 
-  function elegir(s: ServicioPublico) {
+  function elegir(s: T) {
     alElegir(s)
     setTexto('')
     setAbierto(false)
+    setActivo(0)
     entrada.current?.blur()
   }
 
@@ -58,10 +82,13 @@ export function BuscadorServicio({
     }
   }
 
+  const quedan = servicios.some((s) => !elegidos.includes(s.id))
+  if (!quedan) return null
+
   return (
     <div className={`buscador${abierto ? ' buscador-abierto' : ''}`}>
       <label htmlFor={id} className="buscador-rotulo">
-        Servicio
+        {elegidos.length ? 'Agregar otro servicio' : rotulo}
       </label>
       <div className="buscador-campo">
         <Search size={18} strokeWidth={1.5} aria-hidden className="buscador-lupa" />
@@ -73,8 +100,7 @@ export function BuscadorServicio({
           aria-controls={`${id}-lista`}
           aria-activedescendant={abierto && filtrados[activo] ? `${id}-${filtrados[activo].id}` : undefined}
           autoComplete="off"
-          placeholder={elegido ? elegido.nombre : 'Buscá o elegí un servicio (ej.: corte)'}
-          className={elegido && !texto ? 'buscador-con-eleccion' : undefined}
+          placeholder={elegidos.length ? 'Opcional: sumá otro servicio' : 'Buscá o elegí un servicio (ej.: corte)'}
           value={texto}
           onChange={(e) => {
             setTexto(e.target.value)
@@ -102,7 +128,7 @@ export function BuscadorServicio({
                       key={s.id}
                       id={`${id}-${s.id}`}
                       role="option"
-                      aria-selected={elegido?.id === s.id}
+                      aria-selected={false}
                       className={i === activo ? 'buscador-activo' : undefined}
                       onMouseEnter={() => setActivo(i)}
                       onMouseDown={(e) => {
@@ -111,9 +137,7 @@ export function BuscadorServicio({
                       }}
                     >
                       <span className="buscador-nombre">{s.nombre}</span>
-                      <span className="buscador-datos">
-                        {duracion(s.duracionMin)} · {precioPublico(s)}
-                      </span>
+                      <span className="buscador-datos">{datos(s)}</span>
                     </li>
                   )
                 })}
@@ -122,7 +146,6 @@ export function BuscadorServicio({
           ))}
         </ul>
       )}
-
     </div>
   )
 }

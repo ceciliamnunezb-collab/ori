@@ -22,9 +22,10 @@ import {
   type DiaLibre,
   type TurnoPedido,
 } from '../../api/portal'
-import { BuscadorServicio } from './BuscadorServicio'
+import { BuscadorServicio } from '../../componentes/BuscadorServicio'
+import { ServiciosElegidos } from '../../componentes/ServiciosElegidos'
 import { DetalleCombo } from './DetalleCombo'
-import { duracion, precioPublico, type ServicioPublico } from './servicioPublico'
+import { duracion, precioPublico, totalPublico, type ServicioPublico } from './servicioPublico'
 import { normalizarTelefono } from '../../api/telefono'
 
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
@@ -49,8 +50,8 @@ export function Reservar() {
   const [portal, setPortal] = useState<DatosPortal | null>(null)
   const [errorPortal, setErrorPortal] = useState<string[]>([])
 
-  const [servicio, setServicio] = useState<ServicioPublico | null>(null)
-  const [viendoCombo, setViendoCombo] = useState(false)
+  const [servicios, setServicios] = useState<ServicioPublico[]>([])
+  const [viendoCombo, setViendoCombo] = useState<ServicioPublico | null>(null)
   const [dias, setDias] = useState<DiaLibre[] | null>(null)
   const [buscando, setBuscando] = useState(false)
   const [dia, setDia] = useState<string | null>(null)
@@ -70,22 +71,33 @@ export function Reservar() {
       .catch((e) => setErrorPortal(mensajes(e, 'No se pudo cargar la página de reservas.')))
   }, [])
 
-  // Al elegir el servicio se piden sus horarios libres
-  function elegirServicio(s: ServicioPublico) {
-    setServicio(s)
-    setDia(null)
-    setHora(null)
+  // Al sumar o sacar un servicio se piden los horarios libres para la
+  // duración total. Se conserva el día y la hora si siguen libres.
+  function cambiarServicios(nuevos: ServicioPublico[]) {
+    setServicios(nuevos)
     setErrores([])
+    if (!nuevos.length) {
+      setDias(null)
+      setDia(null)
+      setHora(null)
+      return
+    }
     setBuscando(true)
-    traerDisponibilidad(s.id)
-      .then(setDias)
+    traerDisponibilidad(nuevos.map((s) => s.id))
+      .then((d) => {
+        setDias(d)
+        const horarios = d.find((x) => x.fecha === dia)?.horarios ?? []
+        if (!horarios.length) setDia(null)
+        if (!hora || !horarios.includes(hora)) setHora(null)
+      })
       .catch((e) => setErrores(mensajes(e, 'No se pudieron traer los horarios.')))
       .finally(() => setBuscando(false))
   }
 
+  const hayServicio = servicios.length > 0
   const opcionesDia = useMemo(
-    () => (servicio && dias ? dias : diasVacios(Math.min(portal?.ventanaReservaDias ?? 14, 60))),
-    [servicio, dias, portal],
+    () => (hayServicio && dias ? dias : diasVacios(Math.min(portal?.ventanaReservaDias ?? 14, 60))),
+    [hayServicio, dias, portal],
   )
   const libres = opcionesDia.find((d) => d.fecha === dia)?.horarios ?? []
   const manana = libres.filter((h) => h < '13:00')
@@ -96,7 +108,7 @@ export function Reservar() {
   const telefonoValido = normalizarTelefono(telefono)
   const errorTelefono = telefono.trim() && !telefonoValido.ok ? telefonoValido.error : null
   const telefonoMostrado = telefonoValido.ok ? telefonoLegible(telefonoValido.valor) : telefono.trim()
-  const completo = Boolean(servicio && dia && hora && nombre.trim().length >= 2 && telefonoValido.ok)
+  const completo = Boolean(hayServicio && dia && hora && nombre.trim().length >= 2 && telefonoValido.ok)
 
   function continuar(e: FormEvent) {
     e.preventDefault()
@@ -108,12 +120,12 @@ export function Reservar() {
   }
 
   async function confirmar() {
-    if (!servicio || !dia || !hora) return
+    if (!hayServicio || !dia || !hora) return
     setEnviando(true)
     setErrores([])
     try {
       const turno = await pedirTurno({
-        servicioId: servicio.id,
+        servicioIds: servicios.map((s) => s.id),
         fechaHora: fechaDelDia(dia, hora).toISOString(),
         nombre,
         telefono,
@@ -126,7 +138,7 @@ export function Reservar() {
     } catch (error) {
       setErrores(mensajes(error, 'No se pudo pedir el turno. Probá de nuevo.'))
       // si el horario se ocupó mientras tanto, se actualizan los libres
-      traerDisponibilidad(servicio.id).then(setDias).catch(() => undefined)
+      traerDisponibilidad(servicios.map((s) => s.id)).then(setDias).catch(() => undefined)
     } finally {
       setEnviando(false)
     }
@@ -135,7 +147,7 @@ export function Reservar() {
   function otroTurno() {
     setPedido(null)
     setRevisando(false)
-    setServicio(null)
+    setServicios([])
     setDias(null)
     setDia(null)
     setHora(null)
@@ -179,7 +191,7 @@ export function Reservar() {
     )
   }
 
-  if (revisando && servicio && dia && hora) {
+  if (revisando && hayServicio && dia && hora) {
     return (
       <Hoja negocio={portal.negocio}>
         <section className="reserva-revision">
@@ -190,18 +202,22 @@ export function Reservar() {
           <Ornamento />
           <div className="reserva-resumen">
             <dl>
-              <dt>Servicio</dt>
+              <dt>{servicios.length > 1 ? 'Servicios' : 'Servicio'}</dt>
               <dd>
-                {servicio.nombre}
-                <span className="reserva-resumen-detalle">
-                  {duracion(servicio.duracionMin)} · {precioPublico(servicio)}
-                </span>
-                {servicio.descripcion && <span className="reserva-resumen-detalle">{servicio.descripcion}</span>}
-                {servicio.esCombo && (
-                  <span className="reserva-resumen-detalle">
-                    Incluye: {servicio.incluye.map((s) => s.nombre.toLowerCase()).join(' · ')}
+                {servicios.map((servicio) => (
+                  <span key={servicio.id} className="reserva-resumen-servicio">
+                    {servicio.nombre}
+                    <span className="reserva-resumen-detalle">
+                      {duracion(servicio.duracionMin)} · {precioPublico(servicio)}
+                    </span>
+                    {servicio.esCombo && (
+                      <span className="reserva-resumen-detalle">
+                        Incluye: {servicio.incluye.map((s) => s.nombre.toLowerCase()).join(' · ')}
+                      </span>
+                    )}
                   </span>
-                )}
+                ))}
+                {servicios.length > 1 && <span className="reserva-resumen-detalle">{totalPublico(servicios)}</span>}
               </dd>
               <dt>Día y hora</dt>
               <dd>
@@ -260,19 +276,32 @@ export function Reservar() {
             </h2>
             {portal.servicios.length ? (
               <>
-                <BuscadorServicio servicios={portal.servicios} elegido={servicio} alElegir={elegirServicio} />
-                {servicio?.descripcion && <p className="servicio-descripcion">{servicio.descripcion}</p>}
-                {servicio?.esCombo && (
-                  <p className="servicio-descripcion">
-                    Incluye {servicio.incluye.length} servicios ·{' '}
-                    <button type="button" className="enlace enlace-en-texto" onClick={() => setViendoCombo(true)}>
-                      Ver detalle
-                    </button>
-                  </p>
-                )}
-                {viendoCombo && servicio?.esCombo && (
-                  <DetalleCombo combo={servicio} onCerrar={() => setViendoCombo(false)} />
-                )}
+                <ServiciosElegidos
+                  servicios={servicios}
+                  datos={(s) => `${duracion(s.duracionMin)} · ${precioPublico(s)}`}
+                  alQuitar={(s) => cambiarServicios(servicios.filter((x) => x.id !== s.id))}
+                  total={totalPublico(servicios)}
+                  detalle={(s) => (
+                    <>
+                      {s.descripcion && <p className="servicio-descripcion">{s.descripcion}</p>}
+                      {s.esCombo && (
+                        <p className="servicio-descripcion">
+                          Incluye {s.incluye.length} servicios ·{' '}
+                          <button type="button" className="enlace enlace-en-texto" onClick={() => setViendoCombo(s)}>
+                            Ver detalle
+                          </button>
+                        </p>
+                      )}
+                    </>
+                  )}
+                />
+                <BuscadorServicio
+                  servicios={portal.servicios}
+                  elegidos={servicios.map((s) => s.id)}
+                  alElegir={(s) => cambiarServicios([...servicios, s])}
+                  datos={(s) => `${duracion(s.duracionMin)} · ${precioPublico(s)}`}
+                />
+                {viendoCombo && <DetalleCombo combo={viendoCombo} onCerrar={() => setViendoCombo(null)} />}
               </>
             ) : (
               <p className="reserva-nota">Por ahora no hay servicios para reservar online.</p>
@@ -280,7 +309,7 @@ export function Reservar() {
           </section>
 
           {/* 02 — Día y horario */}
-          <section className={`reserva-paso${servicio ? '' : ' reserva-paso-bloqueado'}`}>
+          <section className={`reserva-paso${hayServicio ? '' : ' reserva-paso-bloqueado'}`}>
             <h2 className="reserva-paso-titulo">
               <span>02</span> ¿Qué día y a qué hora?
             </h2>
@@ -291,7 +320,7 @@ export function Reservar() {
                 <label htmlFor="reserva-dia">Día</label>
                 <select
                   id="reserva-dia"
-                  disabled={!servicio || buscando}
+                  disabled={!hayServicio || buscando}
                   value={dia ?? ''}
                   onChange={(e) => {
                     setDia(e.target.value || null)
@@ -375,7 +404,7 @@ export function Reservar() {
             <p className="reserva-nota">
               {errorTelefono
                 ? 'Revisá el WhatsApp: tiene que ser un número válido para poder seguir.'
-                : 'Elegí el servicio, el día y la hora, y completá tu nombre y WhatsApp.'}
+                : 'Elegí al menos un servicio, el día y la hora, y completá tu nombre y WhatsApp.'}
             </p>
           )}
         </div>

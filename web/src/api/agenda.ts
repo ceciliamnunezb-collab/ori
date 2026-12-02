@@ -125,7 +125,18 @@ export async function traerHorariosParaReprogramar(turno: TurnoAgenda) {
     profesionalId: turno.profesionalId,
     duracionMin: String(turno.duracionMin),
   })
-  return (await api<{ dias: { fecha: string; horarios: string[] }[] }>(`/agenda/horarios-libres?${q}`)).dias
+  return (await api<{ dias: DiaConHorarios[] }>(`/agenda/horarios-libres/reprogramar?${q}`)).dias
+}
+
+export interface DiaConHorarios {
+  fecha: string // "2026-12-04"
+  horarios: string[] // ["09:00", "09:30", ...]
+}
+
+// Días que se atienden, con los horarios libres para un turno nuevo de esa duración
+export async function traerHorariosParaTurnoNuevo(profesionalId: string, duracionMin: number) {
+  const q = new URLSearchParams({ profesionalId, duracionMin: String(duracionMin) })
+  return (await api<{ dias: DiaConHorarios[] }>(`/agenda/horarios-libres?${q}`)).dias
 }
 
 // Mover el turno a otro día u hora (sigue en el mismo estado)

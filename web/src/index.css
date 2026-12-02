@@ -3181,3 +3181,68 @@ a {
   line-height: 21px;
   color: var(--tinta-suave);
 }
+
+/* Servicios elegidos (portal y Nuevo turno): uno por línea con su × */
+.elegidos ul {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.elegidos li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.elegidos-fila {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.elegidos-nombre {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+}
+
+.elegidos-datos {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+
+.elegidos-quitar {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--tinta-suave);
+  cursor: pointer;
+}
+
+.elegidos-quitar:hover {
+  color: var(--alerta);
+}
+
+.elegidos .servicio-descripcion {
+  margin-top: 6px;
+}
+
+.elegidos-total {
+  margin: -4px 0 16px;
+  font-size: 14px;
+  text-align: right;
+}
+
+/* Revisión del pedido: un renglón por servicio */
+.reserva-resumen-servicio {
+  display: block;
+}
+
+.reserva-resumen-servicio + .reserva-resumen-servicio {
+  margin-top: 10px;
+}
