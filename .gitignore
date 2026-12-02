@@ -56,3 +56,6 @@ pids
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 /generated/prisma
+
+# Resguardos de la base (tienen datos de clientes: no se suben)
+/resguardos
