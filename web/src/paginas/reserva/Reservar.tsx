@@ -5,13 +5,14 @@
 // confirma desde la agenda.
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Campo } from '../../componentes/Campo'
+import { CampoTelefono } from '../../componentes/CampoTelefono'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
 import { BandaNegocio } from '../../componentes/BandaNegocio'
 import { PieRevelado } from '../../componentes/PieRevelado'
 import { AvisoError } from '../../componentes/Avisos'
 import { ErrorApi } from '../../api/cliente'
 import { SITIO } from '../../sitio'
-import type { Negocio } from '../../api/negocio'
+import { telefonoLegible, type Negocio } from '../../api/negocio'
 import {
   fechaDelDia,
   pedirTurno,
@@ -23,6 +24,7 @@ import {
 } from '../../api/portal'
 import { BuscadorServicio } from './BuscadorServicio'
 import { duracion, precioPublico, type ServicioPublico } from './servicioPublico'
+import { normalizarTelefono } from '../../api/telefono'
 
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
@@ -86,10 +88,17 @@ export function Reservar() {
   const libres = opcionesDia.find((d) => d.fecha === dia)?.horarios ?? []
   const manana = libres.filter((h) => h < '13:00')
   const tarde = libres.filter((h) => h >= '13:00')
-  const completo = Boolean(servicio && dia && hora && nombre.trim() && telefono.trim())
+  // El WhatsApp se valida en el momento: el aviso aparece al salir del campo
+  // (o al tocar Continuar) y no deja seguir hasta que sea válido
+  const [telefonoTocado, setTelefonoTocado] = useState(false)
+  const telefonoValido = normalizarTelefono(telefono)
+  const errorTelefono = telefono.trim() && !telefonoValido.ok ? telefonoValido.error : null
+  const telefonoMostrado = telefonoValido.ok ? telefonoLegible(telefonoValido.valor) : telefono.trim()
+  const completo = Boolean(servicio && dia && hora && nombre.trim().length >= 2 && telefonoValido.ok)
 
   function continuar(e: FormEvent) {
     e.preventDefault()
+    setTelefonoTocado(true)
     if (!completo) return
     setErrores([])
     setRevisando(true)
@@ -157,7 +166,7 @@ export function Reservar() {
           </p>
           <p className="reserva-nota">
             Tu turno queda <strong>pendiente</strong> hasta que lo confirmemos. Te escribimos por WhatsApp al{' '}
-            {telefono}.
+            {telefonoMostrado}.
           </p>
           <button type="button" className="boton boton-secundario" onClick={otroTurno}>
             Pedir otro turno
@@ -193,7 +202,7 @@ export function Reservar() {
               <dt>A nombre de</dt>
               <dd>
                 {nombre.trim()}
-                <span className="reserva-resumen-detalle">WhatsApp {telefono.trim()}</span>
+                <span className="reserva-resumen-detalle">WhatsApp {telefonoMostrado}</span>
               </dd>
               {comentario.trim() && (
                 <>
@@ -307,14 +316,15 @@ export function Reservar() {
             </h2>
             <div className="campos-en-linea">
               <Campo etiqueta="Nombre y apellido" autoComplete="name" maxLength={80} value={nombre} onChange={(e) => setNombre(e.target.value)} disabled={!hora} />
-              <Campo
+              <CampoTelefono
                 etiqueta="WhatsApp"
-                type="tel"
                 autoComplete="tel"
-                placeholder="341 555 1234"
                 value={telefono}
                 onChange={(e) => setTelefono(e.target.value)}
+                onBlur={() => setTelefonoTocado(true)}
                 disabled={!hora}
+                aria-invalid={Boolean(telefonoTocado && errorTelefono)}
+                ayuda={telefonoTocado && errorTelefono ? errorTelefono : undefined}
               />
             </div>
             <Campo
@@ -335,11 +345,17 @@ export function Reservar() {
 
         <div className="reserva-continuar">
           <AvisoError errores={errores} />
-          <button className="boton boton-principal" disabled={!completo}>
+          <button className="boton boton-principal" disabled={!completo && !errorTelefono}>
             Continuar
             <Flecha />
           </button>
-          {!completo && <p className="reserva-nota">Elegí el servicio, el día y la hora, y completá tu nombre y WhatsApp.</p>}
+          {!completo && (
+            <p className="reserva-nota">
+              {errorTelefono
+                ? 'Revisá el WhatsApp: tiene que ser un número válido para poder seguir.'
+                : 'Elegí el servicio, el día y la hora, y completá tu nombre y WhatsApp.'}
+            </p>
+          )}
         </div>
       </form>
     </Hoja>

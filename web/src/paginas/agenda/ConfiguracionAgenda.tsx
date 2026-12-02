@@ -14,6 +14,7 @@ import {
   type Franja,
 } from '../../api/configuracion'
 import { Campo } from '../../componentes/Campo'
+import { CampoTelefono } from '../../componentes/CampoTelefono'
 import { EVENTO_NEGOCIO, guardarNegocio, telefonoLegible, traerNegocio, type DatosNegocio, MAX_DIRECCIONES } from '../../api/negocio'
 import { AvisoError, AvisoOk } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
@@ -171,7 +172,7 @@ function Negocio() {
           )}
         </div>
         <div className="campos-en-linea">
-          <Campo etiqueta="WhatsApp / teléfono" type="tel" placeholder="341 555 1234" value={d.telefono ?? ''} onChange={(e) => cambiar('telefono', e.target.value)} />
+          <CampoTelefono etiqueta="WhatsApp / teléfono" value={d.telefono ?? ''} onChange={(e) => cambiar('telefono', e.target.value)} />
           <Campo etiqueta="Email" type="email" value={d.email ?? ''} onChange={(e) => cambiar('email', e.target.value)} />
         </div>
         <div className="campos-en-linea">

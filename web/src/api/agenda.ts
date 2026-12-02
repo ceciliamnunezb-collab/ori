@@ -102,6 +102,36 @@ export async function buscarClientes(texto: string) {
   return (await api<{ clientes: Cliente[] }>(`/agenda/clientes?buscar=${encodeURIComponent(texto)}`)).clientes
 }
 
+// Turnos que esperan confirmación (los que pidieron las clientas desde el
+// portal): de hoy a dos meses, los que todavía no empezaron
+export const EVENTO_TURNOS = 'ori:turnos-actualizados'
+
+export async function traerPendientes() {
+  const hoy = new Date()
+  const r = await api<{ turnos: TurnoAgenda[] }>(
+    `/agenda/turnos?desde=${aFechaIso(hoy)}&hasta=${aFechaIso(sumarDias(hoy, 60))}`,
+  )
+  const ahora = Date.now()
+  return r.turnos
+    .filter((t) => t.estado === 'PENDIENTE' && new Date(t.fechaHora).getTime() > ahora)
+    .sort((a, b) => a.fechaHora.localeCompare(b.fechaHora))
+}
+
+// Días que se atienden, con los horarios libres para mover este turno
+export async function traerHorariosParaReprogramar(turno: TurnoAgenda) {
+  const q = new URLSearchParams({
+    turnoId: turno.id,
+    profesionalId: turno.profesionalId,
+    duracionMin: String(turno.duracionMin),
+  })
+  return (await api<{ dias: { fecha: string; horarios: string[] }[] }>(`/agenda/horarios-libres?${q}`)).dias
+}
+
+// Mover el turno a otro día u hora (sigue en el mismo estado)
+export function reprogramarTurno(id: string, fechaHora: Date) {
+  return api(`/turnos/${id}/reprogramar`, { metodo: 'POST', cuerpo: { fechaHora: fechaHora.toISOString() } })
+}
+
 export type Accion = 'confirmar' | 'rechazar' | 'cancelar' | 'inasistencia'
 
 export function cambiarEstado(id: string, accion: Accion) {

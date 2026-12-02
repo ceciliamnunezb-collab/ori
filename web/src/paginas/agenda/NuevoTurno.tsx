@@ -14,6 +14,7 @@ import {
   type Servicio,
 } from '../../api/agenda'
 import { Campo } from '../../componentes/Campo'
+import { CampoTelefono } from '../../componentes/CampoTelefono'
 import { AvisoError } from '../../componentes/Avisos'
 import { Flecha } from '../../componentes/Ornamentos'
 import { PanelLateral } from '../../componentes/PanelLateral'
@@ -188,10 +189,9 @@ export function NuevoTurno({ profesionalId, diaInicial, onCerrar, onCreado }: Pr
             {nueva && (
               <div className="clienta-nueva">
                 <Campo etiqueta="Nombre" value={nueva.nombre} onChange={(e) => setNueva({ ...nueva, nombre: e.target.value })} />
-                <Campo
+                <CampoTelefono
                   etiqueta="Teléfono"
-                  type="tel"
-                  ayuda="Con la característica, por ejemplo 341 555 1234."
+                  ayuda="Característica y número, por ejemplo 341 555 1234."
                   value={nueva.telefono}
                   onChange={(e) => setNueva({ ...nueva, telefono: e.target.value })}
                 />

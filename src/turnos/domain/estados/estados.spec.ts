@@ -16,6 +16,22 @@ const turnoEn = (estado: EstadoTurno) =>
   });
 
 describe('Ciclo de vida del turno (State)', () => {
+  it('Pendiente se puede reprogramar y sigue Pendiente', () => {
+    const t = turnoEn(new Pendiente());
+    const nueva = new Date(2026, 11, 4, 14, 0);
+    t.reprogramar(nueva);
+    expect(t.getFechaHora).toEqual(nueva);
+    expect(t.nombreEstado).toBe('PENDIENTE');
+  });
+
+  it('Confirmado se puede reprogramar y sigue Confirmado', () => {
+    const t = turnoEn(new Confirmado());
+    const nueva = new Date(2026, 11, 4, 15, 0);
+    t.reprogramar(nueva);
+    expect(t.getFechaHora).toEqual(nueva);
+    expect(t.nombreEstado).toBe('CONFIRMADO');
+  });
+
   it('Confirmado -> Completado al completar', () => {
     const t = turnoEn(new Confirmado());
     t.completar();

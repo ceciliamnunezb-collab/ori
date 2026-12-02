@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import { api, ErrorApi } from '../api/cliente'
 import { PantallaAcceso } from '../componentes/PantallaAcceso'
 import { Flecha } from '../componentes/Ornamentos'
-import { Campo } from '../componentes/Campo'
+import { CampoClave } from '../componentes/CampoClave'
 import { AvisoError, AvisoOk } from '../componentes/Avisos'
 
 export function RestablecerClave() {
@@ -56,18 +56,16 @@ export function RestablecerClave() {
         <>
           <form onSubmit={enviar}>
             <AvisoError errores={errores} />
-            <Campo
+            <CampoClave
               etiqueta="Clave nueva"
-              type="password"
               autoComplete="new-password"
               ayuda="Al menos 8 caracteres, con una letra y un número."
               required
               value={clave}
               onChange={(e) => setClave(e.target.value)}
             />
-            <Campo
+            <CampoClave
               etiqueta="Repetí la clave"
-              type="password"
               autoComplete="new-password"
               required
               value={repetida}

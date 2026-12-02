@@ -120,3 +120,24 @@ describe('Pedir un turno desde el portal', () => {
     expect(r.valor).toHaveLength(31);
   });
 });
+
+describe('Horarios para reprogramar', () => {
+  it('no cuenta al propio turno que se mueve', async () => {
+    const { servicio } = preparar([
+      {
+        turnoId: 't1',
+        inicio: fechaLocal('2026-12-07', '10:00'),
+        duracionMin: 60,
+      },
+    ]);
+    const dias = await servicio.horariosParaReprogramar('p1', 60, 't1', ahora);
+    expect(dias[0].horarios).toContain('10:00');
+    const otros = await servicio.horariosParaReprogramar(
+      'p1',
+      60,
+      'otro',
+      ahora,
+    );
+    expect(otros[0].horarios).not.toContain('10:00');
+  });
+});

@@ -9,6 +9,7 @@ import { useSesion } from '../../sesion/contexto'
 import { CampoTexto } from '../../componentes/CampoTexto'
 import { HistorialCliente } from '../../componentes/HistorialCliente'
 import { Campo } from '../../componentes/Campo'
+import { CampoTelefono } from '../../componentes/CampoTelefono'
 import { AvisoError } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
 import { Grilla, type Columna } from '../../componentes/Grilla'
@@ -178,11 +179,10 @@ function FormularioClienta({
       <form onSubmit={guardar} className="formulario">
         <AvisoError errores={errores} />
         <Campo etiqueta="Nombre" required value={d.nombre} onChange={(e) => cambiar('nombre', e.target.value)} />
-        <Campo
+        <CampoTelefono
           etiqueta="Teléfono"
-          type="tel"
           required
-          ayuda="Con la característica, por ejemplo 341 555 1234. Se guarda en formato internacional."
+          ayuda="Característica y número, por ejemplo 341 555 1234."
           value={d.telefono}
           onChange={(e) => cambiar('telefono', e.target.value)}
         />

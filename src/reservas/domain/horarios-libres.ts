@@ -21,6 +21,7 @@ export interface Bloqueo {
 }
 
 export interface Ocupado {
+  turnoId?: string;
   inicio: Date;
   duracionMin: number;
 }

@@ -26,9 +26,22 @@ export const traerNegocio = async () => (await api<{ negocio: Negocio | null }>(
 export const guardarNegocio = (datos: DatosNegocio) => api('/negocio', { metodo: 'PUT', cuerpo: datos })
 
 // +5493415551234 -> 341 555-1234
+// Características de 3 cifras de Argentina; la de Buenos Aires (11) tiene 2
+// y el resto, 4. Sirve para cortar el número donde corresponde.
+const CARACTERISTICAS_3 = new Set(
+  '220 221 223 230 236 237 249 260 261 263 264 266 280 291 294 297 298 299 336 341 342 343 345 348 351 353 358 362 364 370 376 379 380 381 383 385 387 388'.split(' '),
+)
+
+// "+5491145678542" -> "+54 11 4567-8542"; "+5493411113695" -> "+54 341 111-3695"
 export function telefonoLegible(t: string) {
-  const m = /^\+549(\d{3})(\d{3})(\d{4})$/.exec(t)
-  return m ? `${m[1]} ${m[2]}-${m[3]}` : t
+  const m = /^\+549(\d{10})$/.exec(t)
+  if (!m) return t
+  const d = m[1]
+  const largo = d.startsWith('11') ? 2 : CARACTERISTICAS_3.has(d.slice(0, 3)) ? 3 : 4
+  const area = d.slice(0, largo)
+  const numero = d.slice(largo)
+  const corte = numero.length - 4
+  return `+54 ${area} ${numero.slice(0, corte)}-${numero.slice(corte)}`
 }
 
 // WhatsApp usa el número sin el +
