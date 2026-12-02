@@ -35,6 +35,18 @@ function preparar(ocupados: Ocupado[] = []) {
           precio: 15000,
           visibilidadPrecio: 'PUBLICO' as const,
         },
+        {
+          id: 's2',
+          nombre: 'Brushing',
+          descripcion: null,
+          esCombo: false,
+          incluye: [],
+          vigenteHasta: null,
+          categoria: 'Peinados',
+          duracionMin: 30,
+          precio: 9000,
+          visibilidadPrecio: 'PUBLICO' as const,
+        },
       ]),
     franjas: () =>
       Promise.resolve([
@@ -108,6 +120,26 @@ describe('Pedir un turno desde el portal', () => {
     expect(r.exito).toBe(false);
   });
 
+  it('con varios servicios, el turno dura la suma y los lleva a todos', async () => {
+    const { servicio, comandos } = preparar();
+    const r = await servicio.pedir(
+      pedido({ servicioId: undefined, servicioIds: ['s1', 's2'] }),
+      ahora,
+    );
+    expect(r.valor?.servicio).toBe('Corte + Brushing');
+    expect(comandos[0]).toMatchObject({
+      duracionMin: 90,
+      servicioIds: ['s1', 's2'],
+    });
+  });
+
+  it('la disponibilidad de varios servicios usa la duración sumada', async () => {
+    const { servicio } = preparar();
+    const r = await servicio.disponibilidad(['s1', 's2'], ahora);
+    // atiende 9 a 13: un turno de 90 min empieza a las 11:30 como muy tarde
+    expect(r.valor?.[0].horarios.at(-1)).toBe('11:30');
+  });
+
   it('rechaza un servicio que no está activo', async () => {
     const { servicio } = preparar();
     const r = await servicio.pedir(pedido({ servicioId: 'otro' }), ahora);
@@ -116,7 +148,7 @@ describe('Pedir un turno desde el portal', () => {
 
   it('la disponibilidad trae los días de la ventana con sus horarios', async () => {
     const { servicio } = preparar();
-    const r = await servicio.disponibilidad('s1', ahora);
+    const r = await servicio.disponibilidad(['s1'], ahora);
     expect(r.valor?.[0]).toEqual({
       fecha: '2026-12-07',
       horarios: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00'],
@@ -134,14 +166,9 @@ describe('Horarios para reprogramar', () => {
         duracionMin: 60,
       },
     ]);
-    const dias = await servicio.horariosParaReprogramar('p1', 60, 't1', ahora);
+    const dias = await servicio.horariosParaAgenda('p1', 60, 't1', ahora);
     expect(dias[0].horarios).toContain('10:00');
-    const otros = await servicio.horariosParaReprogramar(
-      'p1',
-      60,
-      'otro',
-      ahora,
-    );
+    const otros = await servicio.horariosParaAgenda('p1', 60, 'otro', ahora);
     expect(otros[0].horarios).not.toContain('10:00');
   });
 });

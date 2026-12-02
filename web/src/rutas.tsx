@@ -8,6 +8,9 @@ import { Inicio } from './paginas/Inicio'
 import { Reservar } from './paginas/reserva/Reservar'
 import { MiCuenta } from './paginas/MiCuenta'
 import { Proximamente } from './paginas/Proximamente'
+import { Notificaciones } from './paginas/notificaciones/Notificaciones'
+import { ClientesInactivos } from './paginas/reportes/ClientesInactivos'
+import { Ocupacion } from './paginas/reportes/Ocupacion'
 import { Agenda } from './paginas/agenda/Agenda'
 import { ConfiguracionAgenda } from './paginas/agenda/ConfiguracionAgenda'
 import { Usuarios } from './paginas/seguridad/Usuarios'
@@ -27,6 +30,9 @@ const CON_PANTALLA = [
   '/servicios',
   '/reportes/ingresos',
   '/auditoria',
+  '/notificaciones',
+  '/reportes/clientes-inactivos',
+  '/reportes/ocupacion',
   '/seguridad/usuarios',
   '/seguridad/grupos',
 ]
@@ -105,6 +111,30 @@ export const router = createBrowserRouter([
         element: (
           <RutaProtegida permiso="COB_CONSULTAR">
             <Ingresos />
+          </RutaProtegida>
+        ),
+      },
+      {
+        path: 'reportes/clientes-inactivos',
+        element: (
+          <RutaProtegida permiso="CLI_GESTIONAR">
+            <ClientesInactivos />
+          </RutaProtegida>
+        ),
+      },
+      {
+        path: 'reportes/ocupacion',
+        element: (
+          <RutaProtegida permiso="TUR_VER">
+            <Ocupacion />
+          </RutaProtegida>
+        ),
+      },
+      {
+        path: 'notificaciones',
+        element: (
+          <RutaProtegida permiso="NOT_VER">
+            <Notificaciones />
           </RutaProtegida>
         ),
       },

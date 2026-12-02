@@ -1,5 +1,6 @@
 // src/reservas/application/portal-reservas.service.ts
-// Portal público: la clienta pide un turno sin cuenta.
+// Portal público: la clienta pide un turno sin cuenta, con uno o más
+// servicios (la duración del turno es la suma de sus duraciones, RN-14).
 // El turno lo crea el mismo caso de uso que la agenda, con origen "cliente":
 // el Factory Method lo hace nacer PENDIENTE y el validador (Strategy) aplica
 // las mismas reglas que a cualquier turno.
@@ -54,19 +55,24 @@ export class PortalReservasService {
     });
   }
 
-  // Los días de la ventana, cada uno con sus horarios libres para el servicio
+  // Los días de la ventana, cada uno con sus horarios libres para los
+  // servicios elegidos (uno o más)
   async disponibilidad(
-    servicioId: string,
+    servicioIds: string[],
     ahora = new Date(),
   ): Promise<ResultadoOperacion<DiaLibre[]>> {
     const profesionalId = await this.repo.profesionalDelPortal();
     if (!profesionalId) return ResultadoOperacion.fallo([NO_DISPONIBLE]);
-    const servicio = await this.servicio(profesionalId, servicioId);
-    if (!servicio) {
+    const servicios = await this.servicios(profesionalId, servicioIds);
+    if (!servicios) {
       return ResultadoOperacion.fallo(['Ese servicio no está disponible.']);
     }
     return ResultadoOperacion.ok(
-      await this.calcular(profesionalId, servicio, ahora),
+      await this.calcular(
+        profesionalId,
+        { duracionMin: sumar(servicios) },
+        ahora,
+      ),
     );
   }
 
@@ -79,13 +85,14 @@ export class PortalReservasService {
 
     const profesionalId = await this.repo.profesionalDelPortal();
     if (!profesionalId) return ResultadoOperacion.fallo([NO_DISPONIBLE]);
-    const servicio = await this.servicio(profesionalId, pedido.servicioId);
-    if (!servicio) {
+    const servicios = await this.servicios(profesionalId, pedido.servicioIds);
+    if (!servicios) {
       return ResultadoOperacion.fallo(['Ese servicio no está disponible.']);
     }
+    const duracionMin = sumar(servicios);
 
     // El horario tiene que seguir libre (alguien pudo tomarlo recién)
-    const dias = await this.calcular(profesionalId, servicio, ahora);
+    const dias = await this.calcular(profesionalId, { duracionMin }, ahora);
     const libre = dias
       .find((d) => d.fecha === claveDia(pedido.fechaHora))
       ?.horarios.includes(claveHora(pedido.fechaHora));
@@ -104,8 +111,8 @@ export class PortalReservasService {
       profesionalId,
       clienteId,
       fechaHora: pedido.fechaHora,
-      duracionMin: servicio.duracionMin,
-      servicioIds: [servicio.id],
+      duracionMin,
+      servicioIds: servicios.map((s) => s.id),
       observaciones: pedido.comentario ?? undefined,
     });
     if (!resultado.exito || !resultado.valor) {
@@ -113,30 +120,33 @@ export class PortalReservasService {
     }
     const turno = resultado.valor;
     return ResultadoOperacion.ok({
-      servicio: servicio.nombre,
+      servicio: servicios.map((s) => s.nombre).join(' + '),
       fechaHora: turno.getFechaHora,
       duracionMin: turno.getDuracionMin,
       estado: turno.nombreEstado,
     });
   }
 
-  // Para reprogramar desde la agenda: los horarios libres de un turno de
-  // cierta duración, sin contar al propio turno (que se va a mover)
-  async horariosParaReprogramar(
+  // Desde la agenda (turno nuevo o reprogramar): los horarios libres para
+  // cierta duración. Al reprogramar no se cuenta al propio turno.
+  async horariosParaAgenda(
     profesionalId: string,
     duracionMin: number,
-    excluirTurnoId: string,
+    excluirTurnoId?: string,
     ahora = new Date(),
   ): Promise<DiaLibre[]> {
     return this.calcular(profesionalId, { duracionMin }, ahora, excluirTurnoId);
   }
 
-  private async servicio(
+  // Los servicios elegidos, si todos se ofrecen; si alguno no, null
+  private async servicios(
     profesionalId: string,
-    servicioId: string,
-  ): Promise<ServicioPortal | undefined> {
-    const servicios = await this.repo.serviciosActivos(profesionalId);
-    return servicios.find((s) => s.id === servicioId);
+    ids: string[],
+  ): Promise<ServicioPortal[] | null> {
+    if (ids.length === 0) return null;
+    const activos = await this.repo.serviciosActivos(profesionalId);
+    const elegidos = ids.map((id) => activos.find((s) => s.id === id));
+    return elegidos.every(Boolean) ? (elegidos as ServicioPortal[]) : null;
   }
 
   private async calcular(
@@ -168,3 +178,6 @@ export class PortalReservasService {
     });
   }
 }
+
+const sumar = (servicios: ServicioPortal[]) =>
+  servicios.reduce((total, s) => total + s.duracionMin, 0);

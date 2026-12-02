@@ -110,6 +110,20 @@ export function Marco() {
                 </li>
               ))}
           </ul>
+          {opciones.some((o) => o.grupo === 'reportes') && (
+            <>
+              <p className="menu-rotulo menu-rotulo-grupo">Reportes</p>
+              <ul className="menu-ajustes">
+                {opciones
+                  .filter((o) => o.grupo === 'reportes')
+                  .map(({ ruta, titulo }) => (
+                    <li key={ruta}>
+                      <NavLink to={ruta}>{titulo}</NavLink>
+                    </li>
+                  ))}
+              </ul>
+            </>
+          )}
           {opciones.some((o) => o.grupo === 'ajustes') && (
             <>
               <p className="menu-rotulo menu-rotulo-grupo">Configuración</p>

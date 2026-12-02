@@ -1,8 +1,12 @@
 // src/reportes/reportes.controller.ts
 // GET /reportes/ingresos?desde=2026-11-01&hasta=2026-11-30&medioPago=&servicioId=&agrupar=dia
 // "hasta" incluye ese día. Exige COB_CONSULTAR (solo el Administrador).
+// GET /reportes/clientes-inactivos?dias=60&soloHabituales=true (CLI_GESTIONAR)
+// GET /reportes/ocupacion?desde=2026-12-01&hasta=2026-12-31 (TUR_VER)
 import { BadRequestException, Controller, Get, Query } from '@nestjs/common';
 import { ReporteIngresosUseCase } from './application/reporte-ingresos.use-case';
+import { ReporteInactivosUseCase } from './application/reporte-inactivos.use-case';
+import { ReporteOcupacionUseCase } from './application/reporte-ocupacion.use-case';
 import { exigirExito, leerFecha } from '../comun/respuestas-http';
 import {
   RequierePermiso,
@@ -12,7 +16,61 @@ import type { Usuario } from '../seguridad/domain/usuario';
 
 @Controller('reportes')
 export class ReportesController {
-  constructor(private readonly ingresos: ReporteIngresosUseCase) {}
+  constructor(
+    private readonly ingresos: ReporteIngresosUseCase,
+    private readonly inactivos: ReporteInactivosUseCase,
+    private readonly ocupacion: ReporteOcupacionUseCase,
+  ) {}
+
+  @RequierePermiso('TUR_VER')
+  @Get('ocupacion')
+  async reporteOcupacion(
+    @UsuarioActual() usuario: Usuario,
+    @Query('desde') desde?: string,
+    @Query('hasta') hasta?: string,
+  ) {
+    const hoy = new Date();
+    const inicio =
+      leerFecha(desde, 'desde') ??
+      new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+    const ultimo =
+      leerFecha(hasta, 'hasta') ??
+      new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
+    const fin = new Date(
+      ultimo.getFullYear(),
+      ultimo.getMonth(),
+      ultimo.getDate() + 1,
+    );
+    const reporte = exigirExito(
+      await this.ocupacion.ejecutar(profesionalDe(usuario), inicio, fin),
+      'El reporte',
+    );
+    return {
+      ok: true,
+      desde: inicio,
+      hasta: fin,
+      generado: new Date(),
+      reporte,
+    };
+  }
+
+  @RequierePermiso('CLI_GESTIONAR')
+  @Get('clientes-inactivos')
+  async reporteInactivos(
+    @UsuarioActual() usuario: Usuario,
+    @Query('dias') dias?: string,
+    @Query('soloHabituales') soloHabituales?: string,
+  ) {
+    const reporte = exigirExito(
+      await this.inactivos.ejecutar(
+        profesionalDe(usuario),
+        dias ? Number(dias) : 60,
+        soloHabituales !== 'false',
+      ),
+      'El reporte',
+    );
+    return { ok: true, generado: new Date(), reporte };
+  }
 
   @RequierePermiso('COB_CONSULTAR')
   @Get('ingresos')

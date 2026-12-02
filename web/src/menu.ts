@@ -3,6 +3,7 @@
 // controlar el permiso en cada pedido (ocultar el botón no alcanza).
 import {
   Bell,
+  ChartColumn,
   CalendarDays,
   Contact,
   House,
@@ -11,6 +12,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Users,
+  UserX,
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
@@ -22,8 +24,9 @@ export interface OpcionMenu {
   permiso?: string // sin permiso: la ve cualquier usuario con sesión
   descripcion: string
   // "dia": lo de todos los días (va también en el Inicio);
+  // "reportes": información para decidir (solo en el menú);
   // "ajustes": configuración y control (solo en el menú)
-  grupo: 'dia' | 'ajustes'
+  grupo: 'dia' | 'reportes' | 'ajustes'
 }
 
 export const MENU: OpcionMenu[] = [
@@ -58,7 +61,7 @@ export const MENU: OpcionMenu[] = [
     icono: Wallet,
     permiso: 'COB_CONSULTAR',
     descripcion: 'Cuánto entró por período, por servicio y por medio de pago.',
-    grupo: 'dia',
+    grupo: 'reportes',
   },
   {
     ruta: '/notificaciones',
@@ -67,6 +70,22 @@ export const MENU: OpcionMenu[] = [
     permiso: 'NOT_VER',
     descripcion: 'Recordatorios y seguimientos para mandar por WhatsApp.',
     grupo: 'dia',
+  },
+  {
+    ruta: '/reportes/clientes-inactivos',
+    titulo: 'Clientes inactivos',
+    icono: UserX,
+    permiso: 'CLI_GESTIONAR',
+    descripcion: 'Quiénes venían y hace tiempo que no vuelven.',
+    grupo: 'reportes',
+  },
+  {
+    ruta: '/reportes/ocupacion',
+    titulo: 'Ocupación de la agenda',
+    icono: ChartColumn,
+    permiso: 'TUR_VER',
+    descripcion: 'Qué parte del horario de atención se usó con turnos.',
+    grupo: 'reportes',
   },
   {
     ruta: '/agenda/configuracion',

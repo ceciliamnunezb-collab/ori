@@ -29,22 +29,28 @@ export class ReglaDisponibilidad implements ReglaValidacion {
       return Resultado.error('El profesional no atiende ese día.');
     }
 
-    // 3. ¿La hora del turno cae dentro de alguna franja?
-    const horaTurno = this.formatearHora(fecha); // "14:30"
+    // 3. ¿El turno entra completo en alguna franja? Empieza después de que
+    //    abre y termina antes de que cierra (RN-13). Un turno de 2 h a las
+    //    14:30 no entra en la franja de 9 a 15 aunque empiece dentro de ella.
+    const inicio = fecha.getHours() * 60 + fecha.getMinutes();
+    const fin = inicio + turno.getDuracionMin;
     const entraEnAlgunaFranja = franjas.some(
-      (f) => horaTurno >= f.horaInicio && horaTurno <= f.horaFin,
+      (f) =>
+        inicio >= this.minutos(f.horaInicio) && fin <= this.minutos(f.horaFin),
     );
 
     if (!entraEnAlgunaFranja) {
-      return Resultado.error('El horario está fuera del horario de atención.');
+      return Resultado.error(
+        'El turno no entra completo en el horario de atención.',
+      );
     }
 
     return Resultado.ok();
   }
 
-  private formatearHora(fecha: Date): string {
-    const horas = fecha.getHours().toString().padStart(2, '0');
-    const minutos = fecha.getMinutes().toString().padStart(2, '0');
-    return `${horas}:${minutos}`;
+  // "14:30" -> 870
+  private minutos(hora: string): number {
+    const [h, m] = hora.split(':').map(Number);
+    return h * 60 + (m || 0);
   }
 }

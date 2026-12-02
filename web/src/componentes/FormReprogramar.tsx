@@ -6,12 +6,11 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { AvisoError } from './Avisos'
 import { Flecha } from './Ornamentos'
 import { ErrorApi } from '../api/cliente'
+import { SelectorDiaHora } from './SelectorDiaHora'
 import {
   aFechaIso,
-  DIAS,
   EVENTO_TURNOS,
   hora,
-  MESES,
   reprogramarTurno,
   traerHorariosParaReprogramar,
   type TurnoAgenda,
@@ -24,12 +23,6 @@ const fechaDe = (fecha: string, h = '00:00') => {
   const [hh, mm] = h.split(':').map(Number)
   return new Date(a, m - 1, d, hh, mm)
 }
-const fechaCorta = (fecha: string) => {
-  const f = fechaDe(fecha)
-  const dia = DIAS[f.getDay()].slice(0, 3)
-  return `${dia[0].toUpperCase()}${dia.slice(1)} ${f.getDate()} de ${MESES[f.getMonth()]}`
-}
-
 export function FormReprogramar({
   turno,
   alTerminar,
@@ -64,10 +57,6 @@ export function FormReprogramar({
       })
   }, [turno])
 
-  const libres = dias?.find((d) => d.fecha === fecha)?.horarios ?? []
-  const manana = libres.filter((h) => h < '13:00')
-  const tarde = libres.filter((h) => h >= '13:00')
-
   async function guardar(e: FormEvent) {
     e.preventDefault()
     if (!fecha || !horaNueva) return
@@ -87,53 +76,14 @@ export function FormReprogramar({
   return (
     <form className="reprogramar" onSubmit={guardar}>
       <AvisoError errores={errores} />
-      {dias === null ? (
-        <p className="reprogramar-nota">Buscando horarios libres…</p>
-      ) : dias.length === 0 ? (
-        <p className="reprogramar-nota">No hay horarios libres en los próximos días.</p>
-      ) : (
-        <div className="campos-en-linea">
-          <div className="campo">
-            <label htmlFor={`rep-dia-${turno.id}`}>Nuevo día</label>
-            <select
-              id={`rep-dia-${turno.id}`}
-              required
-              value={fecha}
-              onChange={(e) => {
-                setFecha(e.target.value)
-                setHoraNueva('')
-              }}
-            >
-              <option value="">Elegí un día</option>
-              {dias.map((d) => (
-                <option key={d.fecha} value={d.fecha}>
-                  {fechaCorta(d.fecha)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="campo">
-            <label htmlFor={`rep-hora-${turno.id}`}>Nueva hora</label>
-            <select id={`rep-hora-${turno.id}`} required disabled={!fecha} value={horaNueva} onChange={(e) => setHoraNueva(e.target.value)}>
-              <option value="">Elegí la hora</option>
-              {manana.length > 0 && (
-                <optgroup label="Mañana">
-                  {manana.map((h) => (
-                    <option key={h}>{h}</option>
-                  ))}
-                </optgroup>
-              )}
-              {tarde.length > 0 && (
-                <optgroup label="Tarde">
-                  {tarde.map((h) => (
-                    <option key={h}>{h}</option>
-                  ))}
-                </optgroup>
-              )}
-            </select>
-          </div>
-        </div>
-      )}
+      <SelectorDiaHora
+        idBase={`rep-${turno.id}`}
+        dias={dias}
+        fecha={fecha}
+        hora={horaNueva}
+        alCambiarFecha={setFecha}
+        alCambiarHora={setHoraNueva}
+      />
       <div className="reprogramar-acciones">
         <button className="boton boton-primario" disabled={enviando || !fecha || !horaNueva}>
           {enviando ? 'Guardando…' : 'Reprogramar'}
