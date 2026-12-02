@@ -117,6 +117,16 @@ export async function traerPendientes() {
     .sort((a, b) => a.fechaHora.localeCompare(b.fechaHora))
 }
 
+// Días que se atienden, con los horarios libres para mover este turno
+export async function traerHorariosParaReprogramar(turno: TurnoAgenda) {
+  const q = new URLSearchParams({
+    turnoId: turno.id,
+    profesionalId: turno.profesionalId,
+    duracionMin: String(turno.duracionMin),
+  })
+  return (await api<{ dias: { fecha: string; horarios: string[] }[] }>(`/agenda/horarios-libres?${q}`)).dias
+}
+
 // Mover el turno a otro día u hora (sigue en el mismo estado)
 export function reprogramarTurno(id: string, fechaHora: Date) {
   return api(`/turnos/${id}/reprogramar`, { metodo: 'POST', cuerpo: { fechaHora: fechaHora.toISOString() } })

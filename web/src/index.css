@@ -2996,6 +2996,12 @@ a {
   gap: 16px;
 }
 
+.reprogramar-nota {
+  margin: 0 0 var(--space-4);
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
 .reprogramar-acciones {
   display: flex;
   align-items: center;

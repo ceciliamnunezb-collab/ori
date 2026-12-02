@@ -116,9 +116,10 @@ export class PrismaPortalRepository implements IPortalRepository {
           lte: hasta,
         },
       },
-      select: { fechaHora: true, duracionMin: true },
+      select: { id: true, fechaHora: true, duracionMin: true },
     });
     return filas.map((t) => ({
+      turnoId: t.id,
       inicio: t.fechaHora,
       duracionMin: t.duracionMin,
     }));

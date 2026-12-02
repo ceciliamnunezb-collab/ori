@@ -120,6 +120,17 @@ export class PortalReservasService {
     });
   }
 
+  // Para reprogramar desde la agenda: los horarios libres de un turno de
+  // cierta duración, sin contar al propio turno (que se va a mover)
+  async horariosParaReprogramar(
+    profesionalId: string,
+    duracionMin: number,
+    excluirTurnoId: string,
+    ahora = new Date(),
+  ): Promise<DiaLibre[]> {
+    return this.calcular(profesionalId, { duracionMin }, ahora, excluirTurnoId);
+  }
+
   private async servicio(
     profesionalId: string,
     servicioId: string,
@@ -130,8 +141,9 @@ export class PortalReservasService {
 
   private async calcular(
     profesionalId: string,
-    servicio: ServicioPortal,
+    servicio: Pick<ServicioPortal, 'duracionMin'>,
     ahora: Date,
+    excluirTurnoId?: string,
   ): Promise<DiaLibre[]> {
     const config = await this.repo.configuracion(profesionalId);
     const hasta = new Date(ahora);
@@ -149,7 +161,10 @@ export class PortalReservasService {
       maxSimultaneos: config.maxSimultaneos,
       franjas,
       bloqueos,
-      ocupados,
+      // al reprogramar, el propio turno no ocupa lugar
+      ocupados: excluirTurnoId
+        ? ocupados.filter((o) => o.turnoId !== excluirTurnoId)
+        : ocupados,
     });
   }
 }
