@@ -18,9 +18,19 @@ export type DatosClienta = Omit<Clienta, 'id' | 'cantidadTurnos' | 'ultimoTurno'
 
 export type Visibilidad = 'PUBLICO' | 'OCULTO' | 'A_CONSULTAR'
 
+// Servicio que incluye un combo
+export interface ServicioIncluido {
+  id: string
+  nombre: string
+  descripcion: string | null
+  duracionMin: number
+  precio: number | null
+}
+
 export interface ServicioAbm {
   id: string
   nombre: string
+  descripcion: string | null
   categoria: string | null
   duracionMin: number
   precio: number | null
@@ -28,9 +38,16 @@ export interface ServicioAbm {
   diasSeguimiento: number | null
   activo: boolean
   cantidadTurnos: number
+  esCombo: boolean
+  incluye: ServicioIncluido[]
+  enCombos: string[] // nombres de los combos que lo incluyen
+  vigenteDesde: string | null // "2026-12-01"
+  vigenteHasta: string | null
 }
 
-export type DatosServicio = Omit<ServicioAbm, 'id' | 'cantidadTurnos'>
+export type DatosServicio = Omit<ServicioAbm, 'id' | 'cantidadTurnos' | 'incluye' | 'enCombos'> & {
+  incluye: string[] // ids, en orden
+}
 
 // Una visita en la ficha de la clienta
 export interface Visita {
@@ -59,8 +76,5 @@ export const crearServicio = (d: DatosServicio) => api<{ id: string }>('/servici
 export const modificarServicio = (id: string, d: DatosServicio) => api(`/servicios/${id}`, { metodo: 'PUT', cuerpo: d })
 export const eliminarServicio = (id: string) => api(`/servicios/${id}`, { metodo: 'DELETE' })
 
-// +5493415551234 -> 341 555-1234 (solo para mostrar)
-export function telefonoLegible(t: string) {
-  const m = /^\+549(\d{3})(\d{3})(\d{4})$/.exec(t)
-  return m ? `${m[1]} ${m[2]}-${m[3]}` : t
-}
+// Teléfono para mostrar: mismo formato en toda la app
+export { telefonoLegible } from './negocio'

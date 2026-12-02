@@ -34,6 +34,7 @@ export class PrismaFuenteIngresos implements IFuenteIngresos {
       fechaHora: c.fechaHora,
       importe: c.importe.toNumber(),
       medioPago: c.medioPago,
+      transferenciaVerificada: c.transferenciaVerificada,
       clienta: c.turno.cliente.nombre,
       servicios: c.turno.turnoServicios.map((ts) => ({
         id: ts.servicioId,

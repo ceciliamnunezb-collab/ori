@@ -184,7 +184,7 @@ function FormularioClienta({
           required
           ayuda="Característica y número, por ejemplo 341 555 1234."
           value={d.telefono}
-          onChange={(e) => cambiar('telefono', e.target.value)}
+          alCambiar={(v) => cambiar('telefono', v)}
         />
         <Campo
           etiqueta="Email"

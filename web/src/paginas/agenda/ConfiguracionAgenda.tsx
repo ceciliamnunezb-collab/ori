@@ -172,7 +172,7 @@ function Negocio() {
           )}
         </div>
         <div className="campos-en-linea">
-          <CampoTelefono etiqueta="WhatsApp / teléfono" value={d.telefono ?? ''} onChange={(e) => cambiar('telefono', e.target.value)} />
+          <CampoTelefono etiqueta="WhatsApp / teléfono" value={d.telefono ?? ''} alCambiar={(v) => cambiar('telefono', v)} />
           <Campo etiqueta="Email" type="email" value={d.email ?? ''} onChange={(e) => cambiar('email', e.target.value)} />
         </div>
         <div className="campos-en-linea">

@@ -13,6 +13,13 @@ export interface CobroVista {
   turnoId: string;
   cliente: string;
   servicios: string[];
+  transferenciaVerificada: boolean;
+}
+
+// Lo justo para saber si una transferencia se puede marcar como recibida
+export interface PagoDelTurno {
+  medioPago: MedioPago;
+  transferenciaVerificada: boolean;
 }
 
 export interface ICobroRepository {
@@ -24,4 +31,6 @@ export interface ICobroRepository {
     seguimiento: Notificacion | null,
   ): Promise<void>;
   listarPorPeriodo(desde: Date, hasta: Date): Promise<CobroVista[]>;
+  buscarPagoDelTurno(turnoId: string): Promise<PagoDelTurno | null>;
+  marcarTransferenciaVerificada(turnoId: string): Promise<void>;
 }

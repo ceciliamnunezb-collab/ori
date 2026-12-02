@@ -104,7 +104,7 @@ export function Ingresos() {
     },
     { titulo: 'Clienta', orden: (d) => d.clienta, celda: (d) => d.clienta },
     { titulo: 'Servicios', orden: (d) => d.servicios, celda: (d) => d.servicios },
-    { titulo: 'Medio', orden: (d) => d.medioPago, celda: (d) => MEDIOS[d.medioPago] },
+    { titulo: 'Medio', orden: (d) => d.medioPago, celda: (d) => (d.porVerificar ? `${MEDIOS[d.medioPago]} (a verificar)` : MEDIOS[d.medioPago]) },
     { titulo: 'Importe', orden: (d) => d.importe, celda: (d) => pesos(d.importe) },
   ]
 
@@ -210,6 +210,14 @@ export function Ingresos() {
               <dt>Promedio por cobro</dt>
               <dd>{pesos(r.promedio)}</dd>
             </div>
+            {r.porVerificar.cantidad > 0 && (
+              <div>
+                <dt>Transferencias a verificar</dt>
+                <dd>
+                  {pesos(r.porVerificar.total)} <small>({r.porVerificar.cantidad})</small>
+                </dd>
+              </div>
+            )}
           </dl>
 
           {r.cantidad === 0 ? (

@@ -25,7 +25,11 @@ export interface TurnoAgenda {
     duracionMin: number;
     precio: number | null;
   }[];
-  cobro: { importe: number; medioPago: string } | null;
+  cobro: {
+    importe: number;
+    medioPago: string;
+    transferenciaVerificada: boolean;
+  } | null;
 }
 
 export interface ServicioAgenda {
@@ -33,6 +37,7 @@ export interface ServicioAgenda {
   nombre: string;
   duracionMin: number;
   precio: number | null; // null = "a consultar" (RN-05)
+  esCombo: boolean;
 }
 
 export interface ClienteAgenda {

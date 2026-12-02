@@ -8,7 +8,6 @@ import { ReglaTurnoConfirmado } from '../../turnos/domain/cierre/regla-turno-con
 import { ReglaHorarioAlcanzado } from '../../turnos/domain/cierre/regla-horario-alcanzado';
 import { ReglaImportePositivo } from '../../turnos/domain/cierre/regla-importe-positivo';
 import { ReglaMedioPagoAdmitido } from '../../turnos/domain/cierre/regla-medio-pago-admitido';
-import { ReglaTransferenciaVerificada } from '../../turnos/domain/cierre/regla-transferencia-verificada';
 import { ICobroRepository } from '../domain/puertos/cobro-repository.port';
 import { GenerarSeguimientoService } from '../../notificaciones/application/generar-seguimiento.service';
 import { IDatosNotificacionRepository } from '../../notificaciones/domain/puertos/datos-notificacion.port';
@@ -35,6 +34,8 @@ function armar(turno: Turno | null) {
       cierres.push({ cobro, turno: t, seguimiento });
     },
     listarPorPeriodo: async () => [],
+    buscarPagoDelTurno: () => Promise.resolve(null),
+    marcarTransferenciaVerificada: async () => {},
   };
   const datos: IDatosNotificacionRepository = {
     buscarCliente: async () => ({
@@ -50,7 +51,6 @@ function armar(turno: Turno | null) {
     new ReglaHorarioAlcanzado(),
     new ReglaImportePositivo(),
     new ReglaMedioPagoAdmitido(),
-    new ReglaTransferenciaVerificada(),
   ]);
   const uc = new RegistrarCobroUseCase(
     turnos,

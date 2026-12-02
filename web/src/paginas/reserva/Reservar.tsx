@@ -23,6 +23,7 @@ import {
   type TurnoPedido,
 } from '../../api/portal'
 import { BuscadorServicio } from './BuscadorServicio'
+import { DetalleCombo } from './DetalleCombo'
 import { duracion, precioPublico, type ServicioPublico } from './servicioPublico'
 import { normalizarTelefono } from '../../api/telefono'
 
@@ -49,6 +50,7 @@ export function Reservar() {
   const [errorPortal, setErrorPortal] = useState<string[]>([])
 
   const [servicio, setServicio] = useState<ServicioPublico | null>(null)
+  const [viendoCombo, setViendoCombo] = useState(false)
   const [dias, setDias] = useState<DiaLibre[] | null>(null)
   const [buscando, setBuscando] = useState(false)
   const [dia, setDia] = useState<string | null>(null)
@@ -194,6 +196,12 @@ export function Reservar() {
                 <span className="reserva-resumen-detalle">
                   {duracion(servicio.duracionMin)} · {precioPublico(servicio)}
                 </span>
+                {servicio.descripcion && <span className="reserva-resumen-detalle">{servicio.descripcion}</span>}
+                {servicio.esCombo && (
+                  <span className="reserva-resumen-detalle">
+                    Incluye: {servicio.incluye.map((s) => s.nombre.toLowerCase()).join(' · ')}
+                  </span>
+                )}
               </dd>
               <dt>Día y hora</dt>
               <dd>
@@ -251,7 +259,21 @@ export function Reservar() {
               <span>01</span> ¿Qué te querés hacer?
             </h2>
             {portal.servicios.length ? (
-              <BuscadorServicio servicios={portal.servicios} elegido={servicio} alElegir={elegirServicio} />
+              <>
+                <BuscadorServicio servicios={portal.servicios} elegido={servicio} alElegir={elegirServicio} />
+                {servicio?.descripcion && <p className="servicio-descripcion">{servicio.descripcion}</p>}
+                {servicio?.esCombo && (
+                  <p className="servicio-descripcion">
+                    Incluye {servicio.incluye.length} servicios ·{' '}
+                    <button type="button" className="enlace enlace-en-texto" onClick={() => setViendoCombo(true)}>
+                      Ver detalle
+                    </button>
+                  </p>
+                )}
+                {viendoCombo && servicio?.esCombo && (
+                  <DetalleCombo combo={servicio} onCerrar={() => setViendoCombo(false)} />
+                )}
+              </>
             ) : (
               <p className="reserva-nota">Por ahora no hay servicios para reservar online.</p>
             )}
@@ -320,7 +342,7 @@ export function Reservar() {
                 etiqueta="WhatsApp"
                 autoComplete="tel"
                 value={telefono}
-                onChange={(e) => setTelefono(e.target.value)}
+                alCambiar={setTelefono}
                 onBlur={() => setTelefonoTocado(true)}
                 disabled={!hora}
                 aria-invalid={Boolean(telefonoTocado && errorTelefono)}

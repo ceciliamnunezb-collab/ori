@@ -1,5 +1,6 @@
 // src/reservas/infrastructure/prisma-portal.repository.ts
 import { Injectable } from '@nestjs/common';
+import { vigenteHoy } from '../../comun/vigencia';
 import { PrismaService } from '../../prisma/prisma.service';
 import type {
   ConfiguracionPortal,
@@ -54,15 +55,35 @@ export class PrismaPortalRepository implements IPortalRepository {
   // RF05.2 / RN-12: solo los activos. El precio se manda solo si es público.
   async serviciosActivos(profesionalId: string): Promise<ServicioPortal[]> {
     const filas = await this.prisma.servicio.findMany({
-      where: { profesionalId, activo: true },
-      include: { categoria: { select: { nombre: true } } },
-      orderBy: [{ categoria: { nombre: 'asc' } }, { nombre: 'asc' }],
+      where: { profesionalId, activo: true, ...vigenteHoy() },
+      include: {
+        categoria: { select: { nombre: true } },
+        componentes: {
+          orderBy: { orden: 'asc' },
+          include: {
+            servicio: { select: { nombre: true, descripcion: true } },
+          },
+        },
+      },
+      // Los combos primero; después, por categoría y nombre
+      orderBy: [
+        { esCombo: 'desc' },
+        { categoria: { nombre: 'asc' } },
+        { nombre: 'asc' },
+      ],
     });
     return filas.map((s) => ({
       id: s.id,
       nombre: s.nombre,
-      categoria: s.categoria?.nombre ?? null,
+      descripcion: s.descripcion,
+      // Los combos se agrupan aparte en el portal
+      categoria: s.esCombo ? 'Combos' : (s.categoria?.nombre ?? null),
       duracionMin: s.duracionMin,
+      esCombo: s.esCombo,
+      incluye: s.componentes.map((c) => c.servicio),
+      vigenteHasta: s.vigenteHasta
+        ? s.vigenteHasta.toISOString().slice(0, 10)
+        : null,
       visibilidadPrecio: s.visibilidadPrecio,
       precio:
         s.visibilidadPrecio === 'PUBLICO' && s.precio !== null

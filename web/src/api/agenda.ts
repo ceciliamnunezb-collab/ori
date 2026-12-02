@@ -20,7 +20,7 @@ export interface TurnoAgenda {
   observaciones: string | null
   cliente: { id: string; nombre: string; telefono: string }
   servicios: ServicioDelTurno[]
-  cobro: { importe: number; medioPago: string } | null
+  cobro: { importe: number; medioPago: string; transferenciaVerificada: boolean } | null
   simultaneos: number
   maxSimultaneos: number
 }
@@ -30,6 +30,7 @@ export interface Servicio {
   nombre: string
   duracionMin: number
   precio: number | null
+  esCombo: boolean
 }
 
 export interface Cliente {
@@ -166,4 +167,9 @@ export interface DatosCobro {
 
 export function registrarCobro(turnoId: string, datos: DatosCobro) {
   return api(`/turnos/${turnoId}/cobro`, { metodo: 'POST', cuerpo: datos })
+}
+
+// La transferencia que se registró sin verificar ya llegó
+export function marcarTransferenciaRecibida(turnoId: string) {
+  return api(`/turnos/${turnoId}/cobro/transferencia-verificada`, { metodo: 'POST' })
 }

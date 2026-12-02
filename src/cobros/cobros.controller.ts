@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { RegistrarCobroUseCase } from './application/registrar-cobro.use-case';
 import { ConsultarCobrosUseCase } from './application/consultar-cobros.use-case';
+import { VerificarTransferenciaUseCase } from './application/verificar-transferencia.use-case';
 import { PrecioInformado } from './domain/calculador-importe';
 import { exigirExito, leerFecha } from '../comun/respuestas-http';
 import { RequierePermiso } from '../seguridad/presentation/decoradores';
@@ -30,7 +31,20 @@ export class CobrosController {
   constructor(
     private readonly registrarCobro: RegistrarCobroUseCase,
     private readonly consultarCobros: ConsultarCobrosUseCase,
+    private readonly verificarTransferencia: VerificarTransferenciaUseCase,
   ) {}
+
+  // POST /turnos/:id/cobro/transferencia-verificada — llegó la transferencia
+  @RequierePermiso('COB_REGISTRAR')
+  @Post('turnos/:id/cobro/transferencia-verificada')
+  @HttpCode(HttpStatus.OK)
+  async marcarTransferencia(@Param('id', ParseUUIDPipe) id: string) {
+    exigirExito(
+      await this.verificarTransferencia.ejecutar(id),
+      'El cobro de ese turno',
+    );
+    return { ok: true };
+  }
 
   // POST /turnos/:id/cobro — ECU-02 Registrar Cobro del Turno
   @RequierePermiso('COB_REGISTRAR')

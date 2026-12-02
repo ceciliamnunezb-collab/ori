@@ -1,5 +1,6 @@
 // Datos del negocio: se muestran al pie de cada pantalla.
 import { api } from './cliente'
+import { OTRO_PAIS, paisDe } from './telefono'
 
 // Un lugar donde atiende; la aclaración dice cuándo (ej.: "Martes y jueves")
 export interface Direccion {
@@ -33,15 +34,25 @@ const CARACTERISTICAS_3 = new Set(
 )
 
 // "+5491145678542" -> "+54 11 4567-8542"; "+5493411113695" -> "+54 341 111-3695"
+// Los de otros países: "+59899123456" -> "+598 9912 3456"
 export function telefonoLegible(t: string) {
   const m = /^\+549(\d{10})$/.exec(t)
-  if (!m) return t
+  if (!m) return extranjeroLegible(t)
   const d = m[1]
   const largo = d.startsWith('11') ? 2 : CARACTERISTICAS_3.has(d.slice(0, 3)) ? 3 : 4
   const area = d.slice(0, largo)
   const numero = d.slice(largo)
   const corte = numero.length - 4
   return `+54 ${area} ${numero.slice(0, corte)}-${numero.slice(corte)}`
+}
+
+function extranjeroLegible(t: string) {
+  if (!/^\+\d{8,15}$/.test(t)) return t
+  const pais = paisDe(t)
+  const codigo = pais === OTRO_PAIS ? '' : pais
+  const resto = t.slice(1 + codigo.length)
+  const grupos = resto.match(/.{1,4}(?=(.{4})*$)/g) ?? [resto]
+  return codigo ? `+${codigo} ${grupos.join(' ')}` : t
 }
 
 // WhatsApp usa el número sin el +

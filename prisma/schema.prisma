@@ -116,18 +116,43 @@ model Servicio {
   profesionalId     String            @map("profesional_id") @db.Uuid
   categoriaId       String?           @map("categoria_id") @db.Uuid // opcional
   nombre            String
+  descripcion       String?           // qué es o qué incluye; se muestra como detalle (portal, carta)
   duracionMin       Int               @map("duracion_min")
   precio            Decimal?          @db.Decimal(10, 2) // nullable: "a consultar" (RN-05)
   visibilidadPrecio VisibilidadPrecio @default(PUBLICO) @map("visibilidad_precio")
   activo            Boolean           @default(true) // solo activos en el portal (RF05.2, RN-12)
   diasSeguimiento   Int?              @map("dias_seguimiento") // días hasta el seguimiento post-servicio (RF-01.3, RN-07)
+  esCombo           Boolean           @default(false) @map("es_combo") // Composite: agrupa otros servicios con precio propio
+  vigenteDesde      DateTime?         @map("vigente_desde") @db.Date // opcional: desde cuándo se ofrece (combos de temporada)
+  vigenteHasta      DateTime?         @map("vigente_hasta") @db.Date // opcional: hasta cuándo se ofrece
 
   profesional    Profesional        @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
   categoria      ServicioCategoria? @relation(fields: [categoriaId], references: [id])
   turnoServicios TurnoServicio[]
+  componentes    ComboServicio[]    @relation("ComboComponentes") // si es combo: lo que incluye
+  enCombos       ComboServicio[]    @relation("ServicioEnCombos") // combos que lo incluyen
 
   @@index([profesionalId])
   @@map("servicio")
+}
+
+// ------------------------------------------------------------
+//  COMBO_SERVICIO
+//  Servicios que incluye un combo, en orden. Un combo solo incluye
+//  servicios simples (no otros combos). Un servicio incluido en un
+//  combo no se puede eliminar (RESTRICT).
+// ------------------------------------------------------------
+model ComboServicio {
+  comboId    String @map("combo_id") @db.Uuid
+  servicioId String @map("servicio_id") @db.Uuid
+  orden      Int
+
+  combo    Servicio @relation("ComboComponentes", fields: [comboId], references: [id], onDelete: Cascade)
+  servicio Servicio @relation("ServicioEnCombos", fields: [servicioId], references: [id], onDelete: Restrict)
+
+  @@id([comboId, servicioId])
+  @@index([servicioId])
+  @@map("combo_servicio")
 }
 
 // ------------------------------------------------------------

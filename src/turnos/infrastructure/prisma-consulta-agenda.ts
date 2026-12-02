@@ -2,6 +2,7 @@
 // Adaptador de lectura de la agenda: una sola consulta con los datos
 // relacionados (cliente, servicios y cobro), lista para mostrar.
 import { Injectable } from '@nestjs/common';
+import { vigenteHoy } from '../../comun/vigencia';
 import { PrismaService } from '../../prisma/prisma.service';
 import type {
   ClienteAgenda,
@@ -31,7 +32,13 @@ export class PrismaConsultaAgenda implements IConsultaAgenda {
       include: {
         cliente: { select: { id: true, nombre: true, telefono: true } },
         turnoServicios: { include: { servicio: true } },
-        cobro: { select: { importe: true, medioPago: true } },
+        cobro: {
+          select: {
+            importe: true,
+            medioPago: true,
+            transferenciaVerificada: true,
+          },
+        },
       },
     });
     return filas.map((f) => ({
@@ -52,21 +59,26 @@ export class PrismaConsultaAgenda implements IConsultaAgenda {
         ),
       })),
       cobro: f.cobro
-        ? { importe: f.cobro.importe.toNumber(), medioPago: f.cobro.medioPago }
+        ? {
+            importe: f.cobro.importe.toNumber(),
+            medioPago: f.cobro.medioPago,
+            transferenciaVerificada: f.cobro.transferenciaVerificada,
+          }
         : null,
     }));
   }
 
   async serviciosActivos(): Promise<ServicioAgenda[]> {
     const filas = await this.prisma.servicio.findMany({
-      where: { activo: true },
-      orderBy: { nombre: 'asc' },
+      where: { activo: true, ...vigenteHoy() },
+      orderBy: [{ esCombo: 'desc' }, { nombre: 'asc' }],
     });
     return filas.map((f) => ({
       id: f.id,
       nombre: f.nombre,
       duracionMin: f.duracionMin,
       precio: precioVisible(f.precio, f.visibilidadPrecio),
+      esCombo: f.esCombo,
     }));
   }
 

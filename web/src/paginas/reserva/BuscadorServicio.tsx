@@ -22,7 +22,7 @@ export function BuscadorServicio({
 
   const filtrados = useMemo(() => {
     const t = sinTildes(texto.trim())
-    return servicios.filter((s) => !t || sinTildes(`${s.nombre} ${s.categoria ?? ''}`).includes(t))
+    return servicios.filter((s) => !t || sinTildes(`${s.nombre} ${s.categoria ?? ''} ${s.descripcion ?? ''}`).includes(t))
   }, [servicios, texto])
 
   // Agrupados por categoría, en el orden en que aparecen

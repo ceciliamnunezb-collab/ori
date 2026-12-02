@@ -1173,6 +1173,11 @@ a {
   color: var(--tinta-suave);
 }
 
+/* Algo quedó por resolver: turno sin cerrar, transferencia sin verificar */
+.sin-cerrar {
+  color: var(--ambar-texto);
+}
+
 .turno-nota {
   margin-top: 8px !important;
   font-family: var(--serif);
@@ -1186,6 +1191,13 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 20px;
+}
+
+/* Cobrar / Llegó la transferencia: en su propia línea, debajo de los enlaces */
+.turno-accion-principal {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: inherit;
 }
 
 /* ---------- Panel lateral ---------- */
@@ -2963,8 +2975,13 @@ a {
 }
 
 .campo-telefono-pais {
-  font-size: 18px;
+  flex: 0 0 auto;
+  width: auto;
+  font-size: 16px;
   color: var(--tinta-suave);
+  border: 0 !important;
+  background: transparent;
+  padding-right: 4px;
 }
 
 .campo-telefono input {
@@ -3044,4 +3061,123 @@ a {
 .direcciones-negocio {
   align-self: stretch;
   width: 100%;
+}
+
+/* Descripción de un servicio: en el portal y en la lista de servicios */
+.servicio-descripcion {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.grilla-descripcion {
+  display: block;
+  max-width: 46ch;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--tinta-suave);
+}
+
+/* Servicios: los dos botones de la cabecera */
+.cabecera-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Combo: lista de lo que incluye */
+.combo-incluye ul {
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.combo-incluye li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linea);
+  font-size: 15px;
+}
+
+.combo-incluye-nombre {
+  flex: 1;
+  min-width: 0;
+}
+
+.combo-incluye-datos {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+
+.combo-quitar {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--tinta-suave);
+  cursor: pointer;
+}
+
+.combo-quitar:hover {
+  color: var(--alerta);
+}
+
+/* "Ver detalle" dentro de una línea de texto */
+.enlace-en-texto {
+  padding: 0;
+  font-size: inherit;
+  letter-spacing: 0.08em;
+  vertical-align: baseline;
+}
+
+/* Detalle de un combo (portal) */
+.detalle-combo-intro {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-style: italic;
+}
+
+.detalle-combo {
+  margin: 8px 0 24px;
+  padding: 0;
+  list-style: none;
+  counter-reset: combo;
+}
+
+.detalle-combo li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  row-gap: 4px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--linea);
+  counter-increment: combo;
+}
+
+.detalle-combo li::before {
+  content: counter(combo, decimal-leading-zero);
+  grid-row: span 2;
+  font-size: 12px;
+  color: var(--ambar-texto);
+  padding-top: 3px;
+}
+
+.detalle-combo-nombre {
+  font-family: var(--serif);
+  font-size: 19px;
+}
+
+.detalle-combo-texto {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--tinta-suave);
 }

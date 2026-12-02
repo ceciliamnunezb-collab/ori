@@ -4,10 +4,14 @@ export type Visibilidad = 'PUBLICO' | 'OCULTO' | 'A_CONSULTAR'
 export interface ServicioPublico {
   id: string
   nombre: string
+  descripcion: string | null // qué es o qué incluye
   categoria: string | null
   duracionMin: number
   precio: number | null
   visibilidadPrecio: Visibilidad
+  esCombo: boolean
+  incluye: { nombre: string; descripcion: string | null }[] // si es combo
+  vigenteHasta: string | null // "2026-12-31"
 }
 
 export const sinTildes = (s: string) =>

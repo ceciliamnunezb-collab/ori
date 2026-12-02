@@ -26,6 +26,10 @@ function preparar(ocupados: Ocupado[] = []) {
         {
           id: 's1',
           nombre: 'Corte',
+          descripcion: null,
+          esCombo: false,
+          incluye: [],
+          vigenteHasta: null,
           categoria: 'Peluquería',
           duracionMin: 60,
           precio: 15000,
