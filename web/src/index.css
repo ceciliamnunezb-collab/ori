@@ -3246,3 +3246,102 @@ a {
 .reserva-resumen-servicio + .reserva-resumen-servicio {
   margin-top: 10px;
 }
+
+/* ---------- Notificaciones ---------- */
+.bajada {
+  max-width: 62ch;
+  margin: 0 0 var(--space-4);
+  color: var(--tinta-suave);
+}
+
+.vacio {
+  margin: var(--space-6) 0;
+  color: var(--tinta-suave);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.notificaciones-grupo {
+  margin-top: var(--space-6);
+}
+
+.notificaciones-tipo {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--pino);
+}
+
+.notificaciones-tipo small {
+  margin-left: 6px;
+  font-family: var(--fuente);
+  font-size: 13px;
+  color: var(--ambar-texto);
+}
+
+.notificaciones {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notificacion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.notificacion-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.notificacion-cliente {
+  font-family: var(--serif);
+  font-size: 21px;
+}
+
+.notificacion-telefono,
+.notificacion-fecha {
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+
+.notificacion-fecha {
+  margin: 0;
+}
+
+.notificacion-mensaje {
+  align-self: stretch;
+  width: 100%;
+  max-width: 72ch;
+  padding: 10px 12px;
+  border: 1px solid var(--linea);
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--tinta);
+  resize: vertical;
+}
+
+.notificacion-texto {
+  max-width: 72ch;
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  white-space: pre-line;
+}

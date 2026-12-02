@@ -8,6 +8,7 @@ import { Inicio } from './paginas/Inicio'
 import { Reservar } from './paginas/reserva/Reservar'
 import { MiCuenta } from './paginas/MiCuenta'
 import { Proximamente } from './paginas/Proximamente'
+import { Notificaciones } from './paginas/notificaciones/Notificaciones'
 import { Agenda } from './paginas/agenda/Agenda'
 import { ConfiguracionAgenda } from './paginas/agenda/ConfiguracionAgenda'
 import { Usuarios } from './paginas/seguridad/Usuarios'
@@ -27,6 +28,7 @@ const CON_PANTALLA = [
   '/servicios',
   '/reportes/ingresos',
   '/auditoria',
+  '/notificaciones',
   '/seguridad/usuarios',
   '/seguridad/grupos',
 ]
@@ -105,6 +107,14 @@ export const router = createBrowserRouter([
         element: (
           <RutaProtegida permiso="COB_CONSULTAR">
             <Ingresos />
+          </RutaProtegida>
+        ),
+      },
+      {
+        path: 'notificaciones',
+        element: (
+          <RutaProtegida permiso="NOT_VER">
+            <Notificaciones />
           </RutaProtegida>
         ),
       },
