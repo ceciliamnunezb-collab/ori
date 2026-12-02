@@ -107,8 +107,11 @@ export function RegistrarCobro({ turno, onCerrar, onCobrado }: Props) {
           {medioPago === 'TRANSFERENCIA' && (
             <label className="opcion">
               <input type="checkbox" checked={verificada} onChange={(e) => setVerificada(e.target.checked)} />
-              <span className="opcion-nombre">Verifiqué que la transferencia llegó</span>
+              <span className="opcion-nombre">La transferencia ya llegó</span>
             </label>
+          )}
+          {medioPago === 'TRANSFERENCIA' && !verificada && (
+            <p className="ayuda">Si todavía no llegó, dejalo sin tildar: queda en la agenda como transferencia a verificar.</p>
           )}
         </fieldset>
 

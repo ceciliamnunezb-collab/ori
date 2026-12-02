@@ -14,6 +14,7 @@ describe('Validación de servicios', () => {
     expect(r.errores).toEqual([]);
     expect(r.datos).toEqual({
       nombre: 'Corte',
+      descripcion: null,
       categoria: 'Cortes',
       duracionMin: 40,
       precio: 15000,
@@ -21,6 +22,19 @@ describe('Validación de servicios', () => {
       diasSeguimiento: 20,
       activo: true,
     });
+  });
+
+  it('guarda la descripción sin espacios de más y la limita a 500', () => {
+    expect(
+      validarServicio({ ...base, descripcion: '  Lavado, secado y brushing ' })
+        .datos.descripcion,
+    ).toBe('Lavado, secado y brushing');
+    expect(
+      validarServicio({ ...base, descripcion: '   ' }).datos.descripcion,
+    ).toBeNull();
+    expect(
+      validarServicio({ ...base, descripcion: 'x'.repeat(501) }).errores,
+    ).toContain('La descripción puede tener hasta 500 caracteres.');
   });
 
   it('sin precio queda "a consultar" (RN-05)', () => {

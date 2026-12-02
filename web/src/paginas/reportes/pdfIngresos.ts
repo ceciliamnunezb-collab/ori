@@ -177,7 +177,7 @@ export function descargarPdfIngresos(r: RespuestaReporte, f: Filtros, usuario: s
       fechaCorta(new Date(d.fechaHora).toLocaleDateString('sv-SE')),
       recortar(d.clienta, 28),
       recortar(d.servicios, 32),
-      MEDIOS[d.medioPago],
+      d.porVerificar ? `${MEDIOS[d.medioPago]} (a verificar)` : MEDIOS[d.medioPago],
       pesos(d.importe),
     ]
     x = MARGEN

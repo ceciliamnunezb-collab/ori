@@ -31,7 +31,13 @@ export class PrismaConsultaAgenda implements IConsultaAgenda {
       include: {
         cliente: { select: { id: true, nombre: true, telefono: true } },
         turnoServicios: { include: { servicio: true } },
-        cobro: { select: { importe: true, medioPago: true } },
+        cobro: {
+          select: {
+            importe: true,
+            medioPago: true,
+            transferenciaVerificada: true,
+          },
+        },
       },
     });
     return filas.map((f) => ({
@@ -52,7 +58,11 @@ export class PrismaConsultaAgenda implements IConsultaAgenda {
         ),
       })),
       cobro: f.cobro
-        ? { importe: f.cobro.importe.toNumber(), medioPago: f.cobro.medioPago }
+        ? {
+            importe: f.cobro.importe.toNumber(),
+            medioPago: f.cobro.medioPago,
+            transferenciaVerificada: f.cobro.transferenciaVerificada,
+          }
         : null,
     }));
   }

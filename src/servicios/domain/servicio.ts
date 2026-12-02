@@ -6,6 +6,7 @@ const VISIBILIDADES: VisibilidadPrecio[] = ['PUBLICO', 'OCULTO', 'A_CONSULTAR'];
 
 export interface DatosServicio {
   nombre: string;
+  descripcion: string | null; // qué es o qué incluye; se muestra como detalle
   categoria: string | null; // nombre; se crea si no existe
   duracionMin: number;
   precio: number | null; // null: "a consultar" (RN-05)
@@ -37,6 +38,11 @@ export function validarServicio(
   if (!nombre) errores.push('El nombre es obligatorio.');
   if (nombre.length > 60)
     errores.push('El nombre puede tener hasta 60 caracteres.');
+
+  const descripcion = texto(entrada.descripcion).trim() || null;
+  if (descripcion && descripcion.length > 500) {
+    errores.push('La descripción puede tener hasta 500 caracteres.');
+  }
 
   const categoria = texto(entrada.categoria).trim() || null;
   if (categoria && categoria.length > 40) {
@@ -88,6 +94,7 @@ export function validarServicio(
     errores,
     datos: {
       nombre,
+      descripcion,
       categoria,
       duracionMin,
       precio,

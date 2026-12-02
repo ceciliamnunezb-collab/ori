@@ -116,6 +116,7 @@ model Servicio {
   profesionalId     String            @map("profesional_id") @db.Uuid
   categoriaId       String?           @map("categoria_id") @db.Uuid // opcional
   nombre            String
+  descripcion       String?           // qué es o qué incluye; se muestra como detalle (portal, carta)
   duracionMin       Int               @map("duracion_min")
   precio            Decimal?          @db.Decimal(10, 2) // nullable: "a consultar" (RN-05)
   visibilidadPrecio VisibilidadPrecio @default(PUBLICO) @map("visibilidad_precio")

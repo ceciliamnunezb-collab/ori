@@ -41,3 +41,30 @@ export function normalizarTelefono(entrada: string): TelefonoNormalizado {
     ? { ok: true, valor: `+549${digitos}` }
     : { ok: false, error: MENSAJE }
 }
+
+// Países que se ofrecen en el campo de teléfono. Argentina va por defecto;
+// "Otro" deja escribir cualquier código.
+export const PAISES = [
+  { codigo: '54', nombre: 'Argentina', bandera: '🇦🇷' },
+  { codigo: '598', nombre: 'Uruguay', bandera: '🇺🇾' },
+  { codigo: '55', nombre: 'Brasil', bandera: '🇧🇷' },
+  { codigo: '56', nombre: 'Chile', bandera: '🇨🇱' },
+  { codigo: '595', nombre: 'Paraguay', bandera: '🇵🇾' },
+  { codigo: '591', nombre: 'Bolivia', bandera: '🇧🇴' },
+  { codigo: '1', nombre: 'Estados Unidos', bandera: '🇺🇸' },
+  { codigo: '34', nombre: 'España', bandera: '🇪🇸' },
+  { codigo: '39', nombre: 'Italia', bandera: '🇮🇹' },
+] as const
+
+export const OTRO_PAIS = 'otro'
+
+// De qué país es un número ya escrito o guardado. Sin "+" es de Argentina.
+export function paisDe(valor: string): string {
+  const texto = valor.trim()
+  if (!texto.startsWith('+')) return '54'
+  const digitos = texto.replace(/\D/g, '')
+  const pais = [...PAISES]
+    .sort((a, b) => b.codigo.length - a.codigo.length)
+    .find((p) => digitos.startsWith(p.codigo))
+  return pais ? pais.codigo : OTRO_PAIS
+}

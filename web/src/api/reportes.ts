@@ -20,9 +20,10 @@ export interface Reporte {
   cantidad: number
   promedio: number
   porMedioPago: { medio: MedioPago; total: number; cantidad: number }[]
+  porVerificar: { total: number; cantidad: number }
   porServicio: { id: string; nombre: string; total: number; cantidad: number }[]
   serie: { inicio: string; total: number }[]
-  detalle: { fechaHora: string; clienta: string; servicios: string; medioPago: MedioPago; importe: number }[]
+  detalle: { fechaHora: string; clienta: string; servicios: string; medioPago: MedioPago; porVerificar: boolean; importe: number }[]
 }
 
 export interface RespuestaReporte {

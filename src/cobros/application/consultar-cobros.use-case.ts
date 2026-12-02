@@ -13,6 +13,8 @@ export interface ResumenCobros {
   total: number;
   cantidad: number;
   porMedioPago: Record<MedioPago, { cantidad: number; total: number }>;
+  // Transferencias registradas que todavía no se vieron acreditadas
+  porVerificar: { cantidad: number; total: number };
   cobros: CobroVista[];
 }
 
@@ -28,11 +30,19 @@ export class ConsultarCobrosUseCase {
       [MedioPago.EFECTIVO]: { cantidad: 0, total: 0 },
       [MedioPago.TRANSFERENCIA]: { cantidad: 0, total: 0 },
     };
+    const porVerificar = { cantidad: 0, total: 0 };
     let total = 0;
     for (const c of cobros) {
       porMedioPago[c.medioPago].cantidad += 1;
       porMedioPago[c.medioPago].total += c.importe;
       total += c.importe;
+      if (
+        c.medioPago === MedioPago.TRANSFERENCIA &&
+        !c.transferenciaVerificada
+      ) {
+        porVerificar.cantidad += 1;
+        porVerificar.total += c.importe;
+      }
     }
     const redondear = (n: number) => Math.round(n * 100) / 100;
     for (const m of Object.values(porMedioPago)) m.total = redondear(m.total);
@@ -42,6 +52,7 @@ export class ConsultarCobrosUseCase {
       total: redondear(total),
       cantidad: cobros.length,
       porMedioPago,
+      porVerificar: { ...porVerificar, total: redondear(porVerificar.total) },
       cobros,
     };
   }

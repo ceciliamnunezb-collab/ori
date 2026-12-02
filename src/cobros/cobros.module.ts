@@ -14,7 +14,7 @@ import { ReglaTurnoConfirmado } from '../turnos/domain/cierre/regla-turno-confir
 import { ReglaHorarioAlcanzado } from '../turnos/domain/cierre/regla-horario-alcanzado';
 import { ReglaImportePositivo } from '../turnos/domain/cierre/regla-importe-positivo';
 import { ReglaMedioPagoAdmitido } from '../turnos/domain/cierre/regla-medio-pago-admitido';
-import { ReglaTransferenciaVerificada } from '../turnos/domain/cierre/regla-transferencia-verificada';
+import { VerificarTransferenciaUseCase } from './application/verificar-transferencia.use-case';
 
 @Module({
   imports: [TurnosModule, NotificacionesModule],
@@ -22,6 +22,7 @@ import { ReglaTransferenciaVerificada } from '../turnos/domain/cierre/regla-tran
   providers: [
     RegistrarCobroUseCase,
     ConsultarCobrosUseCase,
+    VerificarTransferenciaUseCase,
     { provide: 'ICobroRepository', useClass: PrismaCobroRepository },
     // Patrón Strategy: las reglas que se validan al registrar un cobro
     {
@@ -32,7 +33,8 @@ import { ReglaTransferenciaVerificada } from '../turnos/domain/cierre/regla-tran
           new ReglaHorarioAlcanzado(), // RN-26
           new ReglaImportePositivo(), // RN-29
           new ReglaMedioPagoAdmitido(), // RN-27
-          new ReglaTransferenciaVerificada(),
+          // La transferencia se puede registrar sin verificar: queda
+          // pendiente y se marca como recibida después.
         ]),
     },
   ],

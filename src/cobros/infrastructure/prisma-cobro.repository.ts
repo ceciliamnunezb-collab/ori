@@ -6,6 +6,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import {
   CobroVista,
   ICobroRepository,
+  PagoDelTurno,
 } from '../domain/puertos/cobro-repository.port';
 import { Cobro } from '../domain/cobro.entity';
 import { MedioPago } from '../domain/medio-pago';
@@ -90,6 +91,28 @@ export class PrismaCobroRepository implements ICobroRepository {
       turnoId: f.turnoId,
       cliente: f.turno.cliente.nombre,
       servicios: f.turno.turnoServicios.map((ts) => ts.servicio.nombre),
+      transferenciaVerificada: f.transferenciaVerificada,
     }));
+  }
+
+  async buscarPagoDelTurno(turnoId: string): Promise<PagoDelTurno | null> {
+    const fila = await this.prisma.cobro.findUnique({
+      where: { turnoId },
+      select: { medioPago: true, transferenciaVerificada: true },
+    });
+    return fila
+      ? {
+          medioPago: fila.medioPago as MedioPago,
+          transferenciaVerificada: fila.transferenciaVerificada,
+        }
+      : null;
+  }
+
+  async marcarTransferenciaVerificada(turnoId: string): Promise<void> {
+    // El trigger de auditoría deja el cambio en el historial del turno
+    await this.prisma.cobro.update({
+      where: { turnoId },
+      data: { transferenciaVerificada: true },
+    });
   }
 }

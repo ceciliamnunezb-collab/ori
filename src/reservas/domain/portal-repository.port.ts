@@ -7,6 +7,7 @@ export type VisibilidadPrecio = 'PUBLICO' | 'OCULTO' | 'A_CONSULTAR';
 export interface ServicioPortal {
   id: string;
   nombre: string;
+  descripcion: string | null;
   categoria: string | null;
   duracionMin: number;
   precio: number | null;

@@ -61,6 +61,7 @@ export class PrismaPortalRepository implements IPortalRepository {
     return filas.map((s) => ({
       id: s.id,
       nombre: s.nombre,
+      descripcion: s.descripcion,
       categoria: s.categoria?.nombre ?? null,
       duracionMin: s.duracionMin,
       visibilidadPrecio: s.visibilidadPrecio,

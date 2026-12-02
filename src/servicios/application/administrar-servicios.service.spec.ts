@@ -11,6 +11,7 @@ class RepoEnMemoria implements ICatalogoServiciosRepository {
       {
         profesionalId: 'debi',
         nombre: 'Corte',
+        descripcion: null,
         categoria: null,
         duracionMin: 40,
         precio: 15000,

@@ -132,3 +132,46 @@ describe('Inicio de período', () => {
     );
   });
 });
+
+describe('transferencias sin verificar', () => {
+  it('se cuentan aparte, sin dejar de sumar al total', () => {
+    const base = {
+      clienta: 'Ana',
+      servicios: [{ id: 's', nombre: 'Corte', precioAplicado: 1000 }],
+    };
+    const r = armarReporteIngresos(
+      [
+        {
+          ...base,
+          fechaHora: new Date(2026, 10, 3, 10),
+          importe: 1000,
+          medioPago: 'TRANSFERENCIA',
+          transferenciaVerificada: false,
+        },
+        {
+          ...base,
+          fechaHora: new Date(2026, 10, 4, 10),
+          importe: 2000,
+          medioPago: 'TRANSFERENCIA',
+          transferenciaVerificada: true,
+        },
+        {
+          ...base,
+          fechaHora: new Date(2026, 10, 5, 10),
+          importe: 500,
+          medioPago: 'EFECTIVO',
+        },
+      ],
+      {
+        desde: new Date(2026, 10, 1),
+        hasta: new Date(2026, 11, 1),
+        medioPago: null,
+        servicioId: null,
+        agrupar: 'mes',
+      },
+    );
+    expect(r.total).toBe(3500);
+    expect(r.porVerificar).toEqual({ total: 1000, cantidad: 1 });
+    expect(r.detalle.map((d) => d.porVerificar)).toEqual([true, false, false]);
+  });
+});

@@ -193,7 +193,7 @@ export function NuevoTurno({ profesionalId, diaInicial, onCerrar, onCreado }: Pr
                   etiqueta="Teléfono"
                   ayuda="Característica y número, por ejemplo 341 555 1234."
                   value={nueva.telefono}
-                  onChange={(e) => setNueva({ ...nueva, telefono: e.target.value })}
+                  alCambiar={(v) => setNueva({ ...nueva, telefono: v })}
                 />
                 <button type="button" className="boton boton-secundario boton-chico" onClick={() => void agregarClienta()}>
                   Agregar clienta

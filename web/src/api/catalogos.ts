@@ -21,6 +21,7 @@ export type Visibilidad = 'PUBLICO' | 'OCULTO' | 'A_CONSULTAR'
 export interface ServicioAbm {
   id: string
   nombre: string
+  descripcion: string | null
   categoria: string | null
   duracionMin: number
   precio: number | null
@@ -59,8 +60,5 @@ export const crearServicio = (d: DatosServicio) => api<{ id: string }>('/servici
 export const modificarServicio = (id: string, d: DatosServicio) => api(`/servicios/${id}`, { metodo: 'PUT', cuerpo: d })
 export const eliminarServicio = (id: string) => api(`/servicios/${id}`, { metodo: 'DELETE' })
 
-// +5493415551234 -> 341 555-1234 (solo para mostrar)
-export function telefonoLegible(t: string) {
-  const m = /^\+549(\d{3})(\d{3})(\d{4})$/.exec(t)
-  return m ? `${m[1]} ${m[2]}-${m[3]}` : t
-}
+// Teléfono para mostrar: mismo formato en toda la app
+export { telefonoLegible } from './negocio'

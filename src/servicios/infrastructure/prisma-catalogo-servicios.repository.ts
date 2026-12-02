@@ -20,6 +20,7 @@ export class PrismaCatalogoServiciosRepository implements ICatalogoServiciosRepo
     return filas.map((s) => ({
       id: s.id,
       nombre: s.nombre,
+      descripcion: s.descripcion,
       categoria: s.categoria?.nombre ?? null,
       duracionMin: s.duracionMin,
       precio: s.precio ? s.precio.toNumber() : null,
@@ -68,6 +69,7 @@ export class PrismaCatalogoServiciosRepository implements ICatalogoServiciosRepo
   private async columnas(datos: DatosServicio) {
     return {
       nombre: datos.nombre,
+      descripcion: datos.descripcion,
       categoriaId: await this.categoriaId(datos.categoria),
       duracionMin: datos.duracionMin,
       precio: datos.precio,

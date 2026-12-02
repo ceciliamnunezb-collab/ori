@@ -6,6 +6,7 @@ import * as cat from '../../api/catalogos'
 import type { DatosServicio, ServicioAbm, Visibilidad } from '../../api/catalogos'
 import { duracion, pesos } from '../../api/agenda'
 import { Campo } from '../../componentes/Campo'
+import { CampoTexto } from '../../componentes/CampoTexto'
 import { AvisoError } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
 import { Grilla, type Columna } from '../../componentes/Grilla'
@@ -49,6 +50,7 @@ export function Servicios() {
         <>
           <span className="grilla-principal">{s.nombre}</span>
           {s.categoria && <small className="grilla-secundario">{s.categoria}</small>}
+          {s.descripcion && <small className="grilla-descripcion">{s.descripcion}</small>}
         </>
       ),
     },
@@ -86,7 +88,7 @@ export function Servicios() {
         filas={filtrados}
         columnas={columnas}
         clave={(s) => s.id}
-        textoBusqueda={(s) => `${s.nombre} ${s.categoria ?? ''}`}
+        textoBusqueda={(s) => `${s.nombre} ${s.categoria ?? ''} ${s.descripcion ?? ''}`}
         sustantivo={['servicio', 'servicios']}
         filtros={
           <div className="campo">
@@ -123,6 +125,7 @@ export function Servicios() {
 
 const NUEVO: DatosServicio = {
   nombre: '',
+  descripcion: null,
   categoria: null,
   duracionMin: 30,
   precio: null,
@@ -180,6 +183,14 @@ function FormularioServicio({
       <form onSubmit={guardar} className="formulario">
         <AvisoError errores={errores} />
         <Campo etiqueta="Nombre" required value={d.nombre} onChange={(e) => cambiar('nombre', e.target.value)} />
+        <CampoTexto
+          etiqueta="Descripción"
+          placeholder="Opcional: qué es o qué incluye"
+          ayuda="Se muestra como detalle en el portal de reservas."
+          maxLength={500}
+          value={d.descripcion ?? ''}
+          onChange={(e) => cambiar('descripcion', e.target.value || null)}
+        />
         <Campo
           etiqueta="Categoría"
           list="categorias-servicio"

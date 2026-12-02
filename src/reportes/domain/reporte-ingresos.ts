@@ -9,6 +9,7 @@ export interface CobroParaReporte {
   fechaHora: Date;
   importe: number;
   medioPago: MedioPago;
+  transferenciaVerificada?: boolean; // false: la transferencia todavía no se vio acreditada
   clienta: string;
   servicios: { id: string; nombre: string; precioAplicado: number | null }[];
 }
@@ -26,6 +27,7 @@ export interface ReporteIngresos {
   cantidad: number; // cobros incluidos
   promedio: number; // por cobro
   porMedioPago: { medio: MedioPago; total: number; cantidad: number }[];
+  porVerificar: { total: number; cantidad: number }; // transferencias sin verificar
   porServicio: {
     id: string;
     nombre: string;
@@ -38,9 +40,13 @@ export interface ReporteIngresos {
     clienta: string;
     servicios: string;
     medioPago: MedioPago;
+    porVerificar: boolean;
     importe: number;
   }[];
 }
+
+const sinVerificar = (c: CobroParaReporte) =>
+  c.medioPago === 'TRANSFERENCIA' && c.transferenciaVerificada === false;
 
 const redondear = (n: number) => Math.round(n * 100) / 100;
 const dos = (n: number) => String(n).padStart(2, '0');
@@ -103,6 +109,7 @@ export function armarReporteIngresos(
     .filter((a) => !f.servicioId || a.partes.length > 0);
 
   const total = aportes.reduce((a, x) => a + x.importe, 0);
+  const pendientes = aportes.filter((a) => sinVerificar(a.cobro));
 
   const medios = new Map<MedioPago, { total: number; cantidad: number }>();
   const servicios = new Map<
@@ -153,6 +160,10 @@ export function armarReporteIngresos(
         cantidad: v.cantidad,
       }))
       .sort((a, b) => b.total - a.total),
+    porVerificar: {
+      total: redondear(pendientes.reduce((t, a) => t + a.importe, 0)),
+      cantidad: pendientes.length,
+    },
     porServicio: [...servicios]
       .map(([id, v]) => ({
         id,
@@ -169,6 +180,7 @@ export function armarReporteIngresos(
         clienta: a.cobro.clienta,
         servicios: a.cobro.servicios.map((s) => s.nombre).join(' + '),
         medioPago: a.cobro.medioPago,
+        porVerificar: sinVerificar(a.cobro),
         importe: redondear(a.importe),
       })),
   };

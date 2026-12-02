@@ -1173,6 +1173,11 @@ a {
   color: var(--tinta-suave);
 }
 
+/* Algo quedó por resolver: turno sin cerrar, transferencia sin verificar */
+.sin-cerrar {
+  color: var(--ambar-texto);
+}
+
 .turno-nota {
   margin-top: 8px !important;
   font-family: var(--serif);
@@ -2963,8 +2968,13 @@ a {
 }
 
 .campo-telefono-pais {
-  font-size: 18px;
+  flex: 0 0 auto;
+  width: auto;
+  font-size: 16px;
   color: var(--tinta-suave);
+  border: 0 !important;
+  background: transparent;
+  padding-right: 4px;
 }
 
 .campo-telefono input {
@@ -3044,4 +3054,22 @@ a {
 .direcciones-negocio {
   align-self: stretch;
   width: 100%;
+}
+
+/* Descripción de un servicio: en el portal y en la lista de servicios */
+.servicio-descripcion {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.grilla-descripcion {
+  display: block;
+  max-width: 46ch;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--tinta-suave);
 }

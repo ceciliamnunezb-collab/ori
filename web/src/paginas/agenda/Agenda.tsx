@@ -6,6 +6,7 @@ import { useSearchParams } from 'react-router'
 import { ErrorApi } from '../../api/cliente'
 import {
   cambiarEstado,
+  marcarTransferenciaRecibida,
   DIAS,
   duracion,
   ESTADOS,
@@ -93,6 +94,19 @@ export function Agenda() {
     }
   }, [claveSemana, version])
 
+  async function transferenciaRecibida(turno: TurnoAgenda) {
+    setOcupado(turno.id)
+    setErrores([])
+    try {
+      await marcarTransferenciaRecibida(turno.id)
+      recargar()
+    } catch (error) {
+      setErrores(error instanceof ErrorApi ? error.errores : ['No se pudo marcar la transferencia.'])
+    } finally {
+      setOcupado(null)
+    }
+  }
+
   async function ejecutar(turno: TurnoAgenda, accion: Accion) {
     setOcupado(turno.id)
     setErrores([])
@@ -179,8 +193,17 @@ export function Agenda() {
             const inactivo = ['CANCELADO', 'RECHAZADO', 'AUSENTE'].includes(t.estado)
             // Cobrar y "No vino" recién cuando llegó la hora del turno (RN-26)
             const empezo = new Date(t.fechaHora) <= hoy
+            // Ya pasó el horario y nadie lo cerró (cobro o "No vino")
+            const sinCerrar = t.estado === 'CONFIRMADO' && new Date(t.fin) <= hoy
+            const pasoSinConfirmar = t.estado === 'PENDIENTE' && new Date(t.fechaHora) <= hoy
+            const aVerificar = t.cobro?.medioPago === 'TRANSFERENCIA' && !t.cobro.transferenciaVerificada
             const acciones = ACCIONES.filter(
-              (a) => a.desde === t.estado && tienePermiso(a.permiso) && (a.accion !== 'inasistencia' || empezo),
+              (a) =>
+                a.desde === t.estado &&
+                tienePermiso(a.permiso) &&
+                (a.accion !== 'inasistencia' || empezo) &&
+                // Un turno que ya empezó no se cancela: se cobra o "No vino"
+                (a.accion !== 'cancelar' || !empezo),
             )
             const puedeCobrar = t.estado === 'CONFIRMADO' && empezo && tienePermiso('COB_REGISTRAR')
             const puedeMover = (t.estado === 'PENDIENTE' || t.estado === 'CONFIRMADO') && !empezo && tienePermiso('TUR_REPROGRAMAR')
@@ -202,11 +225,14 @@ export function Agenda() {
                         Superpuesto con {t.simultaneos} turno{t.simultaneos > 1 ? 's' : ''}
                       </span>
                     )}
+                    {sinCerrar && <span className="sin-cerrar">Terminó · falta cerrar</span>}
+                    {pasoSinConfirmar && <span className="sin-cerrar">Pasó sin confirmar</span>}
                     {t.cobro && <span className="cobrado">Cobrado {pesos(t.cobro.importe)}</span>}
+                    {aVerificar && <span className="sin-cerrar">Transferencia a verificar</span>}
                   </p>
                   {t.observaciones && <p className="turno-nota">{t.observaciones}</p>}
                 </div>
-                {(acciones.length > 0 || puedeCobrar || puedeMover || tienePermiso('AUD_VER')) && (
+                {(acciones.length > 0 || puedeCobrar || puedeMover || aVerificar || tienePermiso('AUD_VER')) && (
                   <div className="turno-acciones">
                     {acciones.map((a) => (
                       <button
@@ -226,6 +252,16 @@ export function Agenda() {
                     {tienePermiso('AUD_VER') && (
                       <button className="enlace" onClick={() => setHistorial(t.id)}>
                         Historial
+                      </button>
+                    )}
+                    {aVerificar && tienePermiso('COB_REGISTRAR') && (
+                      <button
+                        className="boton boton-secundario boton-chico"
+                        disabled={ocupado === t.id}
+                        onClick={() => void transferenciaRecibida(t)}
+                      >
+                        Llegó la transferencia
+                        <Flecha />
                       </button>
                     )}
                     {puedeCobrar && (

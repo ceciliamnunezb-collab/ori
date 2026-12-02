@@ -194,6 +194,7 @@ export function Reservar() {
                 <span className="reserva-resumen-detalle">
                   {duracion(servicio.duracionMin)} · {precioPublico(servicio)}
                 </span>
+                {servicio.descripcion && <span className="reserva-resumen-detalle">{servicio.descripcion}</span>}
               </dd>
               <dt>Día y hora</dt>
               <dd>
@@ -251,7 +252,10 @@ export function Reservar() {
               <span>01</span> ¿Qué te querés hacer?
             </h2>
             {portal.servicios.length ? (
-              <BuscadorServicio servicios={portal.servicios} elegido={servicio} alElegir={elegirServicio} />
+              <>
+                <BuscadorServicio servicios={portal.servicios} elegido={servicio} alElegir={elegirServicio} />
+                {servicio?.descripcion && <p className="servicio-descripcion">{servicio.descripcion}</p>}
+              </>
             ) : (
               <p className="reserva-nota">Por ahora no hay servicios para reservar online.</p>
             )}
@@ -320,7 +324,7 @@ export function Reservar() {
                 etiqueta="WhatsApp"
                 autoComplete="tel"
                 value={telefono}
-                onChange={(e) => setTelefono(e.target.value)}
+                alCambiar={setTelefono}
                 onBlur={() => setTelefonoTocado(true)}
                 disabled={!hora}
                 aria-invalid={Boolean(telefonoTocado && errorTelefono)}

@@ -7,7 +7,6 @@ import { ReglaTurnoConfirmado } from './regla-turno-confirmado';
 import { ReglaHorarioAlcanzado } from './regla-horario-alcanzado';
 import { ReglaImportePositivo } from './regla-importe-positivo';
 import { ReglaMedioPagoAdmitido } from './regla-medio-pago-admitido';
-import { ReglaTransferenciaVerificada } from './regla-transferencia-verificada';
 
 const ahora = new Date('2026-11-20T15:00:00');
 const turno = (fecha: string, estado = new Confirmado()) =>
@@ -25,7 +24,6 @@ const validador = new ValidadorCierre([
   new ReglaHorarioAlcanzado(),
   new ReglaImportePositivo(),
   new ReglaMedioPagoAdmitido(),
-  new ReglaTransferenciaVerificada(),
 ]);
 const efectivo = {
   importe: 27000,
@@ -81,7 +79,7 @@ describe('ValidadorCierre (cobro)', () => {
     expect(r.esValido).toBe(false);
   });
 
-  it('exige verificar la transferencia', () => {
+  it('acepta una transferencia sin verificar (queda pendiente)', () => {
     const pago = {
       importe: 1000,
       medioPago: 'TRANSFERENCIA',
@@ -90,13 +88,6 @@ describe('ValidadorCierre (cobro)', () => {
     expect(
       validador.validar({ turno: turno('2026-11-20T14:00:00'), ahora, pago })
         .esValido,
-    ).toBe(false);
-    expect(
-      validador.validar({
-        turno: turno('2026-11-20T14:00:00'),
-        ahora,
-        pago: { ...pago, transferenciaVerificada: true },
-      }).esValido,
     ).toBe(true);
   });
 
