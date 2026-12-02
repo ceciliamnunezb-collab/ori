@@ -1193,6 +1193,13 @@ a {
   gap: 8px 20px;
 }
 
+/* Cobrar / Llegó la transferencia: en su propia línea, debajo de los enlaces */
+.turno-accion-principal {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: inherit;
+}
+
 /* ---------- Panel lateral ---------- */
 .panel-lateral {
   position: fixed;

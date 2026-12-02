@@ -225,10 +225,13 @@ export function Agenda() {
                         Superpuesto con {t.simultaneos} turno{t.simultaneos > 1 ? 's' : ''}
                       </span>
                     )}
-                    {sinCerrar && <span className="sin-cerrar">Terminó · falta cerrar</span>}
+                    {sinCerrar && <span className="sin-cerrar">Falta cerrar</span>}
                     {pasoSinConfirmar && <span className="sin-cerrar">Pasó sin confirmar</span>}
                     {t.cobro && <span className="cobrado">Cobrado {pesos(t.cobro.importe)}</span>}
-                    {aVerificar && <span className="sin-cerrar">Transferencia a verificar</span>}
+                    {/* Quien puede marcarla ve el botón; el resto, el aviso */}
+                    {aVerificar && !tienePermiso('COB_REGISTRAR') && (
+                      <span className="sin-cerrar">Transferencia a verificar</span>
+                    )}
                   </p>
                   {t.observaciones && <p className="turno-nota">{t.observaciones}</p>}
                 </div>
@@ -254,21 +257,26 @@ export function Agenda() {
                         Historial
                       </button>
                     )}
-                    {aVerificar && tienePermiso('COB_REGISTRAR') && (
-                      <button
-                        className="boton boton-secundario boton-chico"
-                        disabled={ocupado === t.id}
-                        onClick={() => void transferenciaRecibida(t)}
-                      >
-                        Llegó la transferencia
-                        <Flecha />
-                      </button>
-                    )}
-                    {puedeCobrar && (
-                      <button className="boton boton-secundario boton-chico" onClick={() => setCobrando(t)}>
-                        Cobrar
-                        <Flecha />
-                      </button>
+                    {/* La acción principal va en su propia línea, debajo de los enlaces */}
+                    {((aVerificar && tienePermiso('COB_REGISTRAR')) || puedeCobrar) && (
+                      <div className="turno-accion-principal">
+                        {aVerificar && tienePermiso('COB_REGISTRAR') && (
+                          <button
+                            className="boton boton-secundario boton-chico"
+                            disabled={ocupado === t.id}
+                            onClick={() => void transferenciaRecibida(t)}
+                          >
+                            Llegó la transferencia
+                            <Flecha />
+                          </button>
+                        )}
+                        {puedeCobrar && (
+                          <button className="boton boton-secundario boton-chico" onClick={() => setCobrando(t)}>
+                            Cobrar
+                            <Flecha />
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 )}
