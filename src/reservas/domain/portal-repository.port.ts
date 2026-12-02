@@ -10,6 +10,9 @@ export interface ServicioPortal {
   descripcion: string | null;
   categoria: string | null;
   duracionMin: number;
+  esCombo: boolean;
+  incluye: { nombre: string; descripcion: string | null }[]; // si es combo
+  vigenteHasta: string | null; // "2026-12-31": hasta cuándo se ofrece
   precio: number | null;
   visibilidadPrecio: VisibilidadPrecio;
 }

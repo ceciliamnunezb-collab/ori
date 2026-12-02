@@ -211,6 +211,7 @@ export function NuevoTurno({ profesionalId, diaInicial, onCerrar, onCreado }: Pr
               <input type="checkbox" checked={elegidos.includes(s.id)} onChange={() => alternar(s.id)} />
               <span className="opcion-nombre">{s.nombre}</span>
               <span className="opcion-detalle">
+                {s.esCombo && 'Combo · '}
                 {duracion(s.duracionMin)} · {s.precio === null ? 'a consultar' : pesos(s.precio)}
               </span>
             </label>

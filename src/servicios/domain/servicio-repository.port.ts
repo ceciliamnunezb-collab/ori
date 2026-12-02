@@ -14,6 +14,13 @@ export interface ICatalogoServiciosRepository {
   actualizar(id: string, datos: DatosServicio): Promise<void>;
   cantidadDeTurnos(id: string): Promise<number>;
   eliminar(id: string): Promise<void>;
+  // Combos
+  esCombo(id: string): Promise<boolean>;
+  tipos(
+    profesionalId: string,
+    ids: string[],
+  ): Promise<{ id: string; esCombo: boolean }[]>;
+  combosQueIncluyen(id: string): Promise<string[]>; // nombres
 }
 
 export const CATALOGO_SERVICIOS = 'ICatalogoServiciosRepository';

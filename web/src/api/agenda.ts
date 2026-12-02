@@ -30,6 +30,7 @@ export interface Servicio {
   nombre: string
   duracionMin: number
   precio: number | null
+  esCombo: boolean
 }
 
 export interface Cliente {

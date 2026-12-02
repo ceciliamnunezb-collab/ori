@@ -9,6 +9,9 @@ export interface ServicioPublico {
   duracionMin: number
   precio: number | null
   visibilidadPrecio: Visibilidad
+  esCombo: boolean
+  incluye: { nombre: string; descripcion: string | null }[] // si es combo
+  vigenteHasta: string | null // "2026-12-31"
 }
 
 export const sinTildes = (s: string) =>

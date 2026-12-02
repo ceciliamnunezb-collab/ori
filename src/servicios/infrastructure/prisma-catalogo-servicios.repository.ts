@@ -15,6 +15,8 @@ export class PrismaCatalogoServiciosRepository implements ICatalogoServiciosRepo
       include: {
         categoria: true,
         _count: { select: { turnoServicios: true } },
+        componentes: { orderBy: { orden: 'asc' }, include: { servicio: true } },
+        enCombos: { include: { combo: { select: { nombre: true } } } },
       },
     });
     return filas.map((s) => ({
@@ -28,6 +30,17 @@ export class PrismaCatalogoServiciosRepository implements ICatalogoServiciosRepo
       diasSeguimiento: s.diasSeguimiento,
       activo: s.activo,
       cantidadTurnos: s._count.turnoServicios,
+      esCombo: s.esCombo,
+      vigenteDesde: aTextoFecha(s.vigenteDesde),
+      vigenteHasta: aTextoFecha(s.vigenteHasta),
+      incluye: s.componentes.map((c) => ({
+        id: c.servicio.id,
+        nombre: c.servicio.nombre,
+        descripcion: c.servicio.descripcion,
+        duracionMin: c.servicio.duracionMin,
+        precio: c.servicio.precio ? c.servicio.precio.toNumber() : null,
+      })),
+      enCombos: s.enCombos.map((e) => e.combo.nombre),
     }));
   }
 
@@ -76,21 +89,37 @@ export class PrismaCatalogoServiciosRepository implements ICatalogoServiciosRepo
       visibilidadPrecio: datos.visibilidadPrecio,
       diasSeguimiento: datos.diasSeguimiento,
       activo: datos.activo,
+      esCombo: datos.esCombo,
+      vigenteDesde: aFecha(datos.vigenteDesde),
+      vigenteHasta: aFecha(datos.vigenteHasta),
     };
+  }
+
+  // Lo que incluye el combo, en el orden elegido
+  private componentes(datos: DatosServicio) {
+    return datos.incluye.map((servicioId, orden) => ({ servicioId, orden }));
   }
 
   async crear(profesionalId: string, datos: DatosServicio) {
     const s = await this.prisma.servicio.create({
-      data: { profesionalId, ...(await this.columnas(datos)) },
+      data: {
+        profesionalId,
+        ...(await this.columnas(datos)),
+        componentes: { create: this.componentes(datos) },
+      },
     });
     return s.id;
   }
 
   async actualizar(id: string, datos: DatosServicio) {
-    await this.prisma.servicio.update({
-      where: { id },
-      data: await this.columnas(datos),
-    });
+    const columnas = await this.columnas(datos);
+    await this.prisma.$transaction([
+      this.prisma.comboServicio.deleteMany({ where: { comboId: id } }),
+      this.prisma.servicio.update({
+        where: { id },
+        data: { ...columnas, componentes: { create: this.componentes(datos) } },
+      }),
+    ]);
   }
 
   cantidadDeTurnos(id: string) {
@@ -100,4 +129,33 @@ export class PrismaCatalogoServiciosRepository implements ICatalogoServiciosRepo
   async eliminar(id: string) {
     await this.prisma.servicio.delete({ where: { id } });
   }
+
+  async esCombo(id: string) {
+    const s = await this.prisma.servicio.findUnique({
+      where: { id },
+      select: { esCombo: true },
+    });
+    return s?.esCombo ?? false;
+  }
+
+  tipos(profesionalId: string, ids: string[]) {
+    return this.prisma.servicio.findMany({
+      where: { profesionalId, id: { in: ids } },
+      select: { id: true, esCombo: true },
+    });
+  }
+
+  async combosQueIncluyen(id: string) {
+    const filas = await this.prisma.comboServicio.findMany({
+      where: { servicioId: id },
+      include: { combo: { select: { nombre: true } } },
+    });
+    return filas.map((f) => f.combo.nombre);
+  }
 }
+
+// Las fechas de vigencia se guardan como DATE: "2026-12-31" <-> medianoche UTC
+const aFecha = (texto: string | null) =>
+  texto ? new Date(`${texto}T00:00:00Z`) : null;
+const aTextoFecha = (fecha: Date | null) =>
+  fecha ? fecha.toISOString().slice(0, 10) : null;

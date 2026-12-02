@@ -37,6 +37,7 @@ export interface ServicioAgenda {
   nombre: string;
   duracionMin: number;
   precio: number | null; // null = "a consultar" (RN-05)
+  esCombo: boolean;
 }
 
 export interface ClienteAgenda {

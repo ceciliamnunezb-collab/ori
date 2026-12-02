@@ -18,6 +18,15 @@ export type DatosClienta = Omit<Clienta, 'id' | 'cantidadTurnos' | 'ultimoTurno'
 
 export type Visibilidad = 'PUBLICO' | 'OCULTO' | 'A_CONSULTAR'
 
+// Servicio que incluye un combo
+export interface ServicioIncluido {
+  id: string
+  nombre: string
+  descripcion: string | null
+  duracionMin: number
+  precio: number | null
+}
+
 export interface ServicioAbm {
   id: string
   nombre: string
@@ -29,9 +38,16 @@ export interface ServicioAbm {
   diasSeguimiento: number | null
   activo: boolean
   cantidadTurnos: number
+  esCombo: boolean
+  incluye: ServicioIncluido[]
+  enCombos: string[] // nombres de los combos que lo incluyen
+  vigenteDesde: string | null // "2026-12-01"
+  vigenteHasta: string | null
 }
 
-export type DatosServicio = Omit<ServicioAbm, 'id' | 'cantidadTurnos'>
+export type DatosServicio = Omit<ServicioAbm, 'id' | 'cantidadTurnos' | 'incluye' | 'enCombos'> & {
+  incluye: string[] // ids, en orden
+}
 
 // Una visita en la ficha de la clienta
 export interface Visita {
