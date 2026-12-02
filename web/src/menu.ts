@@ -3,6 +3,7 @@
 // controlar el permiso en cada pedido (ocultar el botón no alcanza).
 import {
   Bell,
+  ChartColumn,
   CalendarDays,
   Contact,
   House,
@@ -76,6 +77,14 @@ export const MENU: OpcionMenu[] = [
     icono: UserX,
     permiso: 'CLI_GESTIONAR',
     descripcion: 'Quiénes venían y hace tiempo que no vuelven.',
+    grupo: 'reportes',
+  },
+  {
+    ruta: '/reportes/ocupacion',
+    titulo: 'Ocupación de la agenda',
+    icono: ChartColumn,
+    permiso: 'TUR_VER',
+    descripcion: 'Qué parte del horario de atención se usó con turnos.',
     grupo: 'reportes',
   },
   {

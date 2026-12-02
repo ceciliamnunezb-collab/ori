@@ -3345,3 +3345,30 @@ a {
   line-height: 22px;
   white-space: pre-line;
 }
+
+/* ---------- Reporte de ocupación ---------- */
+.totales-de {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--fuente);
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+
+.lectura-grafico {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.ocupacion-celda {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 72px;
+}
+
+.ocupacion-barra {
+  display: block;
+  height: 3px;
+  background: var(--ambar);
+}

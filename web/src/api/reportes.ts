@@ -116,3 +116,55 @@ export const describirFiltrosInactivos = (f: FiltrosInactivos): [string, string]
   ['Sin venir hace', `${f.dias} días o más`],
   ['Clientes', f.soloHabituales ? 'Solo habituales (marcados o con 3 visitas o más)' : 'Todos los que vinieron alguna vez'],
 ]
+
+// ---------- Ocupación de la agenda ----------
+export interface OcupacionDia {
+  fecha: string
+  diaSemana: number
+  bloqueado: boolean
+  turnos: number
+  disponibleMin: number
+  ocupadoMin: number
+  porcentaje: number
+}
+
+export interface RespuestaOcupacion {
+  generado: string
+  reporte: {
+    disponibleMin: number
+    ocupadoMin: number
+    porcentaje: number
+    turnos: number
+    porDiaSemana: { diaSemana: number; nombre: string; dias: number; disponibleMin: number; ocupadoMin: number; porcentaje: number }[]
+    porDia: OcupacionDia[]
+    masOcupados: string[] // varios si empatan
+    menosOcupados: string[]
+  }
+}
+
+export interface FiltrosOcupacion {
+  desde: string
+  hasta: string // inclusive
+}
+
+export const traerOcupacion = (f: FiltrosOcupacion) =>
+  api<RespuestaOcupacion>(`/reportes/ocupacion?${new URLSearchParams({ desde: f.desde, hasta: f.hasta })}`)
+
+export const describirFiltrosOcupacion = (f: FiltrosOcupacion): [string, string][] => [
+  ['Período', `${fechaCorta(f.desde)} al ${fechaCorta(f.hasta)}`],
+  ['Cuenta', 'Turnos confirmados, completados y ausentes, dentro del horario de atención'],
+]
+
+// 270 -> "4 h 30 min"; 0 -> "0 h"
+export function horas(min: number) {
+  const h = Math.floor(min / 60)
+  const m = Math.round(min % 60)
+  if (!h) return m ? `${m} min` : '0 h'
+  return m ? `${h} h ${m} min` : `${h} h`
+}
+
+export const porcentajeTexto = (n: number) => `${n.toLocaleString('es-AR', { maximumFractionDigits: 1 })} %`
+
+// ["Jueves", "Viernes"] -> "Jueves y Viernes"
+export const unirDias = (dias: string[]) =>
+  dias.length > 1 ? `${dias.slice(0, -1).join(', ')} y ${dias[dias.length - 1]}` : (dias[0] ?? '')
