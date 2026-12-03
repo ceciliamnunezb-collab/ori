@@ -25,6 +25,7 @@ export class GenerarRecordatoriosUseCase {
   ) {}
 
   async ejecutar(ahora: Date = new Date()): Promise<Notificacion[]> {
+    await this.descartarDesactualizados();
     const hasta = new Date(ahora.getTime() + HORAS_MAXIMAS * 3_600_000);
     const proximos = await this.turnos.buscarConfirmadosEntre(ahora, hasta);
     const plantilla = await this.datos.plantilla(TipoNotificacion.RECORDATORIO);
@@ -66,5 +67,21 @@ export class GenerarRecordatoriosUseCase {
       generadas.push(notificacion);
     }
     return generadas;
+  }
+
+  // Si un turno se reprogramó después de generar su recordatorio, el mensaje
+  // quedó con la fecha vieja: se descarta y se vuelve a generar con la nueva
+  // cuando corresponda.
+  private async descartarDesactualizados(): Promise<void> {
+    const pendientes = await this.notificaciones.recordatoriosPendientes();
+    for (const r of pendientes) {
+      const horasAntes = await this.datos.horasAntesRecordatorio(
+        r.turno.profesionalId,
+      );
+      const esperada = r.turno.fechaHora.getTime() - horasAntes * 3_600_000;
+      if (Math.abs(r.fechaProgramada.getTime() - esperada) >= 60_000) {
+        await this.notificaciones.eliminar(r.id);
+      }
+    }
   }
 }

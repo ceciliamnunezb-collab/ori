@@ -137,10 +137,11 @@ export class PrismaPortalRepository implements IPortalRepository {
           lte: hasta,
         },
       },
-      select: { id: true, fechaHora: true, duracionMin: true },
+      select: { id: true, clienteId: true, fechaHora: true, duracionMin: true },
     });
     return filas.map((t) => ({
       turnoId: t.id,
+      clienteId: t.clienteId,
       inicio: t.fechaHora,
       duracionMin: t.duracionMin,
     }));
@@ -148,25 +149,28 @@ export class PrismaPortalRepository implements IPortalRepository {
 
   // Si la clienta ya existe, se usa su ficha tal como está (no se le cambia
   // el nombre); si no, se crea con lo que escribió
-  async buscarOCrearCliente(nombre: string, telefono: string): Promise<string> {
+  async buscarOCrearCliente(
+    nombre: string,
+    telefono: string,
+  ): Promise<{ id: string; nombre: string }> {
+    const campos = { id: true, nombre: true } as const;
     const existente = await this.prisma.cliente.findUnique({
       where: { telefono },
-      select: { id: true },
+      select: campos,
     });
-    if (existente) return existente.id;
+    if (existente) return existente;
     try {
-      const nueva = await this.prisma.cliente.create({
+      return await this.prisma.cliente.create({
         data: { nombre, telefono },
-        select: { id: true },
+        select: campos,
       });
-      return nueva.id;
     } catch (error) {
       // Dos pedidos a la vez con el mismo teléfono: el otro ya la creó
       const otra = await this.prisma.cliente.findUnique({
         where: { telefono },
-        select: { id: true },
+        select: campos,
       });
-      if (otra) return otra.id;
+      if (otra) return otra;
       throw error;
     }
   }

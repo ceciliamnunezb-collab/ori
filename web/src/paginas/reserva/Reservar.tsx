@@ -224,9 +224,15 @@ export function Reservar() {
                 {fechaLarga(fechaDelDia(dia))}, {hora} h
               </dd>
               <dt>A nombre de</dt>
-              <dd>
-                {nombre.trim()}
-                <span className="reserva-resumen-detalle">WhatsApp {telefonoMostrado}</span>
+              <dd>{nombre.trim()}</dd>
+              {/* El número se muestra grande para que la clienta lo revise:
+                  si está mal escrito, no le llega la confirmación */}
+              <dt>Te vamos a escribir al</dt>
+              <dd className="reserva-resumen-telefono">
+                {telefonoMostrado}
+                <span className="reserva-resumen-detalle">
+                  ¿Es tu WhatsApp? Revisá que no falte ni sobre ningún número. Si está mal, tocá Volver y corregilo.
+                </span>
               </dd>
               {comentario.trim() && (
                 <>

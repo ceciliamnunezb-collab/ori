@@ -17,12 +17,16 @@ export class RelojRecordatoriosService
 {
   private readonly logger = new Logger('RelojRecordatorios');
   private temporizador?: NodeJS.Timeout;
+  private arranque?: NodeJS.Timeout;
 
   constructor(private readonly generar: GenerarRecordatoriosUseCase) {}
 
   onModuleInit(): void {
     const minutos = Number(process.env.RECORDATORIOS_INTERVALO_MIN ?? 60);
     if (!minutos || minutos <= 0) return;
+    // Una vez al arrancar (para no esperar el primer intervalo) y después
+    // cada N minutos
+    this.arranque = setTimeout(() => void this.tic(), 5_000);
     this.temporizador = setInterval(() => void this.tic(), minutos * 60_000);
     this.logger.log(
       `Generación automática de recordatorios cada ${minutos} min.`,
@@ -30,6 +34,7 @@ export class RelojRecordatoriosService
   }
 
   onModuleDestroy(): void {
+    if (this.arranque) clearTimeout(this.arranque);
     if (this.temporizador) clearInterval(this.temporizador);
   }
 

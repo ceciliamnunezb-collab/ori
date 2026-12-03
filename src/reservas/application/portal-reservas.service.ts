@@ -102,18 +102,44 @@ export class PortalReservasService {
       ]);
     }
 
-    const clienteId = await this.repo.buscarOCrearCliente(
+    // RN-16: el teléfono identifica a la clienta. Si el número ya está
+    // registrado, el turno va a esa ficha aunque haya escrito otro nombre.
+    const cliente = await this.repo.buscarOCrearCliente(
       pedido.nombre,
       pedido.telefono,
     );
+
+    // La misma clienta no pide dos turnos que se pisen (doble envío o
+    // pedido repetido)
+    const fin = new Date(pedido.fechaHora.getTime() + duracionMin * 60_000);
+    const propios = await this.repo.ocupados(
+      profesionalId,
+      pedido.fechaHora,
+      fin,
+    );
+    const repetido = propios.some(
+      (o) =>
+        o.clienteId === cliente.id &&
+        o.inicio < fin &&
+        o.inicio.getTime() + o.duracionMin * 60_000 >
+          pedido.fechaHora.getTime(),
+    );
+    if (repetido) {
+      return ResultadoOperacion.fallo([PEDIDO_REPETIDO]);
+    }
+
     const resultado = await this.crearTurno.ejecutar({
       origen: 'cliente',
       profesionalId,
-      clienteId,
+      clienteId: cliente.id,
       fechaHora: pedido.fechaHora,
       duracionMin,
       servicioIds: servicios.map((s) => s.id),
-      observaciones: pedido.comentario ?? undefined,
+      observaciones: observacionesDelPedido(
+        pedido.nombre,
+        cliente.nombre,
+        pedido.comentario,
+      ),
     });
     if (!resultado.exito || !resultado.valor) {
       return ResultadoOperacion.fallo(resultado.errores);
@@ -181,3 +207,31 @@ export class PortalReservasService {
 
 const sumar = (servicios: ServicioPortal[]) =>
   servicios.reduce((total, s) => total + s.duracionMin, 0);
+
+export const PEDIDO_REPETIDO =
+  'Ya pediste un turno para ese horario. Si querés cambiarlo, escribinos por WhatsApp.';
+
+// Para comparar nombres sin importar mayúsculas, tildes ni espacios
+const normalizarNombre = (texto: string) =>
+  texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+// Si pidió con un nombre distinto al de la ficha, se lo deja anotado para
+// la profesional. En el portal no se muestra el nombre registrado: así nadie
+// puede averiguar de quién es un número.
+export function observacionesDelPedido(
+  nombreEscrito: string,
+  nombreRegistrado: string,
+  comentario: string | null | undefined,
+): string | undefined {
+  const notas: string[] = [];
+  if (normalizarNombre(nombreEscrito) !== normalizarNombre(nombreRegistrado)) {
+    notas.push(`Pidió como: ${nombreEscrito.trim()}`);
+  }
+  if (comentario?.trim()) notas.push(comentario.trim());
+  return notas.length > 0 ? notas.join(' · ') : undefined;
+}
