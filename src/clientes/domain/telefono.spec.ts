@@ -43,4 +43,23 @@ describe('Normalización de teléfono (RN-17)', () => {
       error: 'El teléfono es obligatorio.',
     });
   });
+
+  it('controla el largo según el país (10 dígitos después del +1)', () => {
+    expect(normalizarTelefono('+1 212 453 6987')).toEqual({
+      ok: true,
+      valor: '+12124536987',
+    });
+    expect(normalizarTelefono('+1 213 5454')).toEqual({
+      ok: false,
+      error: 'Un número de Estados Unidos tiene 10 dígitos después del +1.',
+    });
+    expect(normalizarTelefono('+55 11 91234 5678').ok).toBe(true); // Brasil 11
+    expect(normalizarTelefono('+55 11 1234 5678').ok).toBe(true); // Brasil 10
+    expect(normalizarTelefono('+55 11 123 456').ok).toBe(false);
+  });
+
+  it('a un país que no está en la lista solo le controla el largo general', () => {
+    expect(normalizarTelefono('+81 90 1234 5678').ok).toBe(true); // Japón
+    expect(normalizarTelefono('+81 123').ok).toBe(false);
+  });
 });

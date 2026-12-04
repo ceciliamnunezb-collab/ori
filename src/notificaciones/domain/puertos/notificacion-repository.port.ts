@@ -21,10 +21,20 @@ export interface NotificacionVista {
   cliente: { id: string; nombre: string; telefono: string };
 }
 
+export interface RecordatorioPendiente {
+  id: string;
+  fechaProgramada: Date;
+  turno: { fechaHora: Date; profesionalId: string };
+}
+
 export interface INotificacionRepository {
   guardar(notificacion: Notificacion): Promise<void>;
   buscarPorId(id: string): Promise<Notificacion | null>;
   actualizar(notificacion: Notificacion): Promise<void>;
   existeParaTurno(turnoId: string, tipo: TipoNotificacion): Promise<boolean>;
+  // Recordatorios sin enviar con la fecha actual de su turno (para detectar
+  // los de turnos reprogramados)
+  recordatoriosPendientes(): Promise<RecordatorioPendiente[]>;
+  eliminar(id: string): Promise<void>;
   listar(filtro: FiltroNotificaciones): Promise<NotificacionVista[]>;
 }

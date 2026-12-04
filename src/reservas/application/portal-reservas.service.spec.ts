@@ -1,6 +1,10 @@
 // Portal de reservas: el pedido de la clienta llega al caso de uso de
 // turnos con origen "cliente" (Factory Method -> PENDIENTE)
-import { PortalReservasService } from './portal-reservas.service';
+import {
+  PEDIDO_REPETIDO,
+  PortalReservasService,
+  observacionesDelPedido,
+} from './portal-reservas.service';
 import { ResultadoOperacion } from '../../turnos/application/resultado-operacion';
 import { TurnoFactory } from '../../turnos/domain/turno.factory';
 import type { CrearTurnoCommand } from '../../turnos/application/crear-turno.command';
@@ -11,7 +15,11 @@ import { fechaLocal, type Ocupado } from '../domain/horarios-libres';
 
 const ahora = fechaLocal('2026-12-07', '08:00'); // lunes
 
-function preparar(ocupados: Ocupado[] = []) {
+function preparar(
+  ocupados: Ocupado[] = [],
+  nombreRegistrado = 'Valentina Gómez',
+  maxSimultaneos = 1,
+) {
   const clientes: string[] = [];
   const repo: IPortalRepository = {
     profesionalDelPortal: () => Promise.resolve('p1'),
@@ -19,7 +27,7 @@ function preparar(ocupados: Ocupado[] = []) {
       Promise.resolve({
         ventanaReservaDias: 30,
         intervaloTurnosMin: 30,
-        maxSimultaneos: 1,
+        maxSimultaneos,
       }),
     serviciosActivos: () =>
       Promise.resolve([
@@ -56,7 +64,7 @@ function preparar(ocupados: Ocupado[] = []) {
     ocupados: () => Promise.resolve(ocupados),
     buscarOCrearCliente: (_nombre, telefono) => {
       clientes.push(telefono);
-      return Promise.resolve('c1');
+      return Promise.resolve({ id: 'c1', nombre: nombreRegistrado });
     },
   };
   const comandos: CrearTurnoCommand[] = [];
@@ -109,6 +117,37 @@ describe('Pedir un turno desde el portal', () => {
     expect(r.exito).toBe(false);
     expect(r.errores[0]).toContain('ya no está disponible');
     expect(comandos).toHaveLength(0);
+  });
+
+  it('rechaza un pedido repetido de la misma clienta que se pisa con otro suyo', async () => {
+    // con lugar para 2: el horario está libre, pero el turno ya es suyo
+    const { servicio, comandos } = preparar(
+      [
+        {
+          clienteId: 'c1',
+          inicio: fechaLocal('2026-12-07', '09:30'),
+          duracionMin: 60,
+        },
+      ],
+      'Valentina Gómez',
+      2,
+    );
+    const r = await servicio.pedir(pedido(), ahora);
+    expect(r.errores).toEqual([PEDIDO_REPETIDO]);
+    expect(comandos).toHaveLength(0);
+  });
+
+  it('si el número es de otra clienta, el turno va a su ficha y se anota el nombre escrito', async () => {
+    const { servicio, comandos } = preparar([], 'Julie London');
+    const r = await servicio.pedir(
+      pedido({ nombre: 'Carly Simon', comentario: 'Es para un casamiento' }),
+      ahora,
+    );
+    expect(r.exito).toBe(true);
+    expect(comandos[0]).toMatchObject({
+      clienteId: 'c1',
+      observaciones: 'Pidió como: Carly Simon · Es para un casamiento',
+    });
   });
 
   it('rechaza un horario fuera de la atención', async () => {
@@ -170,5 +209,19 @@ describe('Horarios para reprogramar', () => {
     expect(dias[0].horarios).toContain('10:00');
     const otros = await servicio.horariosParaAgenda('p1', 60, 'otro', ahora);
     expect(otros[0].horarios).not.toContain('10:00');
+  });
+});
+
+describe('Notas del pedido', () => {
+  it('no anota nada si el nombre coincide, sin importar tildes ni mayúsculas', () => {
+    expect(
+      observacionesDelPedido('valentina gomez', 'Valentina Gómez', null),
+    ).toBeUndefined();
+  });
+
+  it('deja solo el comentario cuando el nombre coincide', () => {
+    expect(
+      observacionesDelPedido('Valentina Gómez', 'Valentina Gómez', ' Novia '),
+    ).toBe('Novia');
   });
 });

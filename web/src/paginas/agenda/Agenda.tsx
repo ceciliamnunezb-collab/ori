@@ -44,7 +44,9 @@ export function Agenda() {
   // Horario de cada día de la semana (null = no atiende), para mostrar solo
   // los días que trabaja
   const [horario, setHorario] = useState<(string | null)[] | null>(null)
-  const [hoy] = useState(() => new Date())
+  // "Ahora": se actualiza con cada refresco, así un turno que empieza
+  // mientras la agenda está abierta ofrece Cobrar sin recargar la página
+  const [hoy, setHoy] = useState(() => new Date())
   // Lo último que trajo la API, con la clave de la consulta que lo pidió:
   // mientras la clave no coincide con la semana actual, se está cargando.
   const [datos, setDatos] = useState<{ clave: string; turnos: TurnoAgenda[] }>({ clave: '', turnos: [] })
@@ -93,6 +95,25 @@ export function Agenda() {
       vigente = false
     }
   }, [claveSemana, version])
+
+  // La agenda se refresca sola cada minuto y al volver a la pestaña (por
+  // ejemplo, cuando entra un pedido del portal o la asistente carga un turno),
+  // sin mostrar "Cargando…" ni mover la pantalla
+  useEffect(() => {
+    const refrescar = () => {
+      setHoy(new Date())
+      traerSemana(new Date(claveSemana))
+        .then((t) => setDatos((d) => (d.clave === clave ? { clave, turnos: t } : d)))
+        .catch(() => undefined) // si falla, se reintenta en el próximo minuto
+    }
+    const cadaMinuto = setInterval(refrescar, 60_000)
+    const alVolver = () => document.visibilityState === 'visible' && refrescar()
+    document.addEventListener('visibilitychange', alVolver)
+    return () => {
+      clearInterval(cadaMinuto)
+      document.removeEventListener('visibilitychange', alVolver)
+    }
+  }, [claveSemana, clave])
 
   async function transferenciaRecibida(turno: TurnoAgenda) {
     setOcupado(turno.id)

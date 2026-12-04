@@ -527,6 +527,9 @@ a {
   color: var(--crema);
   transform: translateX(-100%);
   transition: transform 250ms ease;
+  /* Si el menú no entra en la pantalla (notebook o celular), se scrollea */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .menu-panel.abierto {
@@ -550,10 +553,11 @@ a {
 }
 
 .menu-centro {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  /* centrado cuando entra; si no entra, arranca arriba y se scrollea */
+  justify-content: safe center;
   text-align: center;
 }
 
@@ -1717,6 +1721,29 @@ a {
   color: var(--tinta-suave);
 }
 
+.grilla-paginas-centro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+}
+
+.grilla-por-pagina {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grilla-por-pagina select {
+  padding: 4px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--linea, #ccc);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+
 /* En el celular la tabla se apila: cada fila es un bloque */
 @media (max-width: 699px) {
   .grilla thead {
@@ -2450,6 +2477,17 @@ a {
   font-family: var(--serif);
   font-size: 21px;
   line-height: 1.3;
+}
+
+/* El WhatsApp, grande y en ámbar, para que la clienta lo revise */
+.reserva-resumen .reserva-resumen-telefono {
+  font-size: 26px;
+  letter-spacing: 0.02em;
+  color: var(--ambar);
+}
+
+.reserva-resumen-telefono .reserva-resumen-detalle {
+  color: rgba(247, 243, 236, 0.75);
 }
 
 .reserva-vacio {

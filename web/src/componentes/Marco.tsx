@@ -3,7 +3,7 @@
 // y la acción principal. El menú se abre como un panel oscuro de alto completo,
 // con las secciones centradas; muestra solo lo que permiten los permisos.
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useSesion } from '../sesion/contexto'
 import { MENU } from '../menu'
 import { Logotipo } from './Logotipo'
@@ -28,6 +28,11 @@ export function Marco() {
     setRutaAnterior(pathname)
     setAbierto(false)
   }
+
+  // Toda pantalla arranca arriba, también al volver atrás
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   // Con el menú abierto: Escape lo cierra y el foco va a la primera opción
   useEffect(() => {
@@ -159,8 +164,6 @@ export function Marco() {
             </div>
           )}
           <Outlet />
-          {/* Cada pantalla nueva arranca arriba (y volver atrás recupera la posición) */}
-          <ScrollRestoration />
         </main>
         {/* El logo del negocio, en todas las pantallas, antes de sus datos */}
         {!sinLogo && (

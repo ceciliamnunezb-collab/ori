@@ -32,7 +32,10 @@ export interface IPortalRepository {
   bloqueos(profesionalId: string, desde: Date, hasta: Date): Promise<Bloqueo[]>;
   ocupados(profesionalId: string, desde: Date, hasta: Date): Promise<Ocupado[]>;
   // RN-16: la clienta se reconoce por su teléfono; si no existe, se crea
-  buscarOCrearCliente(nombre: string, telefono: string): Promise<string>;
+  buscarOCrearCliente(
+    nombre: string,
+    telefono: string,
+  ): Promise<{ id: string; nombre: string }>;
 }
 
 export const PORTAL_REPOSITORY = 'IPortalRepository';

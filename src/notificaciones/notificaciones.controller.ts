@@ -58,6 +58,11 @@ export class NotificacionesController {
         errores: [`Tipo inválido: ${tipo}.`],
       });
     }
+    // Al abrir el panel se ponen al día los recordatorios (los mismos que
+    // genera el reloj), así nunca se ve uno de un turno reprogramado
+    if ((estadoFiltro as EstadoNotificacion) === EstadoNotificacion.PENDIENTE) {
+      await this.generarRecordatorios.ejecutar();
+    }
     const porTipo = await this.listarNotificaciones.ejecutar({
       estado: estadoFiltro as EstadoNotificacion,
       tipo: tipo ? (tipo.toUpperCase() as TipoNotificacion) : undefined,

@@ -6,6 +6,7 @@ import {
   FiltroNotificaciones,
   INotificacionRepository,
   NotificacionVista,
+  RecordatorioPendiente,
 } from '../domain/puertos/notificacion-repository.port';
 import { Notificacion } from '../domain/notificacion.entity';
 import { TipoNotificacion } from '../domain/tipo-notificacion';
@@ -52,8 +53,42 @@ export class PrismaNotificacionRepository implements INotificacionRepository {
     return cantidad > 0;
   }
 
+  async recordatoriosPendientes(): Promise<RecordatorioPendiente[]> {
+    const filas = await this.prisma.notificacion.findMany({
+      where: {
+        estado: 'PENDIENTE',
+        tipoNotificacion: { codigo: TipoNotificacion.RECORDATORIO },
+        turno: { estado: 'CONFIRMADO' },
+      },
+      select: {
+        id: true,
+        fechaProgramada: true,
+        turno: { select: { fechaHora: true, profesionalId: true } },
+      },
+    });
+    return filas.flatMap((f) =>
+      f.turno
+        ? [{ id: f.id, fechaProgramada: f.fechaProgramada, turno: f.turno }]
+        : [],
+    );
+  }
+
+  async eliminar(id: string): Promise<void> {
+    await this.prisma.notificacion.delete({ where: { id } });
+  }
+
   async listar(filtro: FiltroNotificaciones): Promise<NotificacionVista[]> {
     const where: Prisma.NotificacionWhereInput = {};
+    // Un recordatorio sin enviar deja de servir si el turno ya empezó o ya
+    // no está confirmado (se cobró, se canceló, no vino): no se muestra
+    where.NOT = {
+      estado: 'PENDIENTE',
+      tipoNotificacion: { codigo: TipoNotificacion.RECORDATORIO },
+      OR: [
+        { turno: { estado: { not: 'CONFIRMADO' } } },
+        { turno: { fechaHora: { lte: new Date() } } },
+      ],
+    };
     if (filtro.estado) where.estado = filtro.estado;
     if (filtro.tipo) where.tipoNotificacion = { codigo: filtro.tipo };
     if (filtro.programadasHasta)

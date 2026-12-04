@@ -2,7 +2,7 @@
 // Trabaja sobre la lista ya traída de la API (los ABM de Ori tienen decenas
 // o pocos cientos de filas); si una lista creciera mucho, el filtro y el
 // paginado pasan al servidor sin cambiar cómo se usa el componente.
-import { useId, useMemo, useState, type ReactNode } from 'react'
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react'
 
 export interface Columna<T> {
   titulo: string
@@ -22,6 +22,9 @@ interface Props<T> {
   ordenInicial?: { columna: number; asc: boolean } // por defecto, la primera columna ascendente
 }
 
+// Cuántas filas se pueden ver por página
+const OPCIONES_POR_PAGINA = [10, 30, 50]
+
 const normalizar = (s: string) =>
   s
     .normalize('NFD')
@@ -34,7 +37,7 @@ export function Grilla<T>({
   clave,
   textoBusqueda,
   sustantivo,
-  porPagina = 10,
+  porPagina: porPaginaInicial = 10,
   filtros,
   acciones,
   ordenInicial = { columna: 0, asc: true },
@@ -43,6 +46,20 @@ export function Grilla<T>({
   const [busqueda, setBusqueda] = useState('')
   const [orden, setOrden] = useState<{ columna: number; asc: boolean }>(ordenInicial)
   const [pagina, setPagina] = useState(0)
+  const [porPagina, setPorPagina] = useState(porPaginaInicial)
+  const idPorPagina = useId()
+  const inicio = useRef<HTMLDivElement>(null)
+
+  // Al cambiar de página se vuelve al principio de la lista (si quedó arriba,
+  // fuera de la vista), para no quedar mirando el pie de la pantalla
+  function irA(nueva: number) {
+    setPagina(nueva)
+    const arriba = inicio.current?.getBoundingClientRect().top
+    // 96 px: lo que ocupa la barra superior fija
+    if (arriba !== undefined && arriba < 96) {
+      window.scrollTo({ top: window.scrollY + arriba - 96 })
+    }
+  }
 
   const visibles = useMemo(() => {
     const texto = normalizar(busqueda.trim())
@@ -67,7 +84,7 @@ export function Grilla<T>({
   }
 
   return (
-    <div className="grilla">
+    <div className="grilla" ref={inicio}>
       <div className="grilla-filtros">
         <div className="campo grilla-buscar">
           <label htmlFor={idBuscar}>Buscar</label>
@@ -133,15 +150,37 @@ export function Grilla<T>({
         </table>
       )}
 
-      {paginas > 1 && (
+      {visibles.length > Math.min(porPaginaInicial, OPCIONES_POR_PAGINA[0]) && (
         <nav className="grilla-paginas" aria-label="Páginas">
-          <button className="enlace" disabled={actual === 0} onClick={() => setPagina(actual - 1)}>
+          <button className="enlace" disabled={actual === 0} onClick={() => irA(actual - 1)}>
             ‹ Anterior
           </button>
-          <span>
-            Página {actual + 1} de {paginas}
+          <span className="grilla-paginas-centro">
+            <span>
+              Página {actual + 1} de {paginas}
+            </span>
+            <label className="grilla-por-pagina" htmlFor={idPorPagina}>
+              Ver
+              <select
+                id={idPorPagina}
+                value={porPagina}
+                onChange={(e) => {
+                  setPorPagina(Number(e.target.value))
+                  irA(0)
+                }}
+              >
+                {[...new Set([porPaginaInicial, ...OPCIONES_POR_PAGINA])]
+                  .sort((a, b) => a - b)
+                  .map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+              </select>
+              por página
+            </label>
           </span>
-          <button className="enlace" disabled={actual >= paginas - 1} onClick={() => setPagina(actual + 1)}>
+          <button className="enlace" disabled={actual >= paginas - 1} onClick={() => irA(actual + 1)}>
             Siguiente ›
           </button>
         </nav>
