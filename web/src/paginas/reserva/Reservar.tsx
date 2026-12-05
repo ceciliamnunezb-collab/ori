@@ -25,7 +25,7 @@ import {
 import { BuscadorServicio } from '../../componentes/BuscadorServicio'
 import { ServiciosElegidos } from '../../componentes/ServiciosElegidos'
 import { DetalleCombo } from './DetalleCombo'
-import { duracion, precioPublico, totalPublico, type ServicioPublico } from './servicioPublico'
+import { duracion, precioPublico, precioTotal, totalPublico, type ServicioPublico } from './servicioPublico'
 import { normalizarTelefono } from '../../api/telefono'
 
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
@@ -109,10 +109,16 @@ export function Reservar() {
   const errorTelefono = telefono.trim() && !telefonoValido.ok ? telefonoValido.error : null
   const telefonoMostrado = telefonoValido.ok ? telefonoLegible(telefonoValido.valor) : telefono.trim()
   const completo = Boolean(hayServicio && dia && hora && nombre.trim().length >= 2 && telefonoValido.ok)
+  const total = precioTotal(servicios)
+  // Al tocar Continuar con datos sin completar, esos campos se marcan en rojo
+  const [intento, setIntento] = useState(false)
+  const faltaNombre = intento && nombre.trim().length < 2
+  const faltaTelefono = intento && !telefono.trim()
 
   function continuar(e: FormEvent) {
     e.preventDefault()
     setTelefonoTocado(true)
+    setIntento(true)
     if (!completo) return
     setErrores([])
     setRevisando(true)
@@ -201,24 +207,23 @@ export function Reservar() {
           </h1>
           <Ornamento />
           <div className="reserva-resumen">
-            <dl>
-              <dt>{servicios.length > 1 ? 'Servicios' : 'Servicio'}</dt>
-              <dd>
+            <div className="reserva-resumen-pedido">
+              <ul className="reserva-resumen-servicios">
                 {servicios.map((servicio) => (
-                  <span key={servicio.id} className="reserva-resumen-servicio">
-                    {servicio.nombre}
-                    <span className="reserva-resumen-detalle">
-                      {duracion(servicio.duracionMin)} · {precioPublico(servicio)}
-                    </span>
-                    {servicio.esCombo && (
-                      <span className="reserva-resumen-detalle">
-                        Incluye: {servicio.incluye.map((s) => s.nombre.toLowerCase()).join(' · ')}
-                      </span>
-                    )}
-                  </span>
+                  <li key={servicio.id}>{servicio.nombre}</li>
                 ))}
-                {servicios.length > 1 && <span className="reserva-resumen-detalle">{totalPublico(servicios)}</span>}
-              </dd>
+              </ul>
+              <dl className="reserva-resumen-totales">
+                <dt>Tiempo</dt>
+                <dd>{duracion(servicios.reduce((minutos, s) => minutos + s.duracionMin, 0))}</dd>
+                <dt>Total</dt>
+                <dd>
+                  {total.importe ?? 'A consultar'}
+                  {total.importe && total.aConsultar && <span className="reserva-resumen-detalle">+ a consultar</span>}
+                </dd>
+              </dl>
+            </div>
+            <dl>
               <dt>Día y hora</dt>
               <dd>
                 {fechaLarga(fechaDelDia(dia))}, {hora} h
@@ -230,9 +235,7 @@ export function Reservar() {
               <dt>Te vamos a escribir al</dt>
               <dd className="reserva-resumen-telefono">
                 {telefonoMostrado}
-                <span className="reserva-resumen-detalle">
-                  ¿Es tu WhatsApp? Revisá que no falte ni sobre ningún número. Si está mal, tocá Volver y corregilo.
-                </span>
+                <span className="reserva-resumen-detalle">¿Es tu WhatsApp? Revisá que esté todo ok.</span>
               </dd>
               {comentario.trim() && (
                 <>
@@ -372,7 +375,16 @@ export function Reservar() {
               <span>03</span> Tus datos
             </h2>
             <div className="campos-en-linea">
-              <Campo etiqueta="Nombre y apellido" autoComplete="name" maxLength={80} value={nombre} onChange={(e) => setNombre(e.target.value)} disabled={!hora} />
+              <Campo
+                etiqueta="Nombre y apellido"
+                autoComplete="name"
+                maxLength={80}
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                disabled={!hora}
+                aria-invalid={faltaNombre}
+                ayuda={faltaNombre ? 'Completar datos' : undefined}
+              />
               <CampoTelefono
                 etiqueta="WhatsApp"
                 autoComplete="tel"
@@ -380,8 +392,8 @@ export function Reservar() {
                 alCambiar={setTelefono}
                 onBlur={() => setTelefonoTocado(true)}
                 disabled={!hora}
-                aria-invalid={Boolean(telefonoTocado && errorTelefono)}
-                ayuda={telefonoTocado && errorTelefono ? errorTelefono : undefined}
+                aria-invalid={Boolean((telefonoTocado && errorTelefono) || faltaTelefono)}
+                ayuda={faltaTelefono ? 'Completar datos' : telefonoTocado && errorTelefono ? errorTelefono : undefined}
               />
             </div>
             <Campo
@@ -402,17 +414,10 @@ export function Reservar() {
 
         <div className="reserva-continuar">
           <AvisoError errores={errores} />
-          <button className="boton boton-principal" disabled={!completo && !errorTelefono}>
+          <button className="boton boton-principal" disabled={!hayServicio || !dia || !hora}>
             Continuar
             <Flecha />
           </button>
-          {!completo && (
-            <p className="reserva-nota">
-              {errorTelefono
-                ? 'Revisá el WhatsApp: tiene que ser un número válido para poder seguir.'
-                : 'Elegí al menos un servicio, el día y la hora, y completá tu nombre y WhatsApp.'}
-            </p>
-          )}
         </div>
       </form>
     </Hoja>

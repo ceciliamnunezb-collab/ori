@@ -35,6 +35,7 @@ const CARACTERISTICAS_3 = new Set(
 
 // "+5491145678542" -> "+54 11 4567-8542"; "+5493411113695" -> "+54 341 111-3695"
 // Los de otros países: "+59899123456" -> "+598 9912 3456"
+// Estados Unidos: "+12124536147" -> "+1 212 453 6147"
 export function telefonoLegible(t: string) {
   const m = /^\+549(\d{10})$/.exec(t)
   if (!m) return extranjeroLegible(t)
@@ -51,12 +52,16 @@ function extranjeroLegible(t: string) {
   const pais = paisDe(t)
   const codigo = pais === OTRO_PAIS ? '' : pais
   const resto = t.slice(1 + codigo.length)
+  if (codigo === '1' && resto.length === 10) {
+    return `+1 ${resto.slice(0, 3)} ${resto.slice(3, 6)} ${resto.slice(6)}`
+  }
   const grupos = resto.match(/.{1,4}(?=(.{4})*$)/g) ?? [resto]
   return codigo ? `+${codigo} ${grupos.join(' ')}` : t
 }
 
 // WhatsApp usa el número sin el +
-export const enlaceWhatsapp = (t: string) => `https://wa.me/${t.replace(/\D/g, '')}`
+export const enlaceWhatsapp = (t: string, texto?: string) =>
+  `https://wa.me/${t.replace(/\D/g, '')}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`
 export const enlaceMapa = (direccion: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`
 

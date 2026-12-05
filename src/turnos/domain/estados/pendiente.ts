@@ -3,6 +3,8 @@ import { EstadoTurno } from './estado-turno';
 import { Turno } from '../turno.entity';
 import { Confirmado } from './confirmado';
 import { Rechazado } from './rechazado';
+import { Completado } from './completado';
+import { Ausente } from './ausente';
 import { TransicionInvalidaError } from '../errors/transicion-invalida.error';
 
 export class Pendiente implements EstadoTurno {
@@ -30,14 +32,14 @@ export class Pendiente implements EstadoTurno {
     throw new TransicionInvalidaError('cancelar', this.nombre());
   }
 
-  completar(_turno: Turno): void {
-    throw new TransicionInvalidaError('completar', this.nombre());
+  // Cierre de un pedido que nunca se confirmó y cuyo horario ya pasó
+  // (RN-26): si la clienta vino, se cobra y queda Completado; si no vino,
+  // queda Ausente (RN-31). Las reglas de cierre controlan el horario.
+  completar(turno: Turno): void {
+    turno.cambiarEstado(new Completado());
   }
 
-  registrarInasistencia(_turno: Turno): void {
-    throw new TransicionInvalidaError(
-      'registrar la inasistencia de',
-      this.nombre(),
-    );
+  registrarInasistencia(turno: Turno): void {
+    turno.cambiarEstado(new Ausente());
   }
 }

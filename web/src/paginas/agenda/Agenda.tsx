@@ -20,9 +20,11 @@ import {
   type Accion,
   type TurnoAgenda,
   EVENTO_TURNOS,
+  mensajeCancelado,
+  mensajeReprogramado,
 } from '../../api/agenda'
 import { useSesion } from '../../sesion/contexto'
-import { traerNegocio } from '../../api/negocio'
+import { enlaceWhatsapp, traerNegocio } from '../../api/negocio'
 import { AvisoError } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
 import { NuevoTurno } from './NuevoTurno'
@@ -35,7 +37,12 @@ const ACCIONES: { accion: Accion; texto: string; permiso: string; desde: TurnoAg
   { accion: 'rechazar', texto: 'Rechazar', permiso: 'TUR_RECHAZAR', desde: 'PENDIENTE' },
   { accion: 'cancelar', texto: 'Cancelar', permiso: 'TUR_CANCELAR', desde: 'CONFIRMADO' },
   { accion: 'inasistencia', texto: 'No vino', permiso: 'TUR_INASISTENCIA', desde: 'CONFIRMADO' },
+  // Pedido que nunca se confirmó y ya pasó: se cierra con "Vino" o "No vino"
+  { accion: 'inasistencia', texto: 'No vino', permiso: 'TUR_INASISTENCIA', desde: 'PENDIENTE' },
 ]
+
+// Aviso a la clienta después de reprogramar o cancelar (RN-19)
+type AvisoClienta = { nombre: string; telefono: string; texto: string }
 
 export function Agenda() {
   const { usuario, tienePermiso } = useSesion()
@@ -56,6 +63,7 @@ export function Agenda() {
   const [ocupado, setOcupado] = useState<string | null>(null)
   const [historial, setHistorial] = useState<string | null>(null)
   const [moviendo, setMoviendo] = useState<string | null>(null) // turno que se reprograma
+  const [aviso, setAviso] = useState<AvisoClienta | null>(null)
 
   const lunes = lunesDe(diaElegido)
   const claveSemana = lunes.getTime()
@@ -133,6 +141,13 @@ export function Agenda() {
     setErrores([])
     try {
       await cambiarEstado(turno.id, accion)
+      if (accion === 'cancelar') {
+        setAviso({
+          nombre: turno.cliente.nombre,
+          telefono: turno.cliente.telefono,
+          texto: mensajeCancelado(turno.cliente.nombre, new Date(turno.fechaHora)),
+        })
+      }
       // avisa a la campanita; la agenda se vuelve a pedir con el mismo evento
       window.dispatchEvent(new Event(EVENTO_TURNOS))
     } catch (error) {
@@ -203,6 +218,23 @@ export function Agenda() {
       </div>
 
       <AvisoError errores={errores} />
+      {aviso && (
+        <div className="aviso aviso-ok aviso-clienta">
+          <a
+            className="boton boton-secundario boton-chico"
+            href={enlaceWhatsapp(aviso.telefono, aviso.texto)}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => setAviso(null)}
+          >
+            Avisarle a {aviso.nombre} por WhatsApp
+            <Flecha />
+          </a>
+          <button type="button" className="enlace" onClick={() => setAviso(null)}>
+            Cerrar
+          </button>
+        </div>
+      )}
 
       {cargando ? (
         <p className="agenda-vacia">Cargando la agenda…</p>
@@ -222,11 +254,14 @@ export function Agenda() {
               (a) =>
                 a.desde === t.estado &&
                 tienePermiso(a.permiso) &&
+                // Un pedido que ya pasó no se confirma ni rechaza: se cierra
+                (t.estado !== 'PENDIENTE' || (a.accion === 'inasistencia') === empezo) &&
                 (a.accion !== 'inasistencia' || empezo) &&
                 // Un turno que ya empezó no se cancela: se cobra o "No vino"
                 (a.accion !== 'cancelar' || !empezo),
             )
-            const puedeCobrar = t.estado === 'CONFIRMADO' && empezo && tienePermiso('COB_REGISTRAR')
+            const puedeCobrar =
+              (t.estado === 'CONFIRMADO' || t.estado === 'PENDIENTE') && empezo && tienePermiso('COB_REGISTRAR')
             const puedeMover = (t.estado === 'PENDIENTE' || t.estado === 'CONFIRMADO') && !empezo && tienePermiso('TUR_REPROGRAMAR')
             return (
               <li key={t.id} className={inactivo ? 'turno inactivo' : 'turno'}>
@@ -293,7 +328,7 @@ export function Agenda() {
                         )}
                         {puedeCobrar && (
                           <button className="boton boton-secundario boton-chico" onClick={() => setCobrando(t)}>
-                            Cobrar
+                            {t.estado === 'PENDIENTE' ? 'Vino' : 'Cobrar'}
                             <Flecha />
                           </button>
                         )}
@@ -303,7 +338,18 @@ export function Agenda() {
                 )}
                 {moviendo === t.id && (
                   <div className="turno-reprogramar">
-                    <FormReprogramar turno={t} alTerminar={() => setMoviendo(null)} alCancelar={() => setMoviendo(null)} />
+                    <FormReprogramar
+                      turno={t}
+                      alTerminar={(nueva) => {
+                        setMoviendo(null)
+                        setAviso({
+                          nombre: t.cliente.nombre,
+                          telefono: t.cliente.telefono,
+                          texto: mensajeReprogramado(t.cliente.nombre, nueva),
+                        })
+                      }}
+                      alCancelar={() => setMoviendo(null)}
+                    />
                   </div>
                 )}
               </li>

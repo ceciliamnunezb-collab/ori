@@ -6,13 +6,15 @@ import { createPortal } from 'react-dom'
 import { Ornamento } from './Ornamentos'
 
 interface Props {
-  rotulo: string
+  rotulo?: string
   titulo: string
+  /** false: el contenido pone sus propios títulos (la campanita) */
+  conTitulo?: boolean
   onCerrar: () => void
   children: ReactNode
 }
 
-export function PanelLateral({ rotulo, titulo, onCerrar, children }: Props) {
+export function PanelLateral({ rotulo, titulo, conTitulo = true, onCerrar, children }: Props) {
   const panel = useRef<HTMLDivElement>(null)
 
   // Escape cierra; al abrir, el foco va al primer campo
@@ -30,9 +32,13 @@ export function PanelLateral({ rotulo, titulo, onCerrar, children }: Props) {
         <button type="button" className="panel-cerrar" onClick={onCerrar}>
           Cerrar <span aria-hidden="true">✕</span>
         </button>
-        <p className="rotulo">{rotulo}</p>
-        <h2 className="panel-titulo">{titulo}</h2>
-        <Ornamento />
+        {conTitulo && (
+          <>
+            {rotulo && <p className="rotulo">{rotulo}</p>}
+            <h2 className="panel-titulo">{titulo}</h2>
+            <Ornamento />
+          </>
+        )}
         {children}
       </div>
     </>,

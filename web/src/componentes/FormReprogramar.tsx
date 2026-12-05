@@ -29,7 +29,7 @@ export function FormReprogramar({
   alCancelar,
 }: {
   turno: TurnoAgenda
-  alTerminar: () => void
+  alTerminar: (nuevaFecha: Date) => void
   alCancelar: () => void
 }) {
   const [dias, setDias] = useState<Dia[] | null>(null)
@@ -63,9 +63,10 @@ export function FormReprogramar({
     setEnviando(true)
     setErrores([])
     try {
-      await reprogramarTurno(turno.id, fechaDe(fecha, horaNueva))
+      const nueva = fechaDe(fecha, horaNueva)
+      await reprogramarTurno(turno.id, nueva)
       window.dispatchEvent(new Event(EVENTO_TURNOS))
-      alTerminar()
+      alTerminar(nueva)
     } catch (error) {
       setErrores(error instanceof ErrorApi ? error.errores : ['No se pudo reprogramar el turno.'])
     } finally {
