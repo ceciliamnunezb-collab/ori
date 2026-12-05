@@ -38,12 +38,6 @@ export async function traerNotificaciones(vista: 'hoy' | 'proximas' | 'enviadas'
   return todas
 }
 
-// Busca los turnos de las próximas horas que todavía no tienen recordatorio
-// (lo mismo que hace el sistema solo cada tanto)
-export async function generarRecordatorios() {
-  return (await api<{ generadas: number }>('/notificaciones/recordatorios/generar', { metodo: 'POST' })).generadas
-}
-
 // Queda como Enviada y devuelve el enlace de WhatsApp con el mensaje
 export async function enviarNotificacion(id: string, mensaje: string) {
   return (await api<{ enlace: string }>(`/notificaciones/${id}/enviar`, { metodo: 'POST', cuerpo: { mensaje } })).enlace

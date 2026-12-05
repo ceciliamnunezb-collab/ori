@@ -282,6 +282,15 @@ a {
   margin: 0;
 }
 
+.aviso-clienta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 8px 0 8px var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
 /* ---------- Logotipo ---------- */
 .logotipo {
   font-family: var(--fuente);
@@ -2479,6 +2488,52 @@ a {
   line-height: 1.3;
 }
 
+/* Arriba del resumen: los servicios a la izquierda; tiempo y total a la derecha */
+.reserva-resumen-pedido {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(247, 243, 236, 0.15);
+}
+
+.reserva-resumen-servicios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.reserva-resumen-servicios li + li {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(247, 243, 236, 0.1);
+}
+
+.reserva-resumen .reserva-resumen-totales {
+  gap: 2px;
+  padding: 12px 14px;
+  background: rgba(247, 243, 236, 0.06);
+}
+
+.reserva-resumen-totales dt:first-child {
+  margin-top: 0;
+}
+
+.reserva-resumen-totales dd {
+  font-family: var(--fuente);
+  font-size: 20px;
+}
+
+@media (max-width: 480px) {
+  .reserva-resumen-pedido {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* El WhatsApp, grande y en ámbar, para que la clienta lo revise */
 .reserva-resumen .reserva-resumen-telefono {
   font-size: 26px;
@@ -2890,6 +2945,30 @@ a {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+.pendientes-grupo + .pendientes-grupo {
+  margin-top: var(--space-10);
+}
+
+.pendientes-grupo .pendientes-cantidad {
+  margin-left: 10px;
+  vertical-align: middle;
+  font-family: var(--fuente);
+  font-size: 15px;
+  color: var(--ambar-texto);
+}
+
+.pendiente-marca {
+  margin-left: 10px;
+  padding: 2px 8px;
+  vertical-align: middle;
+  font-family: var(--fuente);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ambar-texto);
+  border: 1px solid currentColor;
 }
 
 .pendientes li {
@@ -3304,6 +3383,17 @@ a {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+.pestana-cantidad {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--ambar-texto);
+}
+
+/* Próximos: todavía no se pueden mandar */
+.notificaciones-proximas .notificacion {
+  opacity: 0.55;
 }
 
 .notificaciones-grupo {

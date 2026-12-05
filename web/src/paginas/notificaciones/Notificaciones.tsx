@@ -6,20 +6,15 @@ import { useEffect, useState } from 'react'
 import { ErrorApi } from '../../api/cliente'
 import { DIAS, hora, MESES } from '../../api/agenda'
 import { telefonoLegible } from '../../api/negocio'
-import {
-  enviarNotificacion,
-  generarRecordatorios,
-  TIPOS,
-  traerNotificaciones,
-  type Notificacion,
-  type TipoNotificacion,
-} from '../../api/notificaciones'
+import { enviarNotificacion, traerNotificaciones, type Notificacion, type TipoNotificacion } from '../../api/notificaciones'
 import { useSesion } from '../../sesion/contexto'
 import { AvisoError } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
 
-type Vista = 'hoy' | 'proximas' | 'enviadas'
-const VISTAS: Record<Vista, string> = { hoy: 'Para enviar', proximas: 'Próximas', enviadas: 'Enviadas' }
+// Pestañas por tipo; cada una muestra primero lo que ya se puede mandar y,
+// al final, los próximos en gris
+type Vista = 'RECORDATORIO' | 'SEGUIMIENTO' | 'ENVIADAS'
+const VISTAS: Record<Vista, string> = { RECORDATORIO: 'Recordatorios', SEGUIMIENTO: 'Seguimientos', ENVIADAS: 'Enviados' }
 
 const mensajes = (e: unknown, porDefecto: string) => (e instanceof ErrorApi ? e.errores : [porDefecto])
 
@@ -29,119 +24,105 @@ function fechaLarga(iso: string) {
   return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}, ${hora(d)}`
 }
 
+// "31/12"
+function fechaCorta(iso: string) {
+  const d = new Date(iso)
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+type Listas = { hoy: Notificacion[]; proximas: Notificacion[]; enviadas: Notificacion[] }
+
 export function Notificaciones() {
   const { tienePermiso } = useSesion()
-  const [vista, setVista] = useState<Vista>('hoy')
-  const [lista, setLista] = useState<Notificacion[] | null>(null)
+  const [vista, setVista] = useState<Vista>('RECORDATORIO')
+  const [listas, setListas] = useState<Listas | null>(null)
   const [errores, setErrores] = useState<string[]>([])
-  const [aviso, setAviso] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
-  const [generando, setGenerando] = useState(false)
 
+  // Al abrir el panel la API pone al día los recordatorios
   useEffect(() => {
     let vigente = true
-    traerNotificaciones(vista)
-      .then((l) => vigente && setLista(l))
+    Promise.all([traerNotificaciones('hoy'), traerNotificaciones('proximas'), traerNotificaciones('enviadas')])
+      .then(([hoy, proximas, enviadas]) => vigente && setListas({ hoy, proximas, enviadas }))
       .catch((e) => vigente && setErrores(mensajes(e, 'No se pudieron traer las notificaciones.')))
     return () => {
       vigente = false
     }
-  }, [vista, version])
+  }, [version])
 
-  function cambiarVista(v: Vista) {
-    setVista(v)
-    setLista(null)
-    setErrores([])
-    setAviso(null)
-  }
-
-  async function generar() {
-    setGenerando(true)
-    setErrores([])
-    try {
-      const n = await generarRecordatorios()
-      setAviso(n ? `Se armaron ${n} recordatorios nuevos.` : 'No hay turnos nuevos para recordar.')
-      setVersion((v) => v + 1)
-    } catch (e) {
-      setErrores(mensajes(e, 'No se pudieron generar los recordatorios.'))
-    } finally {
-      setGenerando(false)
-    }
-  }
-
-  // Agrupadas por tipo, en un orden fijo
-  const grupos = (['RECORDATORIO', 'SEGUIMIENTO', 'CUMPLEANIOS'] as TipoNotificacion[])
-    .map((t) => [t, (lista ?? []).filter((n) => n.tipo === t)] as const)
-    .filter(([, l]) => l.length > 0)
+  const delTipo = (l: Notificacion[], tipo: TipoNotificacion) => l.filter((n) => n.tipo === tipo)
+  const paraMandar = (v: Vista) => (listas && v !== 'ENVIADAS' ? delTipo(listas.hoy, v) : [])
+  const proximos = vista !== 'ENVIADAS' && listas ? delTipo(listas.proximas, vista) : []
+  const cantidad = (v: Vista) => (v === 'ENVIADAS' ? 0 : paraMandar(v).length)
+  const actuales = vista === 'ENVIADAS' ? (listas?.enviadas ?? []) : paraMandar(vista)
+  const recargar = () => setVersion((v) => v + 1)
 
   return (
     <section className="pagina">
       <p className="rotulo">Día a día</p>
-      <div className="cabecera-abm">
-        <h1 className="titular">Notificaciones</h1>
-        {tienePermiso('NOT_GENERAR') && (
-          <button className="boton boton-secundario" disabled={generando} onClick={() => void generar()}>
-            {generando ? 'Buscando…' : 'Buscar turnos para recordar'}
-            {!generando && <Flecha />}
-          </button>
-        )}
-      </div>
+      <h1 className="titular">Notificaciones</h1>
       <Ornamento />
-      <p className="bajada">
-        Ori arma los mensajes de los recordatorios y de los seguimientos. Revisalos, cambiá lo que quieras y mandalos por
-        WhatsApp.
-      </p>
 
-      <nav className="pestanas" aria-label="Vistas de las notificaciones">
+      <nav className="pestanas" aria-label="Notificaciones">
         {(Object.keys(VISTAS) as Vista[]).map((v) => (
           <button
             key={v}
             type="button"
             className={v === vista ? 'pestana activa' : 'pestana'}
             aria-current={v === vista ? 'page' : undefined}
-            onClick={() => cambiarVista(v)}
+            onClick={() => setVista(v)}
           >
             {VISTAS[v]}
+            {cantidad(v) > 0 && <small className="pestana-cantidad">{cantidad(v)}</small>}
           </button>
         ))}
       </nav>
 
       <AvisoError errores={errores} />
-      {aviso && <p className="aviso-ok">{aviso}</p>}
 
-      {lista === null && !errores.length && <p className="reprogramar-nota">Cargando…</p>}
-      {lista?.length === 0 && (
-        <p className="vacio">
-          {vista === 'hoy'
-            ? 'No hay mensajes para mandar ahora.'
-            : vista === 'proximas'
-              ? 'No hay mensajes programados para más adelante.'
-              : 'Todavía no se mandó ningún mensaje.'}
-        </p>
+      {listas === null && !errores.length && <p className="reprogramar-nota">Cargando…</p>}
+      {listas && actuales.length === 0 && proximos.length === 0 && (
+        <p className="vacio">{vista === 'ENVIADAS' ? 'Todavía no se mandó ningún mensaje.' : 'No hay mensajes para mandar.'}</p>
       )}
 
-      {grupos.map(([tipo, items]) => (
-        <section key={tipo} className="notificaciones-grupo">
-          <h2 className="notificaciones-tipo">
-            {TIPOS[tipo]} <small>{items.length}</small>
-          </h2>
+      {actuales.length > 0 && (
+        <ul className="notificaciones">
+          {actuales.map((n) => (
+            <TarjetaNotificacion
+              key={n.id}
+              n={n}
+              puedeEnviar={vista !== 'ENVIADAS' && tienePermiso('NOT_ENVIAR')}
+              alEnviar={recargar}
+            />
+          ))}
+        </ul>
+      )}
+
+      {proximos.length > 0 && (
+        <section className="notificaciones-grupo notificaciones-proximas">
+          <h2 className="notificaciones-tipo">Próximos</h2>
           <ul className="notificaciones">
-            {items.map((n) => (
-              <TarjetaNotificacion
-                key={n.id}
-                n={n}
-                puedeEnviar={vista !== 'enviadas' && tienePermiso('NOT_ENVIAR')}
-                alEnviar={() => setVersion((v) => v + 1)}
-              />
+            {proximos.map((n) => (
+              <TarjetaNotificacion key={n.id} n={n} proximo puedeEnviar={false} alEnviar={recargar} />
             ))}
           </ul>
         </section>
-      ))}
+      )}
     </section>
   )
 }
 
-function TarjetaNotificacion({ n, puedeEnviar, alEnviar }: { n: Notificacion; puedeEnviar: boolean; alEnviar: () => void }) {
+function TarjetaNotificacion({
+  n,
+  puedeEnviar,
+  alEnviar,
+  proximo = false,
+}: {
+  n: Notificacion
+  puedeEnviar: boolean
+  alEnviar: () => void
+  proximo?: boolean
+}) {
   const [mensaje, setMensaje] = useState(n.mensaje)
   const [enviando, setEnviando] = useState(false)
   const [errores, setErrores] = useState<string[]>([])
@@ -171,11 +152,10 @@ function TarjetaNotificacion({ n, puedeEnviar, alEnviar }: { n: Notificacion; pu
         <span className="notificacion-cliente">{n.cliente.nombre}</span>
         <span className="notificacion-telefono">{telefonoLegible(n.cliente.telefono)}</span>
       </div>
-      <p className="notificacion-fecha">
-        {n.estado === 'ENVIADA' && n.fechaEnvio
-          ? `Enviada el ${fechaLarga(n.fechaEnvio)}`
-          : `Para mandar desde el ${fechaLarga(n.fechaProgramada)}`}
-      </p>
+      {n.estado === 'ENVIADA' && n.fechaEnvio && <p className="notificacion-fecha">Enviada el {fechaLarga(n.fechaEnvio)}</p>}
+      {proximo && (
+        <p className="notificacion-fecha">Disponible a partir del {fechaCorta(n.fechaProgramada)}</p>
+      )}
       <AvisoError errores={errores} />
       {puedeEnviar ? (
         <>

@@ -2,8 +2,10 @@
 import { Turno } from '../turno.entity';
 import { Confirmado } from '../estados/confirmado';
 import { Pendiente } from '../estados/pendiente';
+import { Ausente } from '../estados/ausente';
+import { Cancelado } from '../estados/cancelado';
 import { ValidadorCierre } from './validador-cierre';
-import { ReglaTurnoConfirmado } from './regla-turno-confirmado';
+import { ReglaTurnoSinCerrar } from './regla-turno-sin-cerrar';
 import { ReglaHorarioAlcanzado } from './regla-horario-alcanzado';
 import { ReglaImportePositivo } from './regla-importe-positivo';
 import { ReglaMedioPagoAdmitido } from './regla-medio-pago-admitido';
@@ -20,7 +22,7 @@ const turno = (fecha: string, estado = new Confirmado()) =>
   });
 
 const validador = new ValidadorCierre([
-  new ReglaTurnoConfirmado(),
+  new ReglaTurnoSinCerrar(),
   new ReglaHorarioAlcanzado(),
   new ReglaImportePositivo(),
   new ReglaMedioPagoAdmitido(),
@@ -52,13 +54,22 @@ describe('ValidadorCierre (cobro)', () => {
     expect(r.errores[0]).toContain('17:00');
   });
 
-  it('rechaza un turno que no está Confirmado (RN-26)', () => {
+  it('acepta un Pendiente cuyo horario ya pasó: se cierra igual (RN-26)', () => {
     const r = validador.validar({
       turno: turno('2026-11-20T14:00:00', new Pendiente()),
       ahora,
       pago: efectivo,
     });
-    expect(r.esValido).toBe(false);
+    expect(r.esValido).toBe(true);
+  });
+
+  it('rechaza un turno ya cerrado (RN-30)', () => {
+    const r = validador.validar({
+      turno: turno('2026-11-20T14:00:00', new Ausente()),
+      ahora,
+      pago: efectivo,
+    });
+    expect(r.errores).toEqual(['El turno ya está cerrado (AUSENTE).']);
   });
 
   it('rechaza importe cero o negativo (RN-29)', () => {
@@ -93,7 +104,7 @@ describe('ValidadorCierre (cobro)', () => {
 
   it('acumula todos los errores, no solo el primero', () => {
     const r = validador.validar({
-      turno: turno('2026-11-20T17:00:00', new Pendiente()),
+      turno: turno('2026-11-20T17:00:00', new Cancelado()),
       ahora,
       pago: { importe: -5, medioPago: 'X', transferenciaVerificada: false },
     });

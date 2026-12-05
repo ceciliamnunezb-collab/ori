@@ -31,7 +31,7 @@ import { ITurnoRepository } from './domain/puertos/turno-repository.port';
 import { ReglaDisponibilidad } from './domain/validaciones/regla-disponibilidad';
 import { IDisponibilidadRepository } from './domain/puertos/disponibilidad-repository.port';
 import { ValidadorCierre } from './domain/cierre/validador-cierre';
-import { ReglaTurnoConfirmado } from './domain/cierre/regla-turno-confirmado';
+import { ReglaTurnoSinCerrar } from './domain/cierre/regla-turno-sin-cerrar';
 import { ReglaHorarioAlcanzado } from './domain/cierre/regla-horario-alcanzado';
 
 @Module({
@@ -61,7 +61,7 @@ import { ReglaHorarioAlcanzado } from './domain/cierre/regla-horario-alcanzado';
       provide: VALIDADOR_INASISTENCIA,
       useFactory: () =>
         new ValidadorCierre([
-          new ReglaTurnoConfirmado(),
+          new ReglaTurnoSinCerrar(),
           new ReglaHorarioAlcanzado(),
         ]),
     },

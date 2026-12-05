@@ -44,10 +44,17 @@ describe('Ciclo de vida del turno (State)', () => {
     expect(t.nombreEstado).toBe('AUSENTE');
   });
 
-  it('Pendiente no admite inasistencia ni completar', () => {
+  // Pedido que nunca se confirmó y ya pasó su horario: se cierra igual
+  it('Pendiente -> Ausente si la clienta no vino (RN-31)', () => {
     const t = turnoEn(new Pendiente());
-    expect(() => t.registrarInasistencia()).toThrow(TransicionInvalidaError);
-    expect(() => t.completar()).toThrow(TransicionInvalidaError);
+    t.registrarInasistencia();
+    expect(t.nombreEstado).toBe('AUSENTE');
+  });
+
+  it('Pendiente -> Completado si la clienta vino y se cobró', () => {
+    const t = turnoEn(new Pendiente());
+    t.completar();
+    expect(t.nombreEstado).toBe('COMPLETADO');
   });
 
   it('Completado no admite cambios (RN-30)', () => {

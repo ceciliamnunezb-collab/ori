@@ -4,7 +4,7 @@ import { Confirmado } from '../../turnos/domain/estados/confirmado';
 import { DetalleTurno } from '../../turnos/domain/detalle-turno';
 import { ITurnoRepository } from '../../turnos/domain/puertos/turno-repository.port';
 import { ValidadorCierre } from '../../turnos/domain/cierre/validador-cierre';
-import { ReglaTurnoConfirmado } from '../../turnos/domain/cierre/regla-turno-confirmado';
+import { ReglaTurnoSinCerrar } from '../../turnos/domain/cierre/regla-turno-sin-cerrar';
 import { ReglaHorarioAlcanzado } from '../../turnos/domain/cierre/regla-horario-alcanzado';
 import { ReglaImportePositivo } from '../../turnos/domain/cierre/regla-importe-positivo';
 import { ReglaMedioPagoAdmitido } from '../../turnos/domain/cierre/regla-medio-pago-admitido';
@@ -47,7 +47,7 @@ function armar(turno: Turno | null) {
     horasAntesRecordatorio: async () => 24,
   };
   const validador = new ValidadorCierre([
-    new ReglaTurnoConfirmado(),
+    new ReglaTurnoSinCerrar(),
     new ReglaHorarioAlcanzado(),
     new ReglaImportePositivo(),
     new ReglaMedioPagoAdmitido(),

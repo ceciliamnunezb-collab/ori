@@ -26,6 +26,16 @@ export function precioPublico(s: ServicioPublico): string | null {
 }
 
 
+// Total del pedido: lo que tiene precio a la vista y si queda algo a consultar
+export function precioTotal(servicios: ServicioPublico[]): { importe: string | null; aConsultar: boolean } {
+  const conPrecio = servicios.filter((s) => s.visibilidadPrecio === 'PUBLICO' && s.precio)
+  const suma = conPrecio.reduce((t, s) => t + (s.precio ?? 0), 0)
+  return {
+    importe: conPrecio.length ? `$${suma.toLocaleString('es-AR')}` : null,
+    aConsultar: conPrecio.length < servicios.length,
+  }
+}
+
 // "Total: 2 h 10 min · $24.000" (+ "a consultar" si alguno no muestra precio)
 export function totalPublico(servicios: ServicioPublico[]): string {
   const minutos = servicios.reduce((t, s) => t + s.duracionMin, 0)

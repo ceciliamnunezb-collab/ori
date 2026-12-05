@@ -10,7 +10,7 @@ import {
 import { ConsultarCobrosUseCase } from './application/consultar-cobros.use-case';
 import { PrismaCobroRepository } from './infrastructure/prisma-cobro.repository';
 import { ValidadorCierre } from '../turnos/domain/cierre/validador-cierre';
-import { ReglaTurnoConfirmado } from '../turnos/domain/cierre/regla-turno-confirmado';
+import { ReglaTurnoSinCerrar } from '../turnos/domain/cierre/regla-turno-sin-cerrar';
 import { ReglaHorarioAlcanzado } from '../turnos/domain/cierre/regla-horario-alcanzado';
 import { ReglaImportePositivo } from '../turnos/domain/cierre/regla-importe-positivo';
 import { ReglaMedioPagoAdmitido } from '../turnos/domain/cierre/regla-medio-pago-admitido';
@@ -29,7 +29,7 @@ import { VerificarTransferenciaUseCase } from './application/verificar-transfere
       provide: VALIDADOR_COBRO,
       useFactory: () =>
         new ValidadorCierre([
-          new ReglaTurnoConfirmado(), // RN-26
+          new ReglaTurnoSinCerrar(), // RN-26
           new ReglaHorarioAlcanzado(), // RN-26
           new ReglaImportePositivo(), // RN-29
           new ReglaMedioPagoAdmitido(), // RN-27
