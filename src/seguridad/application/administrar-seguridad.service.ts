@@ -393,8 +393,12 @@ export class AdministrarSeguridadService {
       for (const { permiso, falta } of dependenciasFaltantes(propios, (c) =>
         grupo.tienePermiso(c),
       )) {
+        // Si el que pierde algo es otro grupo (uno que incluye al editado),
+        // se explica desde lo que se está tocando
         errores.push(
-          `En el grupo "${grupo.nombre}", ${n(permiso)} necesita ${n(falta)}.`,
+          grupo === editado
+            ? `En el grupo "${grupo.nombre}", ${n(permiso)} necesita ${n(falta)}.`
+            : `No se puede quitar ${n(falta)}: el grupo "${grupo.nombre}" lo necesita para ${n(permiso)}.`,
         );
       }
     }

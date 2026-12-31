@@ -176,6 +176,15 @@ function EditarGrupo({
   const [propios, setPropios] = useState(grupo.permisos)
   const [errores, setErrores] = useState<string[]>([])
   const [ok, setOk] = useState('')
+  // Sección donde se tocó el botón: el resultado se muestra al lado de ese botón
+  const [seccion, setSeccion] = useState<'datos' | 'permisos' | 'eliminar'>('datos')
+  const avisos = (donde: typeof seccion) =>
+    seccion === donde && (
+      <>
+        <AvisoError errores={errores} />
+        {ok && <AvisoOk>{ok}</AvisoOk>}
+      </>
+    )
 
   // Lo que hereda según los grupos tildados ahora (se actualiza en vivo)
   const deOtros = heredados(incluye, todos)
@@ -208,7 +217,8 @@ function EditarGrupo({
     setPropios(completar(propios, heredados(nuevos, todos)))
   }
 
-  async function ejecutar(accion: () => Promise<unknown>, exito: string) {
+  async function ejecutar(accion: () => Promise<unknown>, exito: string, donde: typeof seccion) {
+    setSeccion(donde)
     setErrores([])
     setOk('')
     try {
@@ -230,10 +240,12 @@ function EditarGrupo({
     await ejecutar(async () => {
       if (puedePermisos) await seg.permisosDeGrupo(grupo.id, propios)
       if (puedeSubgrupos) await seg.subgruposDeGrupo(grupo.id, incluye)
-    }, 'Los permisos quedaron guardados.')
+    }, 'Los permisos quedaron guardados.', 'permisos')
   }
 
   async function eliminar() {
+    setSeccion('eliminar')
+    setOk('')
     setErrores([])
     try {
       await seg.eliminarGrupo(grupo.id)
@@ -255,20 +267,18 @@ function EditarGrupo({
 
   return (
     <PanelLateral rotulo="Grupos y permisos" titulo={grupo.nombre} onCerrar={onCerrar}>
-      <AvisoError errores={errores} />
-      {ok && <AvisoOk>{ok}</AvisoOk>}
-
       <form
         className="formulario"
         onSubmit={(e) => {
           e.preventDefault()
-          void ejecutar(() => seg.modificarGrupo(grupo.id, { nombre, descripcion }), 'Los datos quedaron guardados.')
+          void ejecutar(() => seg.modificarGrupo(grupo.id, { nombre, descripcion }), 'Los datos quedaron guardados.', 'datos')
         }}
       >
         <fieldset className="campos-bloque" disabled={!puedeModificar}>
           <Campo etiqueta="Nombre" required value={nombre} onChange={(e) => setNombre(e.target.value)} />
           <Campo etiqueta="Descripción" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
         </fieldset>
+        {avisos('datos')}
         {puedeModificar && (
           <button className="boton boton-secundario">
             Guardar datos
@@ -315,6 +325,7 @@ function EditarGrupo({
           </fieldset>
         ))}
 
+        {avisos('permisos')}
         {(puedePermisos || puedeSubgrupos) && (
           <button className="boton boton-secundario">
             Guardar permisos
@@ -325,6 +336,7 @@ function EditarGrupo({
 
       {tienePermiso('GRP_ELIMINAR') && (
         <div className="panel-seccion">
+          {avisos('eliminar')}
           <p className="opcion-detalle">
             {grupo.cantidadUsuarios > 0
               ? `Tiene ${grupo.cantidadUsuarios} usuario${grupo.cantidadUsuarios > 1 ? 's' : ''}: para eliminarlo, primero sacáselo a cada uno.`
