@@ -1,8 +1,9 @@
 // src/reportes/reportes.controller.ts
 // GET /reportes/ingresos?desde=2026-11-01&hasta=2026-11-30&medioPago=&servicioId=&agrupar=dia
-// "hasta" incluye ese día. Exige COB_CONSULTAR (solo el Administrador).
-// GET /reportes/clientes-inactivos?dias=60&soloHabituales=true (CLI_GESTIONAR)
-// GET /reportes/ocupacion?desde=2026-12-01&hasta=2026-12-31 (TUR_VER)
+// "hasta" incluye ese día. Exige REP_INGRESOS.
+// GET /reportes/clientes-inactivos?dias=60&soloHabituales=true (REP_INACTIVOS)
+// GET /reportes/ocupacion?desde=2026-12-01&hasta=2026-12-31 (REP_OCUPACION)
+// Cada reporte tiene su propio permiso: el Administrador decide quién ve cada uno.
 import { BadRequestException, Controller, Get, Query } from '@nestjs/common';
 import { ReporteIngresosUseCase } from './application/reporte-ingresos.use-case';
 import { ReporteInactivosUseCase } from './application/reporte-inactivos.use-case';
@@ -22,7 +23,7 @@ export class ReportesController {
     private readonly ocupacion: ReporteOcupacionUseCase,
   ) {}
 
-  @RequierePermiso('TUR_VER')
+  @RequierePermiso('REP_OCUPACION')
   @Get('ocupacion')
   async reporteOcupacion(
     @UsuarioActual() usuario: Usuario,
@@ -54,7 +55,7 @@ export class ReportesController {
     };
   }
 
-  @RequierePermiso('CLI_GESTIONAR')
+  @RequierePermiso('REP_INACTIVOS')
   @Get('clientes-inactivos')
   async reporteInactivos(
     @UsuarioActual() usuario: Usuario,
@@ -72,7 +73,7 @@ export class ReportesController {
     return { ok: true, generado: new Date(), reporte };
   }
 
-  @RequierePermiso('COB_CONSULTAR')
+  @RequierePermiso('REP_INGRESOS')
   @Get('ingresos')
   async reporteIngresos(
     @UsuarioActual() usuario: Usuario,

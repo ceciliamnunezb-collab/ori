@@ -21,7 +21,7 @@ export interface OpcionMenu {
   ruta: string
   titulo: string
   icono: LucideIcon
-  permiso?: string // sin permiso: la ve cualquier usuario con sesión
+  permiso?: string | string[] // sin permiso: la ve cualquier usuario con sesión; con una lista, alcanza con uno
   descripcion: string
   // "dia": lo de todos los días (va también en el Inicio);
   // "reportes": información para decidir (solo en el menú);
@@ -43,7 +43,7 @@ export const MENU: OpcionMenu[] = [
     ruta: '/clientes',
     titulo: 'Clientes',
     icono: Contact,
-    permiso: 'CLI_GESTIONAR',
+    permiso: 'CLI_VER',
     descripcion: 'Quiénes vienen, con su teléfono y su historial de turnos.',
     grupo: 'dia',
   },
@@ -51,7 +51,7 @@ export const MENU: OpcionMenu[] = [
     ruta: '/servicios',
     titulo: 'Servicios',
     icono: Scissors,
-    permiso: 'SRV_GESTIONAR',
+    permiso: 'SRV_VER',
     descripcion: 'Lo que se ofrece: duración, precio y seguimiento.',
     grupo: 'dia',
   },
@@ -59,7 +59,7 @@ export const MENU: OpcionMenu[] = [
     ruta: '/reportes/ingresos',
     titulo: 'Ingresos',
     icono: Wallet,
-    permiso: 'COB_CONSULTAR',
+    permiso: 'REP_INGRESOS',
     descripcion: 'Cuánto entró por período, por servicio y por medio de pago.',
     grupo: 'reportes',
   },
@@ -75,7 +75,7 @@ export const MENU: OpcionMenu[] = [
     ruta: '/reportes/clientes-inactivos',
     titulo: 'Clientes inactivos',
     icono: UserX,
-    permiso: 'CLI_GESTIONAR',
+    permiso: 'REP_INACTIVOS',
     descripcion: 'Quiénes venían y hace tiempo que no vuelven.',
     grupo: 'reportes',
   },
@@ -83,7 +83,7 @@ export const MENU: OpcionMenu[] = [
     ruta: '/reportes/ocupacion',
     titulo: 'Ocupación de la agenda',
     icono: ChartColumn,
-    permiso: 'TUR_VER',
+    permiso: 'REP_OCUPACION',
     descripcion: 'Qué parte del horario de atención se usó con turnos.',
     grupo: 'reportes',
   },
@@ -91,7 +91,7 @@ export const MENU: OpcionMenu[] = [
     ruta: '/agenda/configuracion',
     titulo: 'Configuración de la agenda',
     icono: SlidersHorizontal,
-    permiso: 'AGE_CONFIGURAR',
+    permiso: 'AGE_VER',
     descripcion: 'Turnos a la vez, horario de atención y días bloqueados.',
     grupo: 'ajustes',
   },
@@ -99,7 +99,7 @@ export const MENU: OpcionMenu[] = [
     ruta: '/seguridad/usuarios',
     titulo: 'Usuarios',
     icono: Users,
-    permiso: 'SEG_USUARIOS',
+    permiso: 'USR_VER',
     descripcion: 'Quién ingresa a Ori, sus grupos y permisos.',
     grupo: 'ajustes',
   },
@@ -107,7 +107,7 @@ export const MENU: OpcionMenu[] = [
     ruta: '/seguridad/grupos',
     titulo: 'Grupos y permisos',
     icono: ShieldCheck,
-    permiso: 'SEG_GRUPOS',
+    permiso: 'GRP_VER',
     descripcion: 'Qué puede hacer cada grupo.',
     grupo: 'ajustes',
   },
@@ -115,7 +115,7 @@ export const MENU: OpcionMenu[] = [
     ruta: '/auditoria',
     titulo: 'Auditoría',
     icono: ScrollText,
-    permiso: 'AUD_VER',
+    permiso: ['AUD_INGRESOS', 'AUD_CAMBIOS'],
     descripcion: 'Quién entró, cuándo, y quién cambió cada turno.',
     grupo: 'ajustes',
   },

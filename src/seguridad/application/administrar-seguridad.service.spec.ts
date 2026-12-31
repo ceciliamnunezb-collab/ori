@@ -14,9 +14,16 @@ import { Permiso } from '../domain/permiso';
 import { Usuario } from '../domain/usuario';
 
 const PERMISOS: PermisoVista[] = [
+  { id: 'p-ver', codigo: 'TUR_VER', nombre: 'Ver agenda' },
   { id: 'p-tur', codigo: 'TUR_CREAR', nombre: 'Crear turno' },
   { id: 'p-cob', codigo: 'COB_CONSULTAR', nombre: 'Consultar cobros' },
-  { id: 'p-seg', codigo: 'SEG_USUARIOS', nombre: 'Gestionar usuarios' },
+  { id: 'p-usr', codigo: 'USR_VER', nombre: 'Ver usuarios' },
+  { id: 'p-grp', codigo: 'GRP_VER', nombre: 'Ver grupos y permisos' },
+  {
+    id: 'p-seg',
+    codigo: 'USR_ASIGNAR_GRUPOS',
+    nombre: 'Asignar grupos a un usuario',
+  },
 ];
 
 class RepoEnMemoria implements IAdministracionSeguridadRepository {
@@ -26,7 +33,12 @@ class RepoEnMemoria implements IAdministracionSeguridadRepository {
   >([
     [
       'g-rec',
-      { nombre: 'Recepción', permisos: ['p-tur'], hijos: [], usuarios: 0 },
+      {
+        nombre: 'Recepción',
+        permisos: ['p-ver', 'p-tur'],
+        hijos: [],
+        usuarios: 0,
+      },
     ],
     [
       'g-pro',
@@ -41,7 +53,7 @@ class RepoEnMemoria implements IAdministracionSeguridadRepository {
       'g-adm',
       {
         nombre: 'Administrador',
-        permisos: ['p-seg'],
+        permisos: ['p-usr', 'p-grp', 'p-seg'],
         hijos: ['g-pro'],
         usuarios: 1,
       },
@@ -201,12 +213,16 @@ describe('ABM de grupos', () => {
       (
         await servicio.asignarPermisosAGrupo(
           'g-rec',
-          ['tur_crear', 'COB_CONSULTAR'],
+          ['tur_ver', 'tur_crear', 'COB_CONSULTAR'],
           debi,
         )
       )?.exito,
     ).toBe(true);
-    expect(repo.grupos.get('g-rec')!.permisos).toEqual(['p-tur', 'p-cob']);
+    expect(repo.grupos.get('g-rec')!.permisos).toEqual([
+      'p-ver',
+      'p-tur',
+      'p-cob',
+    ]);
     const r = await servicio.asignarPermisosAGrupo(
       'g-rec',
       ['NO_EXISTE'],
@@ -231,30 +247,73 @@ describe('ABM de grupos', () => {
     expect(repo.grupos.get('g-adm')!.hijos).toEqual(['g-rec']);
   });
 
-  it('RN-35: no puede quitarle SEG_USUARIOS al grupo del que depende su acceso', async () => {
+  it('RN-35: no puede quitarle "Asignar grupos" al grupo del que depende su acceso', async () => {
     const { servicio, repo, debi } = await preparar();
     const r = await servicio.asignarPermisosAGrupo(
       'g-adm',
       ['TUR_CREAR'],
       debi,
     );
-    expect(r?.errores[0]).toContain('SEG_USUARIOS');
-    expect(repo.grupos.get('g-adm')!.permisos).toEqual(['p-seg']);
+    expect(r?.errores[0]).toContain('Asignar grupos a un usuario');
+    expect(repo.grupos.get('g-adm')!.permisos).toEqual([
+      'p-usr',
+      'p-grp',
+      'p-seg',
+    ]);
   });
 
   it('RN-35: tampoco esquivándolo por los subgrupos', async () => {
     const { servicio, repo, debi } = await preparar();
     // Debi está en Administrador; si Administrador pasa a contener solo a Recepción y
-    // le sacamos SEG_USUARIOS por permisos, se rechaza. Con subgrupos: Recepción
+    // le sacamos el permiso por permisos, se rechaza. Con subgrupos: Recepción
     // gana un subgrupo, pero Administrador conserva su permiso propio -> se permite.
     expect((await servicio.asignarSubgrupos('g-rec', [], debi))?.exito).toBe(
       true,
     );
-    await servicio.asignarPermisosAGrupo('g-rec', ['SEG_USUARIOS'], debi);
+    await servicio.asignarPermisosAGrupo(
+      'g-rec',
+      ['TUR_VER', 'TUR_CREAR', 'USR_VER', 'GRP_VER', 'USR_ASIGNAR_GRUPOS'],
+      debi,
+    );
     repo.grupos.get('g-adm')!.permisos = [];
     // Ahora Debi depende de Recepción (Administrador > Profesional > Recepción)
     const r = await servicio.asignarSubgrupos('g-pro', [], debi);
-    expect(r?.errores[0]).toContain('SEG_USUARIOS');
+    expect(r?.errores[0]).toContain('Asignar grupos a un usuario');
+    expect(repo.grupos.get('g-pro')!.hijos).toEqual(['g-rec']);
+  });
+
+  it('RN-40: rechaza un permiso sin el permiso que necesita y no guarda nada', async () => {
+    const { servicio, repo, debi } = await preparar();
+    const r = await servicio.asignarPermisosAGrupo(
+      'g-rec',
+      ['TUR_CREAR'],
+      debi,
+    );
+    expect(r?.errores).toEqual([
+      'En el grupo "Recepción", "Crear turno" necesita "Ver agenda".',
+    ]);
+    expect(repo.grupos.get('g-rec')!.permisos).toEqual(['p-ver', 'p-tur']);
+  });
+
+  it('RN-40: alcanza con que el permiso necesario venga de un grupo incluido', async () => {
+    const { servicio, repo, debi } = await preparar();
+    // Profesional incluye a Recepción, que tiene "Ver agenda"
+    const r = await servicio.asignarPermisosAGrupo(
+      'g-pro',
+      ['TUR_CREAR', 'COB_CONSULTAR'],
+      debi,
+    );
+    expect(r?.exito).toBe(true);
+    expect(repo.grupos.get('g-pro')!.permisos).toEqual(['p-tur', 'p-cob']);
+  });
+
+  it('RN-40: no deja sacar el grupo incluido que cubría un permiso necesario', async () => {
+    const { servicio, repo, debi } = await preparar();
+    repo.grupos.get('g-pro')!.permisos = ['p-tur']; // "Crear turno", sin "Ver agenda" propio
+    const r = await servicio.asignarSubgrupos('g-pro', [], debi);
+    expect(r?.errores).toEqual([
+      'En el grupo "Profesional", "Crear turno" necesita "Ver agenda".',
+    ]);
     expect(repo.grupos.get('g-pro')!.hijos).toEqual(['g-rec']);
   });
 
@@ -318,7 +377,7 @@ describe('ABM de usuarios', () => {
   it('RN-35: no puede quitarse a sí misma el acceso a usuarios', async () => {
     const { servicio, debi, repo } = await preparar();
     const r = await servicio.asignarGruposAUsuario('u-debi', ['g-pro'], debi);
-    expect(r?.errores[0]).toContain('SEG_USUARIOS');
+    expect(r?.errores[0]).toContain('Asignar grupos a un usuario');
     expect(repo.gruposDeUsuario.has('u-debi')).toBe(false);
   });
 

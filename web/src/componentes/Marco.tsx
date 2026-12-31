@@ -75,7 +75,7 @@ export function Marco() {
           <Logotipo tamano={30} negativo />
         </Link>
         <div className="encabezado-acciones">
-          {tienePermiso('TUR_CONFIRMAR') && <Pendientes />}
+          {tienePermiso(['TUR_CONFIRMAR', 'TUR_RECHAZAR', 'COB_REGISTRAR']) && <Pendientes />}
           <button className="boton boton-contorno solo-escritorio" onClick={salir}>
             Salir
             <Flecha />

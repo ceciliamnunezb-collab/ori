@@ -18,6 +18,7 @@ import { CampoTelefono } from '../../componentes/CampoTelefono'
 import { EVENTO_NEGOCIO, guardarNegocio, telefonoLegible, traerNegocio, type DatosNegocio, MAX_DIRECCIONES } from '../../api/negocio'
 import { AvisoError, AvisoOk } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
+import { useSesion } from '../../sesion/contexto'
 
 // La semana empieza el lunes; domingo (0) va al final
 const ORDEN_DIAS = [1, 2, 3, 4, 5, 6, 0]
@@ -78,6 +79,7 @@ const SIN_DATOS: DatosNegocio = { nombreNegocio: '', direcciones: [DIRECCION_VAC
 
 // Datos del negocio: se muestran al pie de cada pantalla
 function Negocio() {
+  const puede = useSesion().tienePermiso('NEG_MODIFICAR')
   const [d, setD] = useState<DatosNegocio | null>(null)
   const [errores, setErrores] = useState<string[]>([])
   const [ok, setOk] = useState(false)
@@ -137,58 +139,63 @@ function Negocio() {
       <form onSubmit={guardar} className="formulario">
         {ok && <AvisoOk>Los datos del negocio quedaron guardados.</AvisoOk>}
         <AvisoError errores={errores} />
-        <Campo etiqueta="Nombre del negocio" placeholder="Por ejemplo: Débora Rinaldo Hair & Makeup" value={d.nombreNegocio ?? ''} onChange={(e) => cambiar('nombreNegocio', e.target.value)} />
-        {/* Puede atender en más de un lugar: la aclaración dice cuándo */}
-        <div className="direcciones-negocio">
-          {d.direcciones.map((x, i) => (
-            <div key={i} className="campos-en-linea direccion-fila">
-              <Campo
-                etiqueta={d.direcciones.length > 1 ? `Dirección ${i + 1}` : 'Dirección'}
-                placeholder="Calle, número y ciudad"
-                value={x.direccion}
-                onChange={(e) => cambiarDireccion(i, 'direccion', e.target.value)}
-              />
-              <Campo
-                etiqueta="Cuándo (opcional)"
-                placeholder="Por ejemplo: Martes y jueves"
-                value={x.aclaracion ?? ''}
-                onChange={(e) => cambiarDireccion(i, 'aclaracion', e.target.value)}
-              />
-              {d.direcciones.length > 1 && (
-                <button type="button" className="enlace" onClick={() => quitarDireccion(i)}>
-                  Quitar
-                </button>
-              )}
-            </div>
-          ))}
-          {d.direcciones.length < MAX_DIRECCIONES && (
-            <button
-              type="button"
-              className="enlace"
-              onClick={() => setD({ ...d, direcciones: [...d.direcciones, DIRECCION_VACIA] })}
-            >
-              + Otra dirección
-            </button>
-          )}
-        </div>
-        <div className="campos-en-linea">
-          <CampoTelefono etiqueta="WhatsApp / teléfono" value={d.telefono ?? ''} alCambiar={(v) => cambiar('telefono', v)} />
-          <Campo etiqueta="Email" type="email" value={d.email ?? ''} onChange={(e) => cambiar('email', e.target.value)} />
-        </div>
-        <div className="campos-en-linea">
-          <Campo etiqueta="Instagram" placeholder="@usuario" value={d.instagram ?? ''} onChange={(e) => cambiar('instagram', e.target.value)} />
-          <Campo etiqueta="Threads" placeholder="@usuario" value={d.threads ?? ''} onChange={(e) => cambiar('threads', e.target.value)} />
-        </div>
-        <button className="boton boton-secundario">
-          Guardar datos
-          <Flecha />
-        </button>
+        <fieldset className="campos-bloque" disabled={!puede}>
+          <Campo etiqueta="Nombre del negocio" placeholder="Por ejemplo: Débora Rinaldo Hair & Makeup" value={d.nombreNegocio ?? ''} onChange={(e) => cambiar('nombreNegocio', e.target.value)} />
+          {/* Puede atender en más de un lugar: la aclaración dice cuándo */}
+          <div className="direcciones-negocio">
+            {d.direcciones.map((x, i) => (
+              <div key={i} className="campos-en-linea direccion-fila">
+                <Campo
+                  etiqueta={d.direcciones.length > 1 ? `Dirección ${i + 1}` : 'Dirección'}
+                  placeholder="Calle, número y ciudad"
+                  value={x.direccion}
+                  onChange={(e) => cambiarDireccion(i, 'direccion', e.target.value)}
+                />
+                <Campo
+                  etiqueta="Cuándo (opcional)"
+                  placeholder="Por ejemplo: Martes y jueves"
+                  value={x.aclaracion ?? ''}
+                  onChange={(e) => cambiarDireccion(i, 'aclaracion', e.target.value)}
+                />
+                {d.direcciones.length > 1 && (
+                  <button type="button" className="enlace" onClick={() => quitarDireccion(i)}>
+                    Quitar
+                  </button>
+                )}
+              </div>
+            ))}
+            {d.direcciones.length < MAX_DIRECCIONES && (
+              <button
+                type="button"
+                className="enlace"
+                onClick={() => setD({ ...d, direcciones: [...d.direcciones, DIRECCION_VACIA] })}
+              >
+                + Otra dirección
+              </button>
+            )}
+          </div>
+          <div className="campos-en-linea">
+            <CampoTelefono etiqueta="WhatsApp / teléfono" value={d.telefono ?? ''} alCambiar={(v) => cambiar('telefono', v)} />
+            <Campo etiqueta="Email" type="email" value={d.email ?? ''} onChange={(e) => cambiar('email', e.target.value)} />
+          </div>
+          <div className="campos-en-linea">
+            <Campo etiqueta="Instagram" placeholder="@usuario" value={d.instagram ?? ''} onChange={(e) => cambiar('instagram', e.target.value)} />
+            <Campo etiqueta="Threads" placeholder="@usuario" value={d.threads ?? ''} onChange={(e) => cambiar('threads', e.target.value)} />
+          </div>
+        </fieldset>
+        {puede && (
+          <button className="boton boton-secundario">
+            Guardar datos
+            <Flecha />
+          </button>
+        )}
       </form>
     </Bloque>
   )
 }
 
 function Simultaneos({ actual }: { actual: number }) {
+  const puede = useSesion().tienePermiso('AGE_SIMULTANEOS')
   const [valor, setValor] = useState(actual)
   const [guardado, setGuardado] = useState(actual)
   const [errores, setErrores] = useState<string[]>([])
@@ -216,24 +223,27 @@ function Simultaneos({ actual }: { actual: number }) {
         {ok && <AvisoOk>Listo: desde ahora se aceptan hasta {guardado} turnos a la vez.</AvisoOk>}
         <AvisoError errores={errores} />
         <div className="contador" role="group" aria-label="Turnos a la vez">
-          <button type="button" onClick={() => setValor((v) => Math.max(1, v - 1))} aria-label="Uno menos">
+          <button type="button" disabled={!puede} onClick={() => setValor((v) => Math.max(1, v - 1))} aria-label="Uno menos">
             −
           </button>
           <span aria-live="polite">{valor}</span>
-          <button type="button" onClick={() => setValor((v) => Math.min(10, v + 1))} aria-label="Uno más">
+          <button type="button" disabled={!puede} onClick={() => setValor((v) => Math.min(10, v + 1))} aria-label="Uno más">
             +
           </button>
         </div>
-        <button className="boton boton-secundario" disabled={valor === guardado}>
-          Guardar
-          <Flecha />
-        </button>
+        {puede && (
+          <button className="boton boton-secundario" disabled={valor === guardado}>
+            Guardar
+            <Flecha />
+          </button>
+        )}
       </form>
     </Bloque>
   )
 }
 
 function Horario({ inicial }: { inicial: Franja[] }) {
+  const puede = useSesion().tienePermiso('AGE_HORARIO')
   const [franjas, setFranjas] = useState(inicial)
   const [errores, setErrores] = useState<string[]>([])
   const [ok, setOk] = useState(false)
@@ -283,62 +293,67 @@ function Horario({ inicial }: { inicial: Franja[] }) {
       <form onSubmit={guardar} className="formulario">
         {ok && <AvisoOk>El horario quedó guardado.</AvisoOk>}
         <AvisoError errores={errores} />
-        <ul className="horario">
-          {ORDEN_DIAS.map((d) => {
-            const filas = delDia(d)
-            return (
-              <li key={d}>
-                <label className="horario-dia">
-                  <input type="checkbox" checked={filas.length > 0} onChange={(e) => alternarDia(d, e.target.checked)} />
-                  {NOMBRES[d]}
-                </label>
-                {filas.length === 0 ? (
-                  <span className="horario-cerrado">No atiende</span>
-                ) : (
-                  <div className="horario-franjas">
-                    {filas.map(({ f, i }, n) => (
-                      <div key={i} className="franja-horario">
-                        <input
-                          type="time"
-                          step={900}
-                          aria-label={`${NOMBRES[d]}, desde`}
-                          value={f.horaInicio}
-                          onChange={(e) => cambiar(i, 'horaInicio', e.target.value)}
-                        />
-                        <span aria-hidden="true">a</span>
-                        <input
-                          type="time"
-                          step={900}
-                          aria-label={`${NOMBRES[d]}, hasta`}
-                          value={f.horaFin}
-                          onChange={(e) => cambiar(i, 'horaFin', e.target.value)}
-                        />
-                        {n > 0 && (
-                          <button type="button" className="enlace" onClick={() => setFranjas(franjas.filter((_, j) => j !== i))}>
-                            Quitar
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                    <button type="button" className="enlace" onClick={() => agregarFranja(d)}>
-                      + Otra franja
-                    </button>
-                  </div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-        <button className="boton boton-secundario">
-          Guardar horario
-          <Flecha />
-        </button>
+        <fieldset className="campos-bloque" disabled={!puede}>
+          <ul className="horario">
+            {ORDEN_DIAS.map((d) => {
+              const filas = delDia(d)
+              return (
+                <li key={d}>
+                  <label className="horario-dia">
+                    <input type="checkbox" checked={filas.length > 0} onChange={(e) => alternarDia(d, e.target.checked)} />
+                    {NOMBRES[d]}
+                  </label>
+                  {filas.length === 0 ? (
+                    <span className="horario-cerrado">No atiende</span>
+                  ) : (
+                    <div className="horario-franjas">
+                      {filas.map(({ f, i }, n) => (
+                        <div key={i} className="franja-horario">
+                          <input
+                            type="time"
+                            step={900}
+                            aria-label={`${NOMBRES[d]}, desde`}
+                            value={f.horaInicio}
+                            onChange={(e) => cambiar(i, 'horaInicio', e.target.value)}
+                          />
+                          <span aria-hidden="true">a</span>
+                          <input
+                            type="time"
+                            step={900}
+                            aria-label={`${NOMBRES[d]}, hasta`}
+                            value={f.horaFin}
+                            onChange={(e) => cambiar(i, 'horaFin', e.target.value)}
+                          />
+                          {n > 0 && (
+                            <button type="button" className="enlace" onClick={() => setFranjas(franjas.filter((_, j) => j !== i))}>
+                              Quitar
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                      <button type="button" className="enlace" onClick={() => agregarFranja(d)}>
+                        + Otra franja
+                      </button>
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </fieldset>
+        {puede && (
+          <button className="boton boton-secundario">
+            Guardar horario
+            <Flecha />
+          </button>
+        )}
       </form>
     </Bloque>
   )
 }
 
 function Bloqueos({ bloqueos, alCambiar }: { bloqueos: Configuracion['bloqueos']; alCambiar: () => void }) {
+  const { tienePermiso } = useSesion()
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
   const [motivo, setMotivo] = useState('')
@@ -384,38 +399,42 @@ function Bloqueos({ bloqueos, alCambiar }: { bloqueos: Configuracion['bloqueos']
                   : `${fechaLegible(b.fechaInicio)} al ${fechaLegible(b.fechaFin)}`}
               </span>
               <span className="bloqueo-motivo">{b.motivo}</span>
-              <button type="button" className="enlace" onClick={() => void quitar(b.id)}>
-                Quitar
-              </button>
+              {tienePermiso('AGE_BLOQUEO_ELIMINAR') && (
+                <button type="button" className="enlace" onClick={() => void quitar(b.id)}>
+                  Quitar
+                </button>
+              )}
             </li>
           ))}
         </ul>
       )}
-      <form onSubmit={agregar} className="formulario">
-        <div className="campos-en-linea">
-          <Campo etiqueta="Desde" type="date" required value={desde} onChange={(e) => setDesde(e.target.value)} />
+      {tienePermiso('AGE_BLOQUEO_CREAR') && (
+        <form onSubmit={agregar} className="formulario">
+          <div className="campos-en-linea">
+            <Campo etiqueta="Desde" type="date" required value={desde} onChange={(e) => setDesde(e.target.value)} />
+            <Campo
+              etiqueta="Hasta"
+              type="date"
+              ayuda="Vacío: un solo día."
+              min={desde || undefined}
+              value={hasta}
+              onChange={(e) => setHasta(e.target.value)}
+            />
+          </div>
           <Campo
-            etiqueta="Hasta"
-            type="date"
-            ayuda="Vacío: un solo día."
-            min={desde || undefined}
-            value={hasta}
-            onChange={(e) => setHasta(e.target.value)}
+            etiqueta="Motivo"
+            placeholder="Vacaciones, feriado…"
+            maxLength={100}
+            required
+            value={motivo}
+            onChange={(e) => setMotivo(e.target.value)}
           />
-        </div>
-        <Campo
-          etiqueta="Motivo"
-          placeholder="Vacaciones, feriado…"
-          maxLength={100}
-          required
-          value={motivo}
-          onChange={(e) => setMotivo(e.target.value)}
-        />
-        <button className="boton boton-secundario">
-          Bloquear
-          <Flecha />
-        </button>
-      </form>
+          <button className="boton boton-secundario">
+            Bloquear
+            <Flecha />
+          </button>
+        </form>
+      )}
     </Bloque>
   )
 }

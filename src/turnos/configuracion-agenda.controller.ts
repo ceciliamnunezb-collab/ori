@@ -31,7 +31,7 @@ export class ConfiguracionAgendaController {
   constructor(private readonly configurar: ConfigurarAgendaService) {}
 
   // GET /agenda/configuracion
-  @RequierePermiso('AGE_CONFIGURAR')
+  @RequierePermiso('AGE_VER')
   @Get()
   async obtener(@UsuarioActual() usuario: Usuario) {
     const config = exigirExito(
@@ -42,7 +42,7 @@ export class ConfiguracionAgendaController {
   }
 
   // PUT /agenda/configuracion/simultaneos  { "maxSimultaneos": 3 }
-  @RequierePermiso('AGE_CONFIGURAR')
+  @RequierePermiso('AGE_SIMULTANEOS')
   @Put('simultaneos')
   async simultaneos(
     @UsuarioActual() usuario: Usuario,
@@ -60,7 +60,7 @@ export class ConfiguracionAgendaController {
 
   // PUT /agenda/configuracion/horario
   // { "franjas": [{ "diaSemana": 1, "horaInicio": "09:00", "horaFin": "13:00" }] }
-  @RequierePermiso('AGE_CONFIGURAR')
+  @RequierePermiso('AGE_HORARIO')
   @Put('horario')
   async horario(
     @UsuarioActual() usuario: Usuario,
@@ -78,7 +78,7 @@ export class ConfiguracionAgendaController {
 
   // POST /agenda/configuracion/bloqueos
   // { "fechaInicio": "2026-12-24", "fechaFin": "2026-12-26", "motivo": "Navidad" }
-  @RequierePermiso('AGE_CONFIGURAR')
+  @RequierePermiso('AGE_BLOQUEO_CREAR')
   @Post('bloqueos')
   @HttpCode(HttpStatus.CREATED)
   async bloquear(
@@ -93,7 +93,7 @@ export class ConfiguracionAgendaController {
   }
 
   // DELETE /agenda/configuracion/bloqueos/:id
-  @RequierePermiso('AGE_CONFIGURAR')
+  @RequierePermiso('AGE_BLOQUEO_ELIMINAR')
   @Delete('bloqueos/:id')
   async desbloquear(
     @UsuarioActual() usuario: Usuario,

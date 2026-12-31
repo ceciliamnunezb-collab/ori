@@ -26,6 +26,7 @@ function fechaCorta(iso: string) {
 }
 
 export function Clientes() {
+  const { tienePermiso } = useSesion()
   const [lista, setLista] = useState<Clienta[]>([])
   const [errores, setErrores] = useState<string[]>([])
   const [editando, setEditando] = useState<Clienta | 'nueva' | null>(null)
@@ -80,10 +81,12 @@ export function Clientes() {
       <p className="rotulo">Soporte</p>
       <div className="cabecera-abm">
         <h1 className="titular">Clientes</h1>
-        <button className="boton boton-principal" onClick={() => setEditando('nueva')}>
-          Nueva clienta
-          <Flecha />
-        </button>
+        {tienePermiso('CLI_CREAR') && (
+          <button className="boton boton-principal" onClick={() => setEditando('nueva')}>
+            Nueva clienta
+            <Flecha />
+          </button>
+        )}
       </div>
       <Ornamento />
       <AvisoError errores={errores} />
@@ -96,7 +99,7 @@ export function Clientes() {
         sustantivo={['clienta', 'clientas']}
         acciones={(c) => (
           <button className="enlace" onClick={() => setEditando(c)}>
-            Editar
+            {tienePermiso('CLI_MODIFICAR') ? 'Editar' : 'Ver'}
           </button>
         )}
       />
@@ -151,6 +154,8 @@ function FormularioClienta({
   )
   const [errores, setErrores] = useState<string[]>([])
   const cambiar = <K extends keyof DatosClienta>(campo: K, valor: DatosClienta[K]) => setD({ ...d, [campo]: valor })
+  // Sin permiso de modificar, los datos se ven pero no se editan
+  const puedeGuardar = tienePermiso(clienta ? 'CLI_MODIFICAR' : 'CLI_CREAR')
 
   async function guardar(e: FormEvent) {
     e.preventDefault()
@@ -178,56 +183,57 @@ function FormularioClienta({
     <PanelLateral rotulo="Clientes" titulo={clienta ? clienta.nombre : 'Nueva clienta'} onCerrar={onCerrar}>
       <form onSubmit={guardar} className="formulario">
         <AvisoError errores={errores} />
-        <Campo etiqueta="Nombre" required value={d.nombre} onChange={(e) => cambiar('nombre', e.target.value)} />
-        <CampoTelefono
-          etiqueta="Teléfono"
-          required
-          ayuda="Característica y número, por ejemplo 341 555 1234."
-          value={d.telefono}
-          alCambiar={(v) => cambiar('telefono', v)}
-        />
-        <Campo
-          etiqueta="Email"
-          type="email"
-          placeholder="Opcional"
-          value={d.email ?? ''}
-          onChange={(e) => cambiar('email', e.target.value || null)}
-        />
-        <fieldset className="opciones">
-          <legend className="campo-rotulo">Cumpleaños</legend>
-          <div className="campos-en-linea">
-            <div className="campo">
-              <label htmlFor="cumple-dia">Día</label>
-              <select
-                id="cumple-dia"
-                value={d.cumpleDia ?? ''}
-                onChange={(e) => cambiar('cumpleDia', e.target.value ? Number(e.target.value) : null)}
-              >
-                <option value="">—</option>
-                {Array.from({ length: 31 }, (_, i) => (
-                  <option key={i + 1} value={i + 1}>
-                    {i + 1}
-                  </option>
-                ))}
-              </select>
+        <fieldset className="campos-bloque" disabled={!puedeGuardar}>
+          <Campo etiqueta="Nombre" required value={d.nombre} onChange={(e) => cambiar('nombre', e.target.value)} />
+          <CampoTelefono
+            etiqueta="Teléfono"
+            required
+            ayuda="Característica y número, por ejemplo 341 555 1234."
+            value={d.telefono}
+            alCambiar={(v) => cambiar('telefono', v)}
+          />
+          <Campo
+            etiqueta="Email"
+            type="email"
+            placeholder="Opcional"
+            value={d.email ?? ''}
+            onChange={(e) => cambiar('email', e.target.value || null)}
+          />
+          <fieldset className="opciones">
+            <legend className="campo-rotulo">Cumpleaños</legend>
+            <div className="campos-en-linea">
+              <div className="campo">
+                <label htmlFor="cumple-dia">Día</label>
+                <select
+                  id="cumple-dia"
+                  value={d.cumpleDia ?? ''}
+                  onChange={(e) => cambiar('cumpleDia', e.target.value ? Number(e.target.value) : null)}
+                >
+                  <option value="">—</option>
+                  {Array.from({ length: 31 }, (_, i) => (
+                    <option key={i + 1} value={i + 1}>
+                      {i + 1}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="campo">
+                <label htmlFor="cumple-mes">Mes</label>
+                <select
+                  id="cumple-mes"
+                  value={d.cumpleMes ?? ''}
+                  onChange={(e) => cambiar('cumpleMes', e.target.value ? Number(e.target.value) : null)}
+                >
+                  <option value="">—</option>
+                  {MESES.map((m, i) => (
+                    <option key={m} value={i + 1}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-            <div className="campo">
-              <label htmlFor="cumple-mes">Mes</label>
-              <select
-                id="cumple-mes"
-                value={d.cumpleMes ?? ''}
-                onChange={(e) => cambiar('cumpleMes', e.target.value ? Number(e.target.value) : null)}
-              >
-                <option value="">—</option>
-                {MESES.map((m, i) => (
-                  <option key={m} value={i + 1}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <span className="campo-ayuda">Opcional, sin el año: es para el saludo de cumpleaños.</span>
+            <span className="campo-ayuda">Opcional, sin el año: es para el saludo de cumpleaños.</span>
         </fieldset>
         <p className="campo-rotulo rotulo-seccion">Preferencias</p>
         <label className="opcion">
@@ -242,32 +248,39 @@ function FormularioClienta({
           />
           <span className="opcion-nombre">Acepta recibir promociones</span>
         </label>
-        <button className="boton boton-principal">
-          {clienta ? 'Guardar cambios' : 'Crear clienta'}
-          <Flecha />
-        </button>
+        </fieldset>
+        {puedeGuardar && (
+          <button className="boton boton-principal">
+            {clienta ? 'Guardar cambios' : 'Crear clienta'}
+            <Flecha />
+          </button>
+        )}
       </form>
 
-      {clienta && <Ficha clientaId={clienta.id} />}
+      {clienta && tienePermiso('CLI_VER_FICHA') && <Ficha clientaId={clienta.id} />}
 
-      {clienta && (
+      {clienta && tienePermiso(['AUD_CAMBIOS', 'CLI_ELIMINAR']) && (
         <div className="panel-seccion">
-          {tienePermiso('AUD_VER') && (
+          {tienePermiso('AUD_CAMBIOS') && (
             <p>
               <button className="enlace" onClick={() => onVerCambios(clienta)}>
                 Historial de cambios de sus datos
               </button>
             </p>
           )}
-          <p className="opcion-detalle">
-            {clienta.cantidadTurnos > 0
-              ? `Tiene ${clienta.cantidadTurnos} turno${clienta.cantidadTurnos > 1 ? 's' : ''} en su historial: no se puede eliminar.`
-              : 'No tiene turnos.'}
-          </p>
-          {clienta.cantidadTurnos === 0 && (
-            <button className="enlace enlace-alerta" onClick={() => void eliminar()}>
-              Eliminar clienta
-            </button>
+          {tienePermiso('CLI_ELIMINAR') && (
+            <>
+              <p className="opcion-detalle">
+                {clienta.cantidadTurnos > 0
+                  ? `Tiene ${clienta.cantidadTurnos} turno${clienta.cantidadTurnos > 1 ? 's' : ''} en su historial: no se puede eliminar.`
+                  : 'No tiene turnos.'}
+              </p>
+              {clienta.cantidadTurnos === 0 && (
+                <button className="enlace enlace-alerta" onClick={() => void eliminar()}>
+                  Eliminar clienta
+                </button>
+              )}
+            </>
           )}
         </div>
       )}

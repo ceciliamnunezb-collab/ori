@@ -4,7 +4,7 @@ import { Navigate, useLocation } from 'react-router'
 import { useSesion } from '../sesion/contexto'
 import { AvisoError } from './Avisos'
 
-export function RutaProtegida({ permiso, children }: { permiso?: string; children: ReactNode }) {
+export function RutaProtegida({ permiso, children }: { permiso?: string | string[]; children: ReactNode }) {
   const { usuario, cargando, salioAdrede, tienePermiso } = useSesion()
   const { pathname } = useLocation()
 

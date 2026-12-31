@@ -1,6 +1,6 @@
 // src/servicios/servicios.controller.ts
 // ABM del catálogo de servicios del profesional del usuario: /servicios.
-// Exige SRV_GESTIONAR (solo el Administrador: define precios).
+// Cada acción exige su permiso atómico: SRV_VER, SRV_CREAR, SRV_MODIFICAR y SRV_ELIMINAR.
 import {
   BadRequestException,
   Body,
@@ -28,7 +28,7 @@ type Body_ = Record<string, unknown>;
 export class ServiciosController {
   constructor(private readonly servicios: AdministrarServiciosService) {}
 
-  @RequierePermiso('SRV_GESTIONAR')
+  @RequierePermiso('SRV_VER')
   @Get()
   async listar(@UsuarioActual() usuario: Usuario) {
     const [servicios, categorias] = await Promise.all([
@@ -38,7 +38,7 @@ export class ServiciosController {
     return { ok: true, servicios, categorias };
   }
 
-  @RequierePermiso('SRV_GESTIONAR')
+  @RequierePermiso('SRV_CREAR')
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async crear(@UsuarioActual() usuario: Usuario, @Body() body: Body_) {
@@ -49,7 +49,7 @@ export class ServiciosController {
     return { ok: true, id };
   }
 
-  @RequierePermiso('SRV_GESTIONAR')
+  @RequierePermiso('SRV_MODIFICAR')
   @Put(':id')
   async modificar(
     @UsuarioActual() usuario: Usuario,
@@ -63,7 +63,7 @@ export class ServiciosController {
     return { ok: true };
   }
 
-  @RequierePermiso('SRV_GESTIONAR')
+  @RequierePermiso('SRV_ELIMINAR')
   @Delete(':id')
   async eliminar(
     @UsuarioActual() usuario: Usuario,

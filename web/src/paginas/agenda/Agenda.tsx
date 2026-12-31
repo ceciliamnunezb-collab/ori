@@ -285,13 +285,13 @@ export function Agenda() {
                     {pasoSinConfirmar && <span className="sin-cerrar">Pasó sin confirmar</span>}
                     {t.cobro && <span className="cobrado">Cobrado {pesos(t.cobro.importe)}</span>}
                     {/* Quien puede marcarla ve el botón; el resto, el aviso */}
-                    {aVerificar && !tienePermiso('COB_REGISTRAR') && (
+                    {aVerificar && !tienePermiso('COB_VERIFICAR_TRANSFERENCIA') && (
                       <span className="sin-cerrar">Transferencia a verificar</span>
                     )}
                   </p>
                   {t.observaciones && <p className="turno-nota">{t.observaciones}</p>}
                 </div>
-                {(acciones.length > 0 || puedeCobrar || puedeMover || aVerificar || tienePermiso('AUD_VER')) && (
+                {(acciones.length > 0 || puedeCobrar || puedeMover || aVerificar || tienePermiso('AUD_CAMBIOS')) && (
                   <div className="turno-acciones">
                     {acciones.map((a) => (
                       <button
@@ -308,15 +308,15 @@ export function Agenda() {
                         Reprogramar
                       </button>
                     )}
-                    {tienePermiso('AUD_VER') && (
+                    {tienePermiso('AUD_CAMBIOS') && (
                       <button className="enlace" onClick={() => setHistorial(t.id)}>
                         Historial
                       </button>
                     )}
                     {/* La acción principal va en su propia línea, debajo de los enlaces */}
-                    {((aVerificar && tienePermiso('COB_REGISTRAR')) || puedeCobrar) && (
+                    {((aVerificar && tienePermiso('COB_VERIFICAR_TRANSFERENCIA')) || puedeCobrar) && (
                       <div className="turno-accion-principal">
-                        {aVerificar && tienePermiso('COB_REGISTRAR') && (
+                        {aVerificar && tienePermiso('COB_VERIFICAR_TRANSFERENCIA') && (
                           <button
                             className="boton boton-secundario boton-chico"
                             disabled={ocupado === t.id}

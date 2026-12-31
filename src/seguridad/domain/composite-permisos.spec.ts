@@ -8,7 +8,7 @@ import { CicloDeGruposError } from './ciclo-de-grupos.error';
 
 const crear = new Permiso('p1', 'TUR_CREAR', 'Crear turno');
 const cancelar = new Permiso('p2', 'TUR_CANCELAR', 'Cancelar turno');
-const usuarios = new Permiso('p3', 'SEG_USUARIOS', 'Gestionar usuarios');
+const usuarios = new Permiso('p3', 'USR_CREAR', 'Crear usuario');
 const cobros = new Permiso('p4', 'COB_CONSULTAR', 'Consultar cobros');
 
 function arbol() {
@@ -49,9 +49,9 @@ describe('Composite de permisos', () => {
     expect(admin.tienePermiso('TUR_CREAR')).toBe(true); // Admin > Profesional > Recepción
     expect(recepcion.tienePermiso('TUR_CANCELAR')).toBe(false); // no hereda hacia arriba
     expect([...admin.obtenerCodigos()].sort()).toEqual([
-      'SEG_USUARIOS',
       'TUR_CANCELAR',
       'TUR_CREAR',
+      'USR_CREAR',
     ]);
   });
 

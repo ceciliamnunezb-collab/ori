@@ -1,10 +1,11 @@
-// Auditoría (solo Administrador): dos vistas.
-//  - Sesiones: cada ingreso, exitoso o no, con su cierre, IP y navegador.
-//  - Cambios en turnos: quién hizo qué y cuándo, con acceso a la historia
-//    completa de cada turno.
+// Auditoría: cada vista se muestra según su permiso.
+//  - Sesiones (AUD_INGRESOS): cada ingreso, exitoso o no, con su cierre, IP y navegador.
+//  - Cambios en turnos y en clientes (AUD_CAMBIOS): quién hizo qué y cuándo, con
+//    acceso a la historia completa de cada turno.
 // La vista y el usuario se pueden pasar en la dirección (?vista=sesiones&usuario=…)
 import { useEffect, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
+import { useSesion } from '../../sesion/contexto'
 import { ErrorApi } from '../../api/cliente'
 import { aFechaIso } from '../../api/agenda'
 import * as aud from '../../api/auditoria'
@@ -38,8 +39,12 @@ function ultimaSemana() {
 
 export function Auditoria() {
   const [parametros, setParametros] = useSearchParams()
+  const { tienePermiso } = useSesion()
+  const permitidas = (['sesiones', 'cambios', 'clientes'] as const).filter((v) =>
+    tienePermiso(v === 'sesiones' ? 'AUD_INGRESOS' : 'AUD_CAMBIOS'),
+  )
   const pedida = parametros.get('vista')
-  const vista: Vista = pedida === 'cambios' || pedida === 'clientes' ? pedida : 'sesiones'
+  const vista: Vista = permitidas.find((v) => v === pedida) ?? permitidas[0] ?? 'sesiones'
   const [inicial] = useState<FiltrosAuditoria>(() => ({
     ...ultimaSemana(),
     usuarioId: parametros.get('usuario') ?? '',
@@ -196,7 +201,7 @@ export function Auditoria() {
       <Ornamento />
 
       <nav className="pestanas" aria-label="Vistas de la auditoría">
-        {(['sesiones', 'cambios', 'clientes'] as const).map((v) => (
+        {permitidas.map((v) => (
           <button
             key={v}
             type="button"

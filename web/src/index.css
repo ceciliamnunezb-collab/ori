@@ -1313,6 +1313,14 @@ a {
   color: var(--pino);
 }
 
+.campos-bloque {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: contents;
+}
+
 .opciones {
   margin: 0;
   padding: 0;

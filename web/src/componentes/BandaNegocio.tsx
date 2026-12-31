@@ -87,7 +87,7 @@ export function BandaNegocio({ datos }: { datos?: Negocio } = {}) {
   const redes = negocio.instagram || negocio.threads
 
   if (!contacto && !lugar && !redes) {
-    return tienePermiso('AGE_CONFIGURAR') ? (
+    return tienePermiso('NEG_MODIFICAR') ? (
       <section className="banda-negocio banda-vacia">
         <p>
           Acá se van a ver el contacto, la dirección y el horario del negocio.{' '}

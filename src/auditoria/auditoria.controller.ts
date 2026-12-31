@@ -1,5 +1,6 @@
 // src/auditoria/auditoria.controller.ts
-// Consultas de auditoría. Exigen AUD_VER (solo el Administrador).
+// Consultas de auditoría. Ingresos al sistema: AUD_INGRESOS. Cambios en turnos y
+// clientes: AUD_CAMBIOS.
 //   GET /auditoria/sesiones?desde&hasta&usuarioId&resultado
 //   GET /auditoria/cambios?desde&hasta&usuarioId&operacion
 //   GET /auditoria/turnos/:id
@@ -31,7 +32,7 @@ function periodo(desde?: string, hasta?: string) {
 export class AuditoriaController {
   constructor(private readonly auditoria: ConsultarAuditoriaService) {}
 
-  @RequierePermiso('AUD_VER')
+  @RequierePermiso('AUD_INGRESOS')
   @Get('sesiones')
   async sesiones(
     @Query('desde') desde?: string,
@@ -56,7 +57,7 @@ export class AuditoriaController {
     };
   }
 
-  @RequierePermiso('AUD_VER')
+  @RequierePermiso('AUD_CAMBIOS')
   @Get('cambios')
   async cambios(
     @Query('desde') desde?: string,
@@ -81,14 +82,14 @@ export class AuditoriaController {
     };
   }
 
-  @RequierePermiso('AUD_VER')
+  @RequierePermiso('AUD_CAMBIOS')
   @Get('turnos/:id')
   async historial(@Param('id', ParseUUIDPipe) id: string) {
     const h = exigirExito(await this.auditoria.historial(id), 'El turno');
     return { ok: true, ...h };
   }
 
-  @RequierePermiso('AUD_VER')
+  @RequierePermiso('AUD_CAMBIOS')
   @Get('clientes')
   async cambiosClientes(
     @Query('desde') desde?: string,
@@ -113,7 +114,7 @@ export class AuditoriaController {
     };
   }
 
-  @RequierePermiso('AUD_VER')
+  @RequierePermiso('AUD_CAMBIOS')
   @Get('clientes/:id')
   async historialCliente(@Param('id', ParseUUIDPipe) id: string) {
     const eventos = exigirExito(
