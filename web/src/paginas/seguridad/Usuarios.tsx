@@ -25,6 +25,8 @@ function estado(u: UsuarioAbm) {
 }
 
 export function Usuarios() {
+  const { tienePermiso } = useSesion()
+  const veGrupos = tienePermiso('GRP_VER')
   const [lista, setLista] = useState<UsuarioAbm[]>([])
   const [todosLosGrupos, setGrupos] = useState<Grupo[]>([])
   const [errores, setErrores] = useState<string[]>([])
@@ -33,13 +35,14 @@ export function Usuarios() {
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
-    Promise.all([seg.usuarios(), seg.grupos()])
+    // La lista de grupos solo hace falta para elegirlos (y pide su propio permiso)
+    Promise.all([seg.usuarios(), veGrupos ? seg.grupos() : Promise.resolve([])])
       .then(([u, g]) => {
         setLista(u)
         setGrupos(g)
       })
       .catch((e) => setErrores(mensajes(e, 'No se pudieron traer los usuarios.')))
-  }, [version])
+  }, [version, veGrupos])
 
   const recargar = () => setVersion((v) => v + 1)
   const filtrados = lista.filter(
@@ -80,10 +83,12 @@ export function Usuarios() {
       <p className="rotulo">Seguridad</p>
       <div className="cabecera-abm">
         <h1 className="titular">Usuarios</h1>
-        <button className="boton boton-principal" onClick={() => setEditando('nuevo')}>
-          Nuevo usuario
-          <Flecha />
-        </button>
+        {tienePermiso('USR_CREAR') && (
+          <button className="boton boton-principal" onClick={() => setEditando('nuevo')}>
+            Nuevo usuario
+            <Flecha />
+          </button>
+        )}
       </div>
       <Ornamento />
       <AvisoError errores={errores} />
@@ -107,7 +112,7 @@ export function Usuarios() {
         }
         acciones={(u) => (
           <button className="enlace" onClick={() => setEditando(u.id)}>
-            Editar
+            {tienePermiso(['USR_MODIFICAR', 'USR_ASIGNAR_GRUPOS']) ? 'Editar' : 'Ver'}
           </button>
         )}
       />
@@ -239,59 +244,72 @@ function EditarUsuario({
           void ejecutar(() => seg.modificarUsuario(usuario.id, { nombre, email }), 'Los datos quedaron guardados.')
         }}
       >
-        <Campo etiqueta="Nombre" required value={nombre} onChange={(e) => setNombre(e.target.value)} />
-        <Campo etiqueta="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <button className="boton boton-secundario">
-          Guardar datos
-          <Flecha />
-        </button>
+        <fieldset className="campos-bloque" disabled={!tienePermiso('USR_MODIFICAR')}>
+          <Campo etiqueta="Nombre" required value={nombre} onChange={(e) => setNombre(e.target.value)} />
+          <Campo etiqueta="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </fieldset>
+        {tienePermiso('USR_MODIFICAR') && (
+          <button className="boton boton-secundario">
+            Guardar datos
+            <Flecha />
+          </button>
+        )}
       </form>
 
-      <form
-        className="formulario panel-seccion"
-        onSubmit={(e) => {
-          e.preventDefault()
-          void ejecutar(() => seg.gruposDeUsuario(usuario.id, grupoIds), 'Los grupos quedaron guardados.')
-        }}
-      >
-        <SelectorGrupos grupos={grupos} elegidos={grupoIds} onCambiar={setGrupoIds} />
-        <button className="boton boton-secundario">
-          Guardar grupos
-          <Flecha />
-        </button>
-      </form>
+      {tienePermiso('USR_ASIGNAR_GRUPOS') ? (
+        <form
+          className="formulario panel-seccion"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void ejecutar(() => seg.gruposDeUsuario(usuario.id, grupoIds), 'Los grupos quedaron guardados.')
+          }}
+        >
+          <SelectorGrupos grupos={grupos} elegidos={grupoIds} onCambiar={setGrupoIds} />
+          <button className="boton boton-secundario">
+            Guardar grupos
+            <Flecha />
+          </button>
+        </form>
+      ) : (
+        <div className="panel-seccion">
+          <p className="campo-rotulo">Grupos</p>
+          <p>{usuario.grupos.map((g) => g.nombre).join(', ') || '—'}</p>
+        </div>
+      )}
 
-      <div className="panel-seccion acciones-usuario">
-        <p className="campo-rotulo">Acceso</p>
-        {tienePermiso('AUD_VER') && (
-          <Link className="enlace" to={`/auditoria?vista=sesiones&usuario=${usuario.id}`}>
-            Ver sus sesiones
-          </Link>
-        )}
-        {usuario.activo && (
-          <button className="enlace" onClick={() => void ejecutar(() => seg.resetearClave(usuario.id), '')}>
-            Resetear clave por mail
-          </button>
-        )}
-        {usuario.activo && usuario.bloqueado && (
-          <button className="enlace" onClick={() => void ejecutar(() => seg.desbloquear(usuario.id), 'El usuario quedó desbloqueado.')}>
-            Desbloquear
-          </button>
-        )}
-        {!soyYo && (
-          <button
-            className="enlace"
-            onClick={() =>
-              void ejecutar(
-                () => seg.cambiarActivo(usuario.id, !usuario.activo),
-                usuario.activo ? 'El usuario quedó dado de baja.' : 'El usuario quedó dado de alta.',
-              )
-            }
-          >
-            {usuario.activo ? 'Dar de baja' : 'Dar de alta'}
-          </button>
-        )}
-      </div>
+      {tienePermiso(['AUD_INGRESOS', 'USR_RESETEAR_CLAVE', 'USR_DESBLOQUEAR', 'USR_BAJA', 'USR_REACTIVAR']) && (
+        <div className="panel-seccion acciones-usuario">
+          <p className="campo-rotulo">Acceso</p>
+          {tienePermiso('AUD_INGRESOS') && (
+            <Link className="enlace" to={`/auditoria?vista=sesiones&usuario=${usuario.id}`}>
+              Ver sus sesiones
+            </Link>
+          )}
+          {usuario.activo && tienePermiso('USR_RESETEAR_CLAVE') && (
+            <button className="enlace" onClick={() => void ejecutar(() => seg.resetearClave(usuario.id), '')}>
+              Resetear clave por mail
+            </button>
+          )}
+          {usuario.activo && usuario.bloqueado && tienePermiso('USR_DESBLOQUEAR') && (
+            <button className="enlace" onClick={() => void ejecutar(() => seg.desbloquear(usuario.id), 'El usuario quedó desbloqueado.')}>
+              Desbloquear
+            </button>
+          )}
+          {!soyYo && tienePermiso(usuario.activo ? 'USR_BAJA' : 'USR_REACTIVAR') && (
+            <button
+              className="enlace"
+              onClick={() =>
+                void ejecutar(
+                  () => seg.cambiarActivo(usuario.id, !usuario.activo),
+                  usuario.activo ? 'El usuario quedó dado de baja.' : 'El usuario quedó dado de alta.',
+                )
+              }
+            >
+              {usuario.activo ? 'Dar de baja' : 'Dar de alta'}
+            </button>
+          )}
+        </div>
+      )}
     </PanelLateral>
   )
 }

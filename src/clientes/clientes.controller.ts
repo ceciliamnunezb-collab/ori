@@ -1,6 +1,6 @@
 // src/clientes/clientes.controller.ts
-// ABM de clientes: /clientes. Exige CLI_GESTIONAR (lo tiene Recepción y,
-// por herencia, Profesional y Administrador).
+// ABM de clientes: /clientes. Cada acción exige su permiso atómico:
+// CLI_VER (lista), CLI_VER_FICHA (historial), CLI_CREAR, CLI_MODIFICAR y CLI_ELIMINAR.
 import {
   Body,
   Controller,
@@ -27,7 +27,7 @@ type Body_ = Record<string, unknown>;
 export class ClientesController {
   constructor(private readonly clientes: AdministrarClientesService) {}
 
-  @RequierePermiso('CLI_GESTIONAR')
+  @RequierePermiso('CLI_VER')
   @Get()
   async listar() {
     return { ok: true, clientes: await this.clientes.listar() };
@@ -35,7 +35,7 @@ export class ClientesController {
 
   // GET /clientes/:id/historial — ficha: sus turnos y qué se le hizo.
   // Los importes cobrados se muestran solo a quien puede consultar cobros.
-  @RequierePermiso('CLI_GESTIONAR')
+  @RequierePermiso('CLI_VER_FICHA')
   @Get(':id/historial')
   async historial(
     @Param('id', ParseUUIDPipe) id: string,
@@ -59,7 +59,7 @@ export class ClientesController {
     };
   }
 
-  @RequierePermiso('CLI_GESTIONAR')
+  @RequierePermiso('CLI_CREAR')
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async crear(@Body() body: Body_) {
@@ -67,14 +67,14 @@ export class ClientesController {
     return { ok: true, id };
   }
 
-  @RequierePermiso('CLI_GESTIONAR')
+  @RequierePermiso('CLI_MODIFICAR')
   @Put(':id')
   async modificar(@Param('id', ParseUUIDPipe) id: string, @Body() body: Body_) {
     exigirExito(await this.clientes.modificar(id, body), 'La clienta');
     return { ok: true };
   }
 
-  @RequierePermiso('CLI_GESTIONAR')
+  @RequierePermiso('CLI_ELIMINAR')
   @Delete(':id')
   async eliminar(@Param('id', ParseUUIDPipe) id: string) {
     exigirExito(await this.clientes.eliminar(id), 'La clienta');

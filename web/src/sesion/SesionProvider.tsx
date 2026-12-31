@@ -58,7 +58,8 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       iniciarSesion,
       cerrarSesion,
       actualizarUsuario,
-      tienePermiso: (codigo) => usuario?.permisos.includes(codigo) ?? false,
+      tienePermiso: (codigo) =>
+        (Array.isArray(codigo) ? codigo : [codigo]).some((c) => usuario?.permisos.includes(c) ?? false),
     }),
     [usuario, cargando, salioAdrede, iniciarSesion, cerrarSesion, actualizarUsuario],
   )

@@ -5,6 +5,7 @@ export interface Permiso {
   id: string
   codigo: string
   nombre: string
+  requiere: string[] // permisos sin los que este no se puede usar (RN-40)
 }
 
 export interface Grupo {
@@ -29,12 +30,15 @@ export interface UsuarioAbm {
 // Áreas del sistema, según el prefijo del código del permiso
 export const AREAS: Record<string, string> = {
   TUR: 'Turnos',
-  AGE: 'Agenda',
+  COB: 'Cobros',
   CLI: 'Clientes',
   SRV: 'Servicios',
-  COB: 'Cobros',
   NOT: 'Notificaciones',
-  SEG: 'Seguridad',
+  REP: 'Reportes',
+  AGE: 'Configuración de la agenda',
+  NEG: 'Datos del negocio',
+  USR: 'Usuarios',
+  GRP: 'Grupos y permisos',
   AUD: 'Auditoría',
 }
 

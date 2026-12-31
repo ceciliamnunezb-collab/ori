@@ -1,6 +1,6 @@
 // src/negocio/negocio.controller.ts
 //   GET /negocio — datos del negocio para el pie (cualquier usuario con sesión)
-//   PUT /negocio — los carga el Administrador (AGE_CONFIGURAR)
+//   PUT /negocio — exige NEG_MODIFICAR
 import {
   BadRequestException,
   Body,
@@ -31,7 +31,7 @@ export class NegocioController {
     return { ok: true, negocio };
   }
 
-  @RequierePermiso('AGE_CONFIGURAR')
+  @RequierePermiso('NEG_MODIFICAR')
   @Put()
   async guardar(
     @UsuarioActual() usuario: Usuario,

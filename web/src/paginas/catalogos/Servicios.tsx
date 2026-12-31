@@ -12,6 +12,7 @@ import { AvisoError } from '../../componentes/Avisos'
 import { Flecha, Ornamento } from '../../componentes/Ornamentos'
 import { Grilla, type Columna } from '../../componentes/Grilla'
 import { PanelLateral } from '../../componentes/PanelLateral'
+import { useSesion } from '../../sesion/contexto'
 
 const mensajes = (e: unknown, porDefecto: string) => (e instanceof ErrorApi ? e.errores : [porDefecto])
 
@@ -24,6 +25,7 @@ const VISIBILIDAD: Record<Visibilidad, string> = {
 type Filtro = 'activos' | 'inactivos' | 'todos'
 
 export function Servicios() {
+  const { tienePermiso } = useSesion()
   const [lista, setLista] = useState<ServicioAbm[]>([])
   const [categorias, setCategorias] = useState<string[]>([])
   const [errores, setErrores] = useState<string[]>([])
@@ -83,16 +85,18 @@ export function Servicios() {
       <p className="rotulo">Soporte</p>
       <div className="cabecera-abm">
         <h1 className="titular">Servicios</h1>
-        <div className="cabecera-acciones">
-          <button className="boton boton-secundario" onClick={() => setEditando('combo')}>
-            Nuevo combo
-            <Flecha />
-          </button>
-          <button className="boton boton-principal" onClick={() => setEditando('nuevo')}>
-            Nuevo servicio
-            <Flecha />
-          </button>
-        </div>
+        {tienePermiso('SRV_CREAR') && (
+          <div className="cabecera-acciones">
+            <button className="boton boton-secundario" onClick={() => setEditando('combo')}>
+              Nuevo combo
+              <Flecha />
+            </button>
+            <button className="boton boton-principal" onClick={() => setEditando('nuevo')}>
+              Nuevo servicio
+              <Flecha />
+            </button>
+          </div>
+        )}
       </div>
       <Ornamento />
       <AvisoError errores={errores} />
@@ -117,7 +121,7 @@ export function Servicios() {
         }
         acciones={(s) => (
           <button className="enlace" onClick={() => setEditando(s)}>
-            Editar
+            {tienePermiso('SRV_MODIFICAR') ? 'Editar' : 'Ver'}
           </button>
         )}
       />
@@ -173,6 +177,9 @@ function FormularioServicio({
   onCerrar: () => void
   onGuardado: () => void
 }) {
+  const { tienePermiso } = useSesion()
+  // Sin permiso de modificar, los datos se ven pero no se editan
+  const puedeGuardar = tienePermiso(servicio ? 'SRV_MODIFICAR' : 'SRV_CREAR')
   const [d, setD] = useState<DatosServicio>(
     servicio
       ? { ...servicio, incluye: servicio.incluye.map((i) => i.id) }
@@ -232,158 +239,162 @@ function FormularioServicio({
     >
       <form onSubmit={guardar} className="formulario">
         <AvisoError errores={errores} />
-        <Campo etiqueta="Nombre" required value={d.nombre} onChange={(e) => cambiar('nombre', e.target.value)} />
-        <CampoTexto
-          etiqueta="Descripción"
-          placeholder="Opcional: qué es o qué incluye"
-          ayuda="Se muestra como detalle en el portal de reservas."
-          maxLength={500}
-          value={d.descripcion ?? ''}
-          onChange={(e) => cambiar('descripcion', e.target.value || null)}
-        />
-        {esCombo ? (
-          <div className="combo-incluye">
-            <p className="campo-rotulo">Qué incluye</p>
-            {incluidos.length === 0 && <p className="ayuda">Agregá al menos dos servicios.</p>}
-            <ul>
-              {incluidos.map((s) => (
-                <li key={s.id}>
-                  <span className="combo-incluye-nombre">{s.nombre}</span>
-                  <span className="combo-incluye-datos">
-                    {duracion(s.duracionMin)} · {s.precio === null ? 'a consultar' : pesos(s.precio)}
-                  </span>
-                  <button
-                    type="button"
-                    className="combo-quitar"
-                    aria-label={`Sacar ${s.nombre} del combo`}
-                    onClick={() => cambiar('incluye', d.incluye.filter((id) => id !== s.id))}
+        <fieldset className="campos-bloque" disabled={!puedeGuardar}>
+          <Campo etiqueta="Nombre" required value={d.nombre} onChange={(e) => cambiar('nombre', e.target.value)} />
+          <CampoTexto
+            etiqueta="Descripción"
+            placeholder="Opcional: qué es o qué incluye"
+            ayuda="Se muestra como detalle en el portal de reservas."
+            maxLength={500}
+            value={d.descripcion ?? ''}
+            onChange={(e) => cambiar('descripcion', e.target.value || null)}
+          />
+          {esCombo ? (
+            <div className="combo-incluye">
+              <p className="campo-rotulo">Qué incluye</p>
+              {incluidos.length === 0 && <p className="ayuda">Agregá al menos dos servicios.</p>}
+              <ul>
+                {incluidos.map((s) => (
+                  <li key={s.id}>
+                    <span className="combo-incluye-nombre">{s.nombre}</span>
+                    <span className="combo-incluye-datos">
+                      {duracion(s.duracionMin)} · {s.precio === null ? 'a consultar' : pesos(s.precio)}
+                    </span>
+                    <button
+                      type="button"
+                      className="combo-quitar"
+                      aria-label={`Sacar ${s.nombre} del combo`}
+                      onClick={() => cambiar('incluye', d.incluye.filter((id) => id !== s.id))}
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {disponibles.length > 0 && (
+                <div className="campo">
+                  <label htmlFor="combo-agregar">Agregar servicio</label>
+                  <select
+                    id="combo-agregar"
+                    value=""
+                    onChange={(e) => e.target.value && cambiar('incluye', [...d.incluye, e.target.value])}
                   >
-                    ×
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {disponibles.length > 0 && (
-              <div className="campo">
-                <label htmlFor="combo-agregar">Agregar servicio</label>
-                <select
-                  id="combo-agregar"
-                  value=""
-                  onChange={(e) => e.target.value && cambiar('incluye', [...d.incluye, e.target.value])}
-                >
-                  <option value="">Elegí un servicio</option>
-                  {disponibles.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.nombre}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-            {incluidos.length > 0 && (
-              <p className="ayuda">
-                Por separado: {duracion(sugerida)} · {separado === null ? 'algún servicio es a consultar' : pesos(separado)}
-              </p>
-            )}
-          </div>
-        ) : (
-          <>
+                    <option value="">Elegí un servicio</option>
+                    {disponibles.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              {incluidos.length > 0 && (
+                <p className="ayuda">
+                  Por separado: {duracion(sugerida)} · {separado === null ? 'algún servicio es a consultar' : pesos(separado)}
+                </p>
+              )}
+            </div>
+          ) : (
+            <>
+              <Campo
+                etiqueta="Categoría"
+                list="categorias-servicio"
+                placeholder="Opcional: elegí una o escribí una nueva"
+                value={d.categoria ?? ''}
+                onChange={(e) => cambiar('categoria', e.target.value || null)}
+              />
+              <datalist id="categorias-servicio">
+                {categorias.map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+            </>
+          )}
+          <div className="campos-en-linea">
             <Campo
-              etiqueta="Categoría"
-              list="categorias-servicio"
-              placeholder="Opcional: elegí una o escribí una nueva"
-              value={d.categoria ?? ''}
-              onChange={(e) => cambiar('categoria', e.target.value || null)}
+              etiqueta={esCombo ? 'Precio del combo' : 'Precio'}
+              type="number"
+              min={1}
+              required={esCombo}
+              placeholder={esCombo ? '' : 'A consultar'}
+              ayuda={esCombo && ahorro > 0 ? `Ahorra ${pesos(ahorro)}` : undefined}
+              value={precio}
+              onChange={(e) => setPrecio(e.target.value)}
             />
-            <datalist id="categorias-servicio">
-              {categorias.map((c) => (
-                <option key={c} value={c} />
+            <Campo
+              etiqueta="Duración (min)"
+              type="number"
+              min={5}
+              max={600}
+              step={5}
+              required
+              ayuda={esCombo && duracionTocada && sugerida && sugerida !== d.duracionMin ? `Suma de los servicios: ${sugerida}` : undefined}
+              value={esCombo && !duracionTocada ? sugerida || '' : d.duracionMin}
+              onChange={(e) => {
+                setDuracionTocada(true)
+                cambiar('duracionMin', Number(e.target.value))
+              }}
+            />
+          </div>
+          {esCombo && (
+            <>
+              <div className="campos-en-linea">
+                <Campo
+                  etiqueta="Válido desde"
+                  type="date"
+                  value={d.vigenteDesde ?? ''}
+                  onChange={(e) => cambiar('vigenteDesde', e.target.value || null)}
+                />
+                <Campo
+                  etiqueta="Hasta"
+                  type="date"
+                  value={d.vigenteHasta ?? ''}
+                  onChange={(e) => cambiar('vigenteHasta', e.target.value || null)}
+                />
+              </div>
+              <p className="ayuda">Opcional. Cuando vence, deja de ofrecerse solo.</p>
+            </>
+          )}
+          {precio !== '' && !esCombo && (
+            <fieldset className="opciones">
+              <legend className="campo-rotulo">En el portal de turnos</legend>
+              {(['PUBLICO', 'OCULTO'] as const).map((v) => (
+                <label key={v} className="opcion">
+                  <input
+                    type="radio"
+                    name="visibilidad"
+                    checked={d.visibilidadPrecio === v}
+                    onChange={() => cambiar('visibilidadPrecio', v)}
+                  />
+                  <span className="opcion-nombre">{VISIBILIDAD[v]}</span>
+                </label>
               ))}
-            </datalist>
-          </>
-        )}
-        <div className="campos-en-linea">
+            </fieldset>
+          )}
           <Campo
-            etiqueta={esCombo ? 'Precio del combo' : 'Precio'}
+            etiqueta="Seguimiento (días después)"
             type="number"
             min={1}
-            required={esCombo}
-            placeholder={esCombo ? '' : 'A consultar'}
-            ayuda={esCombo && ahorro > 0 ? `Ahorra ${pesos(ahorro)}` : undefined}
-            value={precio}
-            onChange={(e) => setPrecio(e.target.value)}
+            max={365}
+            placeholder="Sin seguimiento"
+            ayuda="A los cuántos días escribirle a la clienta para saber cómo le fue."
+            value={seguimiento}
+            onChange={(e) => setSeguimiento(e.target.value)}
           />
-          <Campo
-            etiqueta="Duración (min)"
-            type="number"
-            min={5}
-            max={600}
-            step={5}
-            required
-            ayuda={esCombo && duracionTocada && sugerida && sugerida !== d.duracionMin ? `Suma de los servicios: ${sugerida}` : undefined}
-            value={esCombo && !duracionTocada ? sugerida || '' : d.duracionMin}
-            onChange={(e) => {
-              setDuracionTocada(true)
-              cambiar('duracionMin', Number(e.target.value))
-            }}
-          />
-        </div>
-        {esCombo && (
-          <>
-            <div className="campos-en-linea">
-              <Campo
-                etiqueta="Válido desde"
-                type="date"
-                value={d.vigenteDesde ?? ''}
-                onChange={(e) => cambiar('vigenteDesde', e.target.value || null)}
-              />
-              <Campo
-                etiqueta="Hasta"
-                type="date"
-                value={d.vigenteHasta ?? ''}
-                onChange={(e) => cambiar('vigenteHasta', e.target.value || null)}
-              />
-            </div>
-            <p className="ayuda">Opcional. Cuando vence, deja de ofrecerse solo.</p>
-          </>
+          <label className="opcion">
+            <input type="checkbox" checked={d.activo} onChange={(e) => cambiar('activo', e.target.checked)} />
+            <span className="opcion-nombre">Activo: se ofrece al dar turnos</span>
+          </label>
+        </fieldset>
+        {puedeGuardar && (
+          <button className="boton boton-principal">
+            {servicio ? 'Guardar cambios' : esCombo ? 'Crear combo' : 'Crear servicio'}
+            <Flecha />
+          </button>
         )}
-        {precio !== '' && !esCombo && (
-          <fieldset className="opciones">
-            <legend className="campo-rotulo">En el portal de turnos</legend>
-            {(['PUBLICO', 'OCULTO'] as const).map((v) => (
-              <label key={v} className="opcion">
-                <input
-                  type="radio"
-                  name="visibilidad"
-                  checked={d.visibilidadPrecio === v}
-                  onChange={() => cambiar('visibilidadPrecio', v)}
-                />
-                <span className="opcion-nombre">{VISIBILIDAD[v]}</span>
-              </label>
-            ))}
-          </fieldset>
-        )}
-        <Campo
-          etiqueta="Seguimiento (días después)"
-          type="number"
-          min={1}
-          max={365}
-          placeholder="Sin seguimiento"
-          ayuda="A los cuántos días escribirle a la clienta para saber cómo le fue."
-          value={seguimiento}
-          onChange={(e) => setSeguimiento(e.target.value)}
-        />
-        <label className="opcion">
-          <input type="checkbox" checked={d.activo} onChange={(e) => cambiar('activo', e.target.checked)} />
-          <span className="opcion-nombre">Activo: se ofrece al dar turnos</span>
-        </label>
-        <button className="boton boton-principal">
-          {servicio ? 'Guardar cambios' : esCombo ? 'Crear combo' : 'Crear servicio'}
-          <Flecha />
-        </button>
       </form>
 
-      {servicio && (
+      {servicio && tienePermiso('SRV_ELIMINAR') && (
         <div className="panel-seccion">
           {servicio.enCombos.length > 0 && (
             <p className="opcion-detalle">

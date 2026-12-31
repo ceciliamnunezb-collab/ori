@@ -69,7 +69,7 @@ export const router = createBrowserRouter([
       {
         path: 'agenda/configuracion',
         element: (
-          <RutaProtegida permiso="AGE_CONFIGURAR">
+          <RutaProtegida permiso="AGE_VER">
             <ConfiguracionAgenda />
           </RutaProtegida>
         ),
@@ -77,7 +77,7 @@ export const router = createBrowserRouter([
       {
         path: 'seguridad/usuarios',
         element: (
-          <RutaProtegida permiso="SEG_USUARIOS">
+          <RutaProtegida permiso="USR_VER">
             <Usuarios />
           </RutaProtegida>
         ),
@@ -85,7 +85,7 @@ export const router = createBrowserRouter([
       {
         path: 'seguridad/grupos',
         element: (
-          <RutaProtegida permiso="SEG_GRUPOS">
+          <RutaProtegida permiso="GRP_VER">
             <Grupos />
           </RutaProtegida>
         ),
@@ -93,7 +93,7 @@ export const router = createBrowserRouter([
       {
         path: 'clientes',
         element: (
-          <RutaProtegida permiso="CLI_GESTIONAR">
+          <RutaProtegida permiso="CLI_VER">
             <Clientes />
           </RutaProtegida>
         ),
@@ -101,7 +101,7 @@ export const router = createBrowserRouter([
       {
         path: 'servicios',
         element: (
-          <RutaProtegida permiso="SRV_GESTIONAR">
+          <RutaProtegida permiso="SRV_VER">
             <Servicios />
           </RutaProtegida>
         ),
@@ -109,7 +109,7 @@ export const router = createBrowserRouter([
       {
         path: 'reportes/ingresos',
         element: (
-          <RutaProtegida permiso="COB_CONSULTAR">
+          <RutaProtegida permiso="REP_INGRESOS">
             <Ingresos />
           </RutaProtegida>
         ),
@@ -117,7 +117,7 @@ export const router = createBrowserRouter([
       {
         path: 'reportes/clientes-inactivos',
         element: (
-          <RutaProtegida permiso="CLI_GESTIONAR">
+          <RutaProtegida permiso="REP_INACTIVOS">
             <ClientesInactivos />
           </RutaProtegida>
         ),
@@ -125,7 +125,7 @@ export const router = createBrowserRouter([
       {
         path: 'reportes/ocupacion',
         element: (
-          <RutaProtegida permiso="TUR_VER">
+          <RutaProtegida permiso="REP_OCUPACION">
             <Ocupacion />
           </RutaProtegida>
         ),
@@ -141,7 +141,7 @@ export const router = createBrowserRouter([
       {
         path: 'auditoria',
         element: (
-          <RutaProtegida permiso="AUD_VER">
+          <RutaProtegida permiso={['AUD_INGRESOS', 'AUD_CAMBIOS']}>
             <Auditoria />
           </RutaProtegida>
         ),

@@ -17,5 +17,6 @@ export interface Sesion {
   cerrarSesion: () => void
   // Para reflejar al momento un cambio en Mi cuenta, sin volver a pedirlo
   actualizarUsuario: (cambios: Partial<UsuarioSesion>) => void
-  tienePermiso: (codigo: string) => boolean
+  // Con una lista, alcanza con tener alguno de esos permisos
+  tienePermiso: (codigo: string | string[]) => boolean
 }

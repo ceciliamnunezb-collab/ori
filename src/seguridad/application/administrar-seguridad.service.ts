@@ -1,7 +1,7 @@
 // src/seguridad/application/administrar-seguridad.service.ts
 // Casos de uso del ABM de seguridad: lo que Pablo pide poder hacer "desde el sistema".
 //  - Grupos: crear, modificar, eliminar, asignarles permisos y subgrupos.
-//  - Usuarios: crear, asignarles grupos y permisos directos, dar de baja/alta, desbloquear.
+//  - Usuarios: crear, asignarles grupos, dar de baja/alta, desbloquear.
 //  - Cambio de clave del propio usuario.
 // Cada método devuelve null si lo pedido no existe (404) o un ResultadoOperacion.
 import { Inject, Injectable } from '@nestjs/common';
@@ -20,10 +20,12 @@ import { CicloDeGruposError } from '../domain/ciclo-de-grupos.error';
 import { MAX_COMO_LLAMARTE, Usuario } from '../domain/usuario';
 import { Grupo } from '../domain/grupo';
 import { Permiso } from '../domain/permiso';
+import { dependenciasFaltantes } from '../domain/dependencias-permisos';
 
 // RN-35: nadie puede quitarse a sí mismo el acceso a la administración de usuarios,
 // ni en forma directa (sus grupos o permisos) ni indirecta (editando un grupo del que depende)
-export const PERMISO_ADMIN_USUARIOS = 'SEG_USUARIOS';
+// Ese acceso lo da el permiso atómico de asignar grupos a los usuarios.
+export const PERMISO_ADMIN_USUARIOS = 'USR_ASIGNAR_GRUPOS';
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -121,6 +123,8 @@ export class AdministrarSeguridadService {
     if (!this.conservaAcceso(arbol, actor)) {
       return ResultadoOperacion.fallo([this.mensajeRn35()]);
     }
+    const faltan = this.dependenciasSinCubrir(arbol, grupo, catalogo);
+    if (faltan.length) return ResultadoOperacion.fallo(faltan);
     await this.repo.reemplazarPermisosDeGrupo(id, permisos.valor!);
     return ResultadoOperacion.ok(true);
   }
@@ -158,6 +162,13 @@ export class AdministrarSeguridadService {
     if (!this.conservaAcceso(arbol, actor)) {
       return ResultadoOperacion.fallo([this.mensajeRn35()]);
     }
+    // RN-40: sacar un grupo incluido puede dejar sin cubrir un permiso que dependía de él
+    const faltan = this.dependenciasSinCubrir(
+      arbol,
+      grupo,
+      await this.repo.listarPermisos(),
+    );
+    if (faltan.length) return ResultadoOperacion.fallo(faltan);
 
     await this.repo.reemplazarSubgrupos(id, ids);
     return ResultadoOperacion.ok(true);
@@ -241,27 +252,6 @@ export class AdministrarSeguridadService {
     }
 
     await this.repo.reemplazarGruposDeUsuario(id, ids);
-    return ResultadoOperacion.ok(true);
-  }
-
-  async asignarPermisosAUsuario(
-    id: string,
-    codigos: string[],
-    actor: Usuario,
-  ): Promise<ResultadoOperacion<true> | null> {
-    if (!(await this.buscarUsuario(id))) return null;
-    const permisos = await this.resolverPermisos(codigos);
-    if (!permisos.exito) return ResultadoOperacion.fallo(permisos.errores);
-
-    if (id === actor.id) {
-      const arbol = await this.repo.cargarArbolDeGrupos();
-      const codigosNuevos = (codigos ?? []).map((c) => c.trim().toUpperCase());
-      if (!this.conservaAcceso(arbol, actor, undefined, codigosNuevos)) {
-        return ResultadoOperacion.fallo([this.mensajeRn35()]);
-      }
-    }
-
-    await this.repo.reemplazarPermisosDeUsuario(id, permisos.valor!);
     return ResultadoOperacion.ok(true);
   }
 
@@ -364,7 +354,7 @@ export class AdministrarSeguridadService {
     return ResultadoOperacion.ok(pedidos.map((c) => porCodigo.get(c)!));
   }
 
-  // RN-35: ¿el actor conserva SEG_USUARIOS con este árbol de grupos?
+  // RN-35: ¿el actor conserva USR_ASIGNAR_GRUPOS con este árbol de grupos?
   // Por defecto toma sus grupos y permisos directos actuales; se pueden pasar los nuevos.
   private conservaAcceso(
     arbol: Map<string, Grupo>,
@@ -379,6 +369,35 @@ export class AdministrarSeguridadService {
   }
 
   private mensajeRn35(): string {
-    return `No podés quitarte a vos misma/o el permiso ${PERMISO_ADMIN_USUARIOS}: te quedarías sin acceso a la administración de usuarios.`;
+    return 'No podés quitarte a vos misma/o el permiso "Asignar grupos a un usuario": te quedarías sin acceso a la administración de usuarios.';
+  }
+
+  // RN-40: con el cambio ya simulado en el árbol, cada permiso propio tiene que tener
+  // cubiertos los permisos que necesita (propios o heredados). Se revisa el grupo
+  // editado y los que lo incluyen, que son los únicos a los que el cambio afecta.
+  private dependenciasSinCubrir(
+    arbol: Map<string, Grupo>,
+    editado: Grupo,
+    catalogo: PermisoVista[],
+  ): string[] {
+    const nombre = new Map(catalogo.map((p) => [p.codigo, p.nombre]));
+    const n = (c: string) => `"${nombre.get(c) ?? c}"`;
+    const afectados = [...arbol.values()].filter(
+      (g) => g === editado || g.contiene(editado),
+    );
+    const errores: string[] = [];
+    for (const grupo of afectados) {
+      const propios = grupo.componentes
+        .filter((c): c is Permiso => c instanceof Permiso)
+        .map((p) => p.codigo);
+      for (const { permiso, falta } of dependenciasFaltantes(propios, (c) =>
+        grupo.tienePermiso(c),
+      )) {
+        errores.push(
+          `En el grupo "${grupo.nombre}", ${n(permiso)} necesita ${n(falta)}.`,
+        );
+      }
+    }
+    return errores;
   }
 }

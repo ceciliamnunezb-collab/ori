@@ -214,7 +214,7 @@ export function NuevoTurno({ profesionalId, diaInicial, onCerrar, onCreado }: Pr
             {sinResultados && !nueva && (
               <p className="sin-resultados">
                 No hay ninguna clienta con «{busqueda.trim()}».{' '}
-                {tienePermiso('CLI_GESTIONAR') && (
+                {tienePermiso('CLI_CREAR') && (
                   <button type="button" className="enlace" onClick={() => setNueva(datosIniciales(busqueda))}>
                     Cargarla ahora
                   </button>

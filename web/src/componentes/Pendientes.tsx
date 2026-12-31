@@ -45,17 +45,20 @@ export function Pendientes() {
   const [cobrando, setCobrando] = useState<TurnoAgenda | null>(null)
   const { tienePermiso } = useSesion()
   const puedeCerrar = tienePermiso('COB_REGISTRAR')
+  const puedeResolver = tienePermiso(['TUR_CONFIRMAR', 'TUR_RECHAZAR'])
 
   const cargar = useCallback(() => {
-    traerPendientes()
-      .then(setNuevos)
-      .catch(() => undefined) // si falla, se reintenta en el próximo minuto
+    if (puedeResolver) {
+      traerPendientes()
+        .then(setNuevos)
+        .catch(() => undefined) // si falla, se reintenta en el próximo minuto
+    }
     if (puedeCerrar) {
       traerSinCerrar()
         .then(setSinCerrar)
         .catch(() => undefined)
     }
-  }, [puedeCerrar])
+  }, [puedeCerrar, puedeResolver])
 
   useEffect(() => {
     cargar()
@@ -138,12 +141,16 @@ export function Pendientes() {
                     </p>
                     {t.observaciones && <p className="pendiente-comentario">{t.observaciones}</p>}
                     <div className="pendiente-acciones">
-                      <button type="button" className="boton boton-primario" disabled={ocupado === t.id} onClick={() => void ejecutar(t, 'confirmar')}>
-                        Confirmar
-                      </button>
-                      <button type="button" className="boton boton-secundario" disabled={ocupado === t.id} onClick={() => void ejecutar(t, 'rechazar')}>
-                        Rechazar
-                      </button>
+                      {tienePermiso('TUR_CONFIRMAR') && (
+                        <button type="button" className="boton boton-primario" disabled={ocupado === t.id} onClick={() => void ejecutar(t, 'confirmar')}>
+                          Confirmar
+                        </button>
+                      )}
+                      {tienePermiso('TUR_RECHAZAR') && (
+                        <button type="button" className="boton boton-secundario" disabled={ocupado === t.id} onClick={() => void ejecutar(t, 'rechazar')}>
+                          Rechazar
+                        </button>
+                      )}
                       {tienePermiso('TUR_REPROGRAMAR') && moviendo !== t.id && (
                         <button type="button" className="enlace" onClick={() => setMoviendo(t.id)}>
                           Reprogramar

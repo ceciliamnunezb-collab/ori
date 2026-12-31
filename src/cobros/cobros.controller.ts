@@ -35,7 +35,7 @@ export class CobrosController {
   ) {}
 
   // POST /turnos/:id/cobro/transferencia-verificada — llegó la transferencia
-  @RequierePermiso('COB_REGISTRAR')
+  @RequierePermiso('COB_VERIFICAR_TRANSFERENCIA')
   @Post('turnos/:id/cobro/transferencia-verificada')
   @HttpCode(HttpStatus.OK)
   async marcarTransferencia(@Param('id', ParseUUIDPipe) id: string) {
