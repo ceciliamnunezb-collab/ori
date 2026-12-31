@@ -71,19 +71,6 @@ export class NotificacionesController {
     return { ok: true, notificaciones: porTipo };
   }
 
-  // POST /notificaciones/recordatorios/generar — lo mismo que hace el reloj, a demanda
-  @RequierePermiso('NOT_GENERAR')
-  @Post('recordatorios/generar')
-  @HttpCode(HttpStatus.OK)
-  async generar() {
-    const generadas = await this.generarRecordatorios.ejecutar();
-    return {
-      ok: true,
-      generadas: generadas.length,
-      notificaciones: generadas.map((n) => n.aVista()),
-    };
-  }
-
   // POST /notificaciones/:id/enviar  { "mensaje": "texto editado (opcional)" }
   @RequierePermiso('NOT_ENVIAR')
   @Post(':id/enviar')

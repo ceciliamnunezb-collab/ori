@@ -30,7 +30,6 @@ export const DEPENDENCIAS: Readonly<Record<string, readonly string[]>> = {
   SRV_ELIMINAR: ['SRV_VER'],
 
   NOT_ENVIAR: ['NOT_VER'],
-  NOT_GENERAR: ['NOT_VER'],
 
   // Para elegir los grupos de un usuario hay que poder ver la lista de grupos
   USR_CREAR: ['USR_VER', 'GRP_VER'],
