@@ -219,8 +219,18 @@ function EditarUsuario({
   const [errores, setErrores] = useState<string[]>([])
   const [ok, setOk] = useState('')
   const soyYo = yo?.id === usuario.id
+  // Sección donde se tocó el botón: el resultado se muestra al lado de ese botón
+  const [seccion, setSeccion] = useState<'datos' | 'grupos' | 'acceso'>('datos')
+  const avisos = (donde: typeof seccion) =>
+    seccion === donde && (
+      <>
+        <AvisoError errores={errores} />
+        {ok && <AvisoOk>{ok}</AvisoOk>}
+      </>
+    )
 
-  async function ejecutar(accion: () => Promise<unknown>, exito: string) {
+  async function ejecutar(accion: () => Promise<unknown>, exito: string, donde: typeof seccion) {
+    setSeccion(donde)
     setErrores([])
     setOk('')
     try {
@@ -234,20 +244,18 @@ function EditarUsuario({
 
   return (
     <PanelLateral rotulo="Usuarios" titulo={usuario.nombre} onCerrar={onCerrar}>
-      <AvisoError errores={errores} />
-      {ok && <AvisoOk>{ok}</AvisoOk>}
-
       <form
         className="formulario"
         onSubmit={(e) => {
           e.preventDefault()
-          void ejecutar(() => seg.modificarUsuario(usuario.id, { nombre, email }), 'Los datos quedaron guardados.')
+          void ejecutar(() => seg.modificarUsuario(usuario.id, { nombre, email }), 'Los datos quedaron guardados.', 'datos')
         }}
       >
         <fieldset className="campos-bloque" disabled={!tienePermiso('USR_MODIFICAR')}>
           <Campo etiqueta="Nombre" required value={nombre} onChange={(e) => setNombre(e.target.value)} />
           <Campo etiqueta="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </fieldset>
+        {avisos('datos')}
         {tienePermiso('USR_MODIFICAR') && (
           <button className="boton boton-secundario">
             Guardar datos
@@ -261,10 +269,11 @@ function EditarUsuario({
           className="formulario panel-seccion"
           onSubmit={(e) => {
             e.preventDefault()
-            void ejecutar(() => seg.gruposDeUsuario(usuario.id, grupoIds), 'Los grupos quedaron guardados.')
+            void ejecutar(() => seg.gruposDeUsuario(usuario.id, grupoIds), 'Los grupos quedaron guardados.', 'grupos')
           }}
         >
           <SelectorGrupos grupos={grupos} elegidos={grupoIds} onCambiar={setGrupoIds} />
+          {avisos('grupos')}
           <button className="boton boton-secundario">
             Guardar grupos
             <Flecha />
@@ -280,18 +289,19 @@ function EditarUsuario({
       {tienePermiso(['AUD_INGRESOS', 'USR_RESETEAR_CLAVE', 'USR_DESBLOQUEAR', 'USR_BAJA', 'USR_REACTIVAR']) && (
         <div className="panel-seccion acciones-usuario">
           <p className="campo-rotulo">Acceso</p>
+          {avisos('acceso')}
           {tienePermiso('AUD_INGRESOS') && (
             <Link className="enlace" to={`/auditoria?vista=sesiones&usuario=${usuario.id}`}>
               Ver sus sesiones
             </Link>
           )}
           {usuario.activo && tienePermiso('USR_RESETEAR_CLAVE') && (
-            <button className="enlace" onClick={() => void ejecutar(() => seg.resetearClave(usuario.id), '')}>
+            <button className="enlace" onClick={() => void ejecutar(() => seg.resetearClave(usuario.id), '', 'acceso')}>
               Resetear clave por mail
             </button>
           )}
           {usuario.activo && usuario.bloqueado && tienePermiso('USR_DESBLOQUEAR') && (
-            <button className="enlace" onClick={() => void ejecutar(() => seg.desbloquear(usuario.id), 'El usuario quedó desbloqueado.')}>
+            <button className="enlace" onClick={() => void ejecutar(() => seg.desbloquear(usuario.id), 'El usuario quedó desbloqueado.', 'acceso')}>
               Desbloquear
             </button>
           )}
@@ -302,6 +312,7 @@ function EditarUsuario({
                 void ejecutar(
                   () => seg.cambiarActivo(usuario.id, !usuario.activo),
                   usuario.activo ? 'El usuario quedó dado de baja.' : 'El usuario quedó dado de alta.',
+                  'acceso',
                 )
               }
             >

@@ -317,6 +317,16 @@ describe('ABM de grupos', () => {
     expect(repo.grupos.get('g-pro')!.hijos).toEqual(['g-rec']);
   });
 
+  it('RN-40: avisa desde el grupo editado cuando el que pierde algo es un grupo que lo incluye', async () => {
+    const { servicio, repo, debi } = await preparar();
+    repo.grupos.get('g-pro')!.permisos = ['p-tur']; // Profesional usa "Ver agenda" de Recepción
+    const r = await servicio.asignarPermisosAGrupo('g-rec', [], debi);
+    expect(r?.errores).toEqual([
+      'No se puede quitar "Ver agenda": el grupo "Profesional" lo necesita para "Crear turno".',
+    ]);
+    expect(repo.grupos.get('g-rec')!.permisos).toEqual(['p-ver', 'p-tur']);
+  });
+
   it('no elimina un grupo con usuarios ni uno que está dentro de otro', async () => {
     const { servicio } = await preparar();
     expect((await servicio.eliminarGrupo('g-adm'))?.errores[0]).toContain(
